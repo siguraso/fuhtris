@@ -44,9 +44,6 @@ void loadTexture() {
   if (data) {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
-    printf("Texture loaded successfully: %dx%d\n", width, height);
-  } else {
-    printf("Failed to load texture\n");
   }
   stbi_image_free(data);
 
@@ -82,13 +79,15 @@ void drawTextureAtCurrentPosition() {
   float x = startPosX + currentX * 0.06f; // 0.06f is the tile width
   float y = startPosY - currentY * 0.075f; // 0.075f is the tile height
 
+  printf("%f\n", y);
+
   // Define quad vertices with texture coordinates
   float quadVertices[] = {
     // positions               // texture coords
-    x + 0.06, y, 0.0f,         1.0f, 1.0f, // top right
+    x + 0.06, y, 0.0f, 1.0f, 1.0f, // top right
     x + 0.06, y - 0.075, 0.0f, 1.0f, 0.0f, // bottom right
-    x, y - 0.075, 0.0f,        0.0f, 0.0f, // bottom left
-    x, y, 0.0f,                0.0f,1.0f // top left
+    x, y - 0.075, 0.0f, 0.0f, 0.0f, // bottom left
+    x, y, 0.0f, 0.0f, 1.0f // top left
   };
   unsigned int quadIndices[] = {
     0, 1, 3, // First triangle

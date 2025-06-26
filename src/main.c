@@ -21,6 +21,14 @@ const char* fragmentShaderSource = "#version 330 core\n"
 
 bool polygonMode = false;
 
+double leftPressTime;
+bool leftPressed = false;
+bool leftDasActive = false;
+
+double rightPressTime;
+bool rightPressed = false;
+bool rightDasActive = false;
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
 void processInput(GLFWwindow* window);
@@ -84,6 +92,8 @@ int main(void) {
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
 
+    printf("time: %f\n", glfwGetTime());
+
     drawGrid(shaderProgram);
     drawTextureAtCurrentPosition();
 
@@ -114,9 +124,71 @@ void processInput(GLFWwindow* window) {
       glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     }
   }
+
+  if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
+    if (!leftPressed && currentX > 0) {
+      currentX--;
+      leftPressed = true;
+      leftPressTime = glfwGetTime();
+    } else if (!leftDasActive) {
+      double currentTime = glfwGetTime();
+      if (currentTime - leftPressTime >= 0.267f) {
+        // 200 ms delay to activate the delayed auto shift
+        leftDasActive = true;
+        leftPressTime = currentTime;
+      }
+    }
+
+    if (leftDasActive) {
+      if ((glfwGetTime() - leftPressTime >= 0.133f) && currentX > 0) {
+        currentX--;
+        leftPressTime = glfwGetTime(); // reset the time for the next shift
+      }
+    }
+  } else {
+    leftPressed = false;
+    leftDasActive = false;
+  }
+
+  if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+    if (!rightPressed && currentX < GRID_WIDTH - 2) {
+      currentX++;
+      rightPressed = true;
+      rightPressTime = glfwGetTime();
+    } else if (!rightDasActive) {
+      double currentTime = glfwGetTime();
+      if (currentTime - rightPressTime >= 0.267f) {
+        // 200 ms delay to activate the delayed auto shift
+        rightDasActive = true;
+        rightPressTime = currentTime;
+      }
+    }
+
+    if (rightDasActive) {
+      if ((glfwGetTime() - rightPressTime >= 0.133f) && currentX < GRID_WIDTH - 2) {
+        currentX++;
+        rightPressTime = glfwGetTime(); // reset the time for the next shift
+      }
+    }
+  } else {
+    rightPressed = false;
+    rightDasActive = false;
+  }
+
+  if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+    if (currentY > 0) {
+      currentY--;
+    }
+  }
+
+  if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
+    if (currentY < GRID_HEIGHT - 1) {
+      currentY++;
+    }
+  }
 }
 
-void checkShaderCompilation(unsigned int shader, const char* type) {
+void checkShaderCompilation(const unsigned int shader, const char* type) {
   int success;
   char infoLog[512];
   if (strcmp(type, "PROGRAM") == 0) {

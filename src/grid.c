@@ -10,9 +10,8 @@ const int GRID_HEIGHT = 21;
 
 unsigned int VAO, VBO, EBO;
 
-// vertices for the grid, each point is a vertex which has 3 coordinates (x, y, z), as well as 6
-// texture coordinates at the end of the array
-float vertices[11 * 21 * 3 + 6];
+// vertices for the grid, each point is a vertex which has 3 coordinates (x, y, z)
+float vertices[11 * 21 * 3];
 
 // each triangle has 3 vertices, and each square has 2 triangles and 6
 int indices[10 * 20 * 3 * 2];
@@ -45,9 +44,6 @@ void initiateGridVertices() {
 
       vertices[pointIndex * 3 + 2] = 0.0f; // z coordinate
 
-      printf("Point %d: (%f, %f, %f)\n", pointIndex, vertices[pointIndex * 3],
-             vertices[pointIndex * 3 + 1], vertices[pointIndex * 3 + 2]);
-
       pointIndex++;
     }
     gridHeight = gridHeight - tileHeight;
@@ -76,21 +72,15 @@ void initiateGridIndices() {
   int index = 0;
   for (int i = 0; i < GRID_HEIGHT - 1; i++) {
     for (int j = 0; j < GRID_WIDTH - 1; j++) {
-      printf("triangle 1: ");
-
       // first triangle
       indices[index++] = i * 11 + j;
       indices[index++] = i * 11 + j + 1;
       indices[index++] = (i + 1) * 11 + j;
-      printf("%d %d %d\n", indices[index - 3], indices[index - 2], indices[index - 1]);
-
-      printf("triangle 2: ");
 
       // second triangle
       indices[index++] = i * 11 + j + 1;
       indices[index++] = (i + 1) * 11 + j + 1;
       indices[index++] = (i + 1) * 11 + j;
-      printf("%d %d %d\n", indices[index - 3], indices[index - 2], indices[index - 1]);
     }
   }
 
