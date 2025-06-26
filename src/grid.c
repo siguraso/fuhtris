@@ -10,14 +10,17 @@ const int GRID_HEIGHT = 21;
 
 unsigned int VAO, VBO, EBO;
 
-float vertices[11 * 21 * 3];
+// vertices for the grid, each point is a vertex which has 3 coordinates (x, y, z), as well as 6
+// texture coordinates at the end of the array
+float vertices[11 * 21 * 3 + 6];
 
-// each triangle has 3 vertices, and each square has 2 triangles
+// each triangle has 3 vertices, and each square has 2 triangles and 6
 int indices[10 * 20 * 3 * 2];
 
 void drawGrid(const unsigned int shaderProgram) {
   glUseProgram(shaderProgram);
   glBindVertexArray(VAO);
+
 
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
   glDrawElements(GL_TRIANGLES, sizeof(indices) / sizeof(indices[0]), GL_UNSIGNED_INT, 0);
@@ -31,7 +34,6 @@ void initiateGridVertices() {
 
   for (int i = 0; i < GRID_HEIGHT; i++) {
     const float tileHeight = 0.075f;
-    gridHeight = gridHeight - tileHeight;
     for (int j = 0; j < GRID_WIDTH; j++) {
       const float tileWidth = 0.06f;
       // create points for the grid
@@ -48,6 +50,7 @@ void initiateGridVertices() {
 
       pointIndex++;
     }
+    gridHeight = gridHeight - tileHeight;
   }
 
   glGenBuffers(1, &VBO);

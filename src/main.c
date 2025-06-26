@@ -1,11 +1,9 @@
 #include <stdio.h>
+#include <stdbool.h>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include "grid.c"
-
-void framebuffer_size_callback(GLFWwindow* window, int width, int height);
-
-void processInput(GLFWwindow* window);
+#include "block.c"
 
 const char* vertexShaderSource = "#version 330 core\n"
   "layout (location = 0) in vec3 aPos;\n"
@@ -13,12 +11,21 @@ const char* vertexShaderSource = "#version 330 core\n"
   "{\n"
   "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
   "}\0";
+
 const char* fragmentShaderSource = "#version 330 core\n"
   "out vec4 FragColor;\n"
   "void main()\n"
   "{\n"
   "   FragColor = vec4(0.5f, 0.5f, 0.5f, 1.0f);\n"
   "}\n\0";
+
+bool polygonMode = false;
+
+void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+
+void processInput(GLFWwindow* window);
+
+void checkShaderCompilation(unsigned int shader, const char* type);
 
 int main(void) {
   glfwInit();
@@ -49,11 +56,13 @@ int main(void) {
   glCompileShader(vertexShader);
 
   // fragment shader
-  unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+  const unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
   glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
   glCompileShader(fragmentShader);
+
+
   // link shaders
-  unsigned int shaderProgram = glCreateProgram();
+  const unsigned int shaderProgram = glCreateProgram();
   glAttachShader(shaderProgram, vertexShader);
   glAttachShader(shaderProgram, fragmentShader);
   glLinkProgram(shaderProgram);
@@ -64,6 +73,11 @@ int main(void) {
   initiateGridVertices();
   initiateGridIndices();
 
+  initTextureShaderProgram();
+
+  checkShaderCompilation(shaderProgram, "PROGRAM");
+  checkShaderCompilation(blockShaderProgram, "PROGRAM");
+
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
 
@@ -71,6 +85,7 @@ int main(void) {
     glClear(GL_COLOR_BUFFER_BIT);
 
     drawGrid(shaderProgram);
+    drawTextureAtCurrentPosition();
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -91,6 +106,30 @@ void processInput(GLFWwindow* window) {
   }
 
   if (glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS) {
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    polygonMode = !polygonMode;
+
+    if (polygonMode) {
+      glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    } else {
+      glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    }
+  }
+}
+
+void checkShaderCompilation(unsigned int shader, const char* type) {
+  int success;
+  char infoLog[512];
+  if (strcmp(type, "PROGRAM") == 0) {
+    glGetProgramiv(shader, GL_LINK_STATUS, &success);
+    if (!success) {
+      glGetProgramInfoLog(shader, 512, NULL, infoLog);
+      printf("ERROR::PROGRAM_LINKING_ERROR of type: %s\n%s\n", type, infoLog);
+    }
+  } else {
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+    if (!success) {
+      glGetShaderInfoLog(shader, 512, NULL, infoLog);
+      printf("ERROR::SHADER_COMPILATION_ERROR of type: %s\n%s\n", type, infoLog);
+    }
   }
 }
