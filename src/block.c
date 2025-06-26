@@ -84,11 +84,11 @@ void drawTextureAtCurrentPosition() {
 
   // Define quad vertices with texture coordinates
   float quadVertices[] = {
-    // positions             // texture coords
-    1.0f, 1.0f, 0.0f, 1.0f, 1.0f, // top right
-    1.0f, -1.0f, 0.0f, 1.0f, 0.0f, // bottom right
-    -1.0f, -1.0f, 0.0f, 0.0f, 0.0f, // bottom left
-    -1.0f, 1.0f, 0.0f, 0.0f, 1.0f // top left
+    // positions               // texture coords
+    x + 0.06, y, 0.0f,         1.0f, 1.0f, // top right
+    x + 0.06, y - 0.075, 0.0f, 1.0f, 0.0f, // bottom right
+    x, y - 0.075, 0.0f,        0.0f, 0.0f, // bottom left
+    x, y, 0.0f,                0.0f,1.0f // top left
   };
   unsigned int quadIndices[] = {
     0, 1, 3, // First triangle
