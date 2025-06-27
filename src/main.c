@@ -59,7 +59,7 @@ int main(void) {
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
 
-  unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  const unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
   glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
   glCompileShader(vertexShader);
 
@@ -86,13 +86,27 @@ int main(void) {
   checkShaderCompilation(shaderProgram, "PROGRAM");
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
 
+  double fallTime = glfwGetTime();
+
   while (!glfwWindowShouldClose(window)) {
+    if (glfwGetTime() - fallTime >= 0.5f) {
+      // every 0.5 seconds, move the block down
+      if (currentY < GRID_HEIGHT - 2) {
+        currentY++;
+      }
+
+      fallTime = glfwGetTime();
+    }
+
     processInput(window);
+
+    if (!isDownClear(currentX, currentY)) {
+      addBlockPositionToGrid(currentX, currentY);
+      newBlock();
+    }
 
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
-
-    printf("time: %f\n", glfwGetTime());
 
     drawGrid(shaderProgram);
     drawTextureAtCurrentPosition();
@@ -131,7 +145,7 @@ void processInput(GLFWwindow* window) {
       leftPressed = true;
       leftPressTime = glfwGetTime();
     } else if (!leftDasActive) {
-      double currentTime = glfwGetTime();
+      const double currentTime = glfwGetTime();
       if (currentTime - leftPressTime >= 0.267f) {
         // 200 ms delay to activate the delayed auto shift
         leftDasActive = true;
@@ -156,7 +170,7 @@ void processInput(GLFWwindow* window) {
       rightPressed = true;
       rightPressTime = glfwGetTime();
     } else if (!rightDasActive) {
-      double currentTime = glfwGetTime();
+      const double currentTime = glfwGetTime();
       if (currentTime - rightPressTime >= 0.267f) {
         // 200 ms delay to activate the delayed auto shift
         rightDasActive = true;
@@ -182,7 +196,7 @@ void processInput(GLFWwindow* window) {
   }
 
   if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
-    if (currentY < GRID_HEIGHT - 1) {
+    if (currentY < GRID_HEIGHT - 2) {
       currentY++;
     }
   }
@@ -195,13 +209,11 @@ void checkShaderCompilation(const unsigned int shader, const char* type) {
     glGetProgramiv(shader, GL_LINK_STATUS, &success);
     if (!success) {
       glGetProgramInfoLog(shader, 512, NULL, infoLog);
-      printf("ERROR::PROGRAM_LINKING_ERROR of type: %s\n%s\n", type, infoLog);
     }
   } else {
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
     if (!success) {
       glGetShaderInfoLog(shader, 512, NULL, infoLog);
-      printf("ERROR::SHADER_COMPILATION_ERROR of type: %s\n%s\n", type, infoLog);
     }
   }
 }

@@ -2,7 +2,7 @@
 #include "stb_image.h"
 #include <glad/glad.h>
 
-int currentX = 0, currentY = 0;
+int currentX = 5, currentY = 0;
 
 float startPosX = -0.36f, startPosY = 0.75f;
 
@@ -79,8 +79,6 @@ void drawTextureAtCurrentPosition() {
   float x = startPosX + currentX * 0.06f; // 0.06f is the tile width
   float y = startPosY - currentY * 0.075f; // 0.075f is the tile height
 
-  printf("%f\n", y);
-
   // Define quad vertices with texture coordinates
   float quadVertices[] = {
     // positions               // texture coords
@@ -130,4 +128,10 @@ void drawTextureAtCurrentPosition() {
   glDeleteBuffers(1, &VBO);
   glDeleteBuffers(1, &EBO);
   glDeleteVertexArrays(1, &VAO);
+}
+
+
+void newBlock() {
+  currentX = 5;
+  currentY = 0;
 }

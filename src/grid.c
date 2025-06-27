@@ -5,8 +5,8 @@
 // Created by Sigurd Andris Sørengen on 24/06/2025.
 //
 
-const int GRID_WIDTH = 11;
-const int GRID_HEIGHT = 21;
+#define GRID_WIDTH  11
+#define GRID_HEIGHT 21
 
 unsigned int VAO, VBO, EBO;
 
@@ -15,6 +15,31 @@ float vertices[11 * 21 * 3];
 
 // each triangle has 3 vertices, and each square has 2 triangles and 6
 int indices[10 * 20 * 3 * 2];
+
+// the contents of the grid, each point can be 0 (empty) or 1 (filled)
+int gridContents[] = {
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
 
 void drawGrid(const unsigned int shaderProgram) {
   glUseProgram(shaderProgram);
@@ -88,4 +113,28 @@ void initiateGridIndices() {
 
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+}
+
+void addBlockPositionToGrid(const int x, const int y) {
+  // This function will add a block to the grid at the specified position
+  // The block is represented by a 1 in the gridContents array
+  if (x >= 0 && x < GRID_WIDTH && y >= 0 && y < GRID_HEIGHT) {
+    gridContents[y * GRID_WIDTH + x] = 1;
+    printf("Block added at position (%d, %d)\n", x, y);
+  } else {
+    printf("Error: Block position out of bounds\n");
+  }
+}
+
+
+bool isLeftClear(const int x, const int y) {
+  return (x > 0 && gridContents[y * GRID_WIDTH + (x - 1)] == 0);
+}
+
+bool isRightClear(const int x, const int y) {
+  return (x < GRID_WIDTH - 1 && gridContents[y * GRID_WIDTH + (x + 1)] == 0);
+}
+
+bool isDownClear(const int x, const int y) {
+  return (y < GRID_HEIGHT - 2 && gridContents[(y + 1) * GRID_WIDTH + x] == 0);
 }
