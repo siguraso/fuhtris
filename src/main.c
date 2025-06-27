@@ -109,7 +109,7 @@ int main(void) {
     glClear(GL_COLOR_BUFFER_BIT);
 
     drawGrid(shaderProgram);
-    drawTextureAtCurrentPosition();
+    drawBlocks();
 
     glfwSwapBuffers(window);
     glfwPollEvents();

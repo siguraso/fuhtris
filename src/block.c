@@ -74,23 +74,138 @@ void initTextureShaderProgram() {
   loadTexture();
 }
 
-void drawTextureAtCurrentPosition() {
+void drawBlocks() {
   // Calculate the position based on the grid
-  float x = startPosX + currentX * 0.06f; // 0.06f is the tile width
-  float y = startPosY - currentY * 0.075f; // 0.075f is the tile height
+  const float x = startPosX + currentX * 0.06f; // 0.06f is the tile width
+  const float y = startPosY - currentY * 0.075f; // 0.075f is the tile height
 
-  // Define quad vertices with texture coordinates
-  float quadVertices[] = {
-    // positions               // texture coords
-    x + 0.06, y, 0.0f, 1.0f, 1.0f, // top right
-    x + 0.06, y - 0.075, 0.0f, 1.0f, 0.0f, // bottom right
-    x, y - 0.075, 0.0f, 0.0f, 0.0f, // bottom left
-    x, y, 0.0f, 0.0f, 1.0f // top left
-  };
-  unsigned int quadIndices[] = {
-    0, 1, 3, // First triangle
-    1, 2, 3 // Second triangle
-  };
+  int blockCount = 0;
+
+  for (int i = 0; i < sizeof(gridContents) / sizeof(gridContents[0]); i++) {
+    if (gridContents[i] == 1) {
+      blockCount++;
+    }
+  }
+
+  int* blockPositions = malloc(blockCount * sizeof(int));
+
+  int added = 0;
+
+  for (int i = 0; i < sizeof(gridContents) / sizeof(gridContents[0]); i++) {
+    if (gridContents[i] == 1) {
+      blockPositions[added] = i;
+      added++;
+    }
+  }
+
+  // Allocate memory for quad vertices
+  // Each block will have 4 vertices, and each vertex has 3 position coordinates and 2 texture
+  // coordinates, as well as 20 vertices for the quad that is the block that is falling :)
+  float* quadVertices = malloc((blockCount * 20 + 20) * sizeof(float));
+
+  // Allocate memory for quad indices
+  // Each block will have 6 indices (2 triangles * 3 vertices), and we add 6 for the quad that
+  // is the block that is falling :)
+  unsigned int* quadIndices = malloc((blockCount * 6 + 6) * sizeof(int));
+
+  int index = 0;
+  int indicesIndex = 0;
+
+  int baseIndicesIndex = 0;
+
+  for (int i = 0; i < blockCount; i++) {
+    const int blockPosition = blockPositions[i];
+    const int blockX = blockPosition % GRID_WIDTH;
+    const int blockY = blockPosition / GRID_WIDTH;
+
+    // Calculate the position of the block
+    const float blockXPos = startPosX + blockX * 0.06f;
+    const float blockYPos = startPosY - blockY * 0.075f;
+
+    // Define quad vertices with texture coordinates for each block
+    quadVertices[index++] = blockXPos + 0.06f; // top right x
+    quadVertices[index++] = blockYPos; // top right y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 1.0f; // texture coord u
+    quadVertices[index++] = 1.0f; // texture coord v
+
+    quadVertices[index++] = blockXPos + 0.06f; // bottom right x
+    quadVertices[index++] = blockYPos - 0.075f; // bottom right y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 1.0f; // texture coords
+    quadVertices[index++] = 0.0f;
+
+    quadVertices[index++] = blockXPos; // bottom left x
+    quadVertices[index++] = blockYPos - 0.075f; // bottom left y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 0.0f; // texture coords
+    quadVertices[index++] = 0.0f;
+
+    quadVertices[index++] = blockXPos; // top left x
+    quadVertices[index++] = blockYPos; // top left y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 0.0f; // texture coords
+    quadVertices[index++] = 1.0f;
+
+    // Define indices for the two triangles of the current block's quad
+    baseIndicesIndex = i * 4;
+    quadIndices[i * 6] = baseIndicesIndex;
+    quadIndices[i * 6 + 1] = baseIndicesIndex + 1;
+    quadIndices[i * 6 + 2] = baseIndicesIndex + 3; // First triangle
+
+    quadIndices[i * 6 + 3] = baseIndicesIndex + 1;
+    quadIndices[i * 6 + 4] = baseIndicesIndex + 2;
+    quadIndices[i * 6 + 5] = baseIndicesIndex + 3; // Second triangle
+
+    indicesIndex = i * 6; // Update indices index for later use
+  }
+
+  // Define quad vertices with texture coordinates of the falling block
+
+  // top right
+  quadVertices[index++] = x + 0.06f; // top right x
+  quadVertices[index++] = y; // top right y
+  quadVertices[index++] = 0.0f; // z
+  quadVertices[index++] = 1.0f; // texture coord v
+  quadVertices[index++] = 1.0f; // texture coord u
+
+  // bottom right
+  quadVertices[index++] = x + 0.06f; // bottom right x
+  quadVertices[index++] = y - 0.075f; // bottom right y
+  quadVertices[index++] = 0.0f; // z
+  quadVertices[index++] = 1.0f; // texture coord v
+  quadVertices[index++] = 0.0f; // texture coord u
+
+  // bottom left
+  quadVertices[index++] = x; // bottom left x
+  quadVertices[index++] = y - 0.075f; // bottom left y
+  quadVertices[index++] = 0.0f; // z
+  quadVertices[index++] = 0.0f; // texture coord v
+  quadVertices[index++] = 0.0f; // texture coord u
+
+  // top left
+  quadVertices[index++] = x; // top left x
+  quadVertices[index++] = y; // top left y
+  quadVertices[index++] = 0.0f; // z
+  quadVertices[index++] = 0.0f; // texture coord v
+  quadVertices[index++] = 1.0f; // texture coord u
+
+  // Define indices for the two triangles of the falling block's quad
+  baseIndicesIndex += 4;
+
+  // first triangle
+  quadIndices[indicesIndex++] = baseIndicesIndex; // top right
+  quadIndices[indicesIndex++] = baseIndicesIndex + 1; // bottom right
+  quadIndices[indicesIndex++] = baseIndicesIndex + 3; // top left
+
+  // second triangle
+  quadIndices[indicesIndex++] = baseIndicesIndex + 1; // bottom right
+  quadIndices[indicesIndex++] = baseIndicesIndex + 2; // bottom left
+  quadIndices[indicesIndex++] = baseIndicesIndex + 3; // top left
+
+  // calculate the size of the
+  const size_t quadSize = sizeof(float) * index; // total size of quad vertices
+  const size_t indicesSize = sizeof(unsigned int) * indicesIndex; // total size of quad indices
 
   // Generate and bind VAO, VBO, and EBO
   unsigned int VAO, VBO, EBO;
@@ -101,10 +216,10 @@ void drawTextureAtCurrentPosition() {
   glBindVertexArray(VAO);
 
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), quadVertices, GL_STATIC_DRAW);
+  glBufferData(GL_ARRAY_BUFFER, quadSize, quadVertices, GL_STATIC_DRAW);
 
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(quadIndices), quadIndices, GL_STATIC_DRAW);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesSize, quadIndices, GL_STATIC_DRAW);
 
   // Set vertex attribute pointers
   // position attribute
@@ -119,7 +234,8 @@ void drawTextureAtCurrentPosition() {
   glBindVertexArray(VAO);
 
   // Draw the quad
-  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+  glDrawElements(GL_TRIANGLES, blockCount * 6 + 6,
+                 GL_UNSIGNED_INT, 0);
 
   // Unbind VAO
   glBindVertexArray(0);
@@ -128,6 +244,10 @@ void drawTextureAtCurrentPosition() {
   glDeleteBuffers(1, &VBO);
   glDeleteBuffers(1, &EBO);
   glDeleteVertexArrays(1, &VAO);
+
+  free(blockPositions);
+  free(quadIndices);
+  free(quadVertices);
 }
 
 

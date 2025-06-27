@@ -1,5 +1,6 @@
 #include <glad/glad.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 //
 // Created by Sigurd Andris Sørengen on 24/06/2025.
