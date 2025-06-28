@@ -81,6 +81,8 @@ int main(void) {
   initiateGridVertices();
   initiateGridIndices();
 
+  initGridContents();
+
   initTextureShaderProgram();
 
   checkShaderCompilation(shaderProgram, "PROGRAM");
@@ -116,6 +118,8 @@ int main(void) {
   }
 
   glfwTerminate();
+
+  free(gridContents);
 
   return 0;
 }

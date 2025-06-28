@@ -8,6 +8,9 @@
 
 #define GRID_WIDTH  11
 #define GRID_HEIGHT 21
+#define GRID_BYTE_SIZE ((GRID_WIDTH - 1) * (GRID_HEIGHT - 1) * sizeof(unsigned int))
+#define TILE_HEIGHT 0.075f
+#define TILE_WIDTH  0.06f
 
 unsigned int VAO, VBO, EBO;
 
@@ -18,29 +21,16 @@ float vertices[11 * 21 * 3];
 int indices[10 * 20 * 3 * 2];
 
 // the contents of the grid, each point can be 0 (empty) or 1 (filled)
-int gridContents[] = {
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-};
+unsigned int* gridContents;
+
+void initGridContents() {
+  // Initialize the grid contents to 0 (empty)
+  gridContents = malloc(GRID_BYTE_SIZE);
+
+  for (int i = 0; i < (GRID_WIDTH - 1) * (GRID_HEIGHT - 1); i++) {
+    gridContents[i] = 0;
+  }
+}
 
 void drawGrid(const unsigned int shaderProgram) {
   glUseProgram(shaderProgram);
@@ -58,11 +48,9 @@ void initiateGridVertices() {
   int pointIndex = 0;
 
   for (int i = 0; i < GRID_HEIGHT; i++) {
-    const float tileHeight = 0.075f;
     for (int j = 0; j < GRID_WIDTH; j++) {
-      const float tileWidth = 0.06f;
       // create points for the grid
-      const float currentX = gridWidth + (j * tileWidth);
+      const float currentX = gridWidth + (j * TILE_WIDTH);
 
       vertices[pointIndex * 3] = currentX; // x coordinate
 
@@ -72,7 +60,7 @@ void initiateGridVertices() {
 
       pointIndex++;
     }
-    gridHeight = gridHeight - tileHeight;
+    gridHeight = gridHeight - TILE_HEIGHT;
   }
 
   glGenBuffers(1, &VBO);
@@ -119,9 +107,15 @@ void initiateGridIndices() {
 void addBlockPositionToGrid(const int x, const int y) {
   // This function will add a block to the grid at the specified position
   // The block is represented by a 1 in the gridContents array
-  if (x >= 0 && x < GRID_WIDTH && y >= 0 && y < GRID_HEIGHT) {
-    gridContents[y * GRID_WIDTH + x] = 1;
-    printf("Block added at position (%d, %d)\n", x, y);
+  if (x >= 0 && x < (GRID_WIDTH - 1) && y >= 0 && y < (GRID_HEIGHT - 1)) {
+    gridContents[y * (GRID_WIDTH - 1) + x] = 1;
+    for (int i = 0; i < (GRID_HEIGHT - 1); i++) {
+      for (int j = 0; j < (GRID_WIDTH - 1); j++) {
+        printf("%d ", gridContents[i * (GRID_WIDTH - 1) + j]);
+      }
+      printf("\n");
+    }
+    printf("\n");
   } else {
     printf("Error: Block position out of bounds\n");
   }
@@ -129,13 +123,13 @@ void addBlockPositionToGrid(const int x, const int y) {
 
 
 bool isLeftClear(const int x, const int y) {
-  return (x > 0 && gridContents[y * GRID_WIDTH + (x - 1)] == 0);
+  return (x > 0 && gridContents[y * (GRID_WIDTH - 1) + (x - 1)] == 0);
 }
 
 bool isRightClear(const int x, const int y) {
-  return (x < GRID_WIDTH - 1 && gridContents[y * GRID_WIDTH + (x + 1)] == 0);
+  return (x < GRID_WIDTH - 1 && gridContents[y * (GRID_WIDTH - 1) + (x + 1)] == 0);
 }
 
 bool isDownClear(const int x, const int y) {
-  return (y < GRID_HEIGHT - 2 && gridContents[(y + 1) * GRID_WIDTH + x] == 0);
+  return (y < GRID_HEIGHT - 2 && gridContents[(y + 1) * (GRID_WIDTH - 1) + x] == 0);
 }
