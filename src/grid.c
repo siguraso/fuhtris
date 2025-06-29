@@ -124,6 +124,34 @@ void addBlockPositionToGrid(const int x, const int y) {
 // This function checks for completed lines in the grid, removes them, and returns the number of
 // lines removed.
 int checkLines() {
+  int rowCount = 0;
+  for (int y = 0; y < GRID_HEIGHT - 1; y++) {
+    // counts the amount of blocks in the row
+    int blockCount = 0;
+    // check one row
+    for (int x = 0; x < GRID_WIDTH - 1; x++) {
+      if (gridContents[y * (GRID_WIDTH - 1) + x] == 1) {
+        blockCount++;
+      }
+    }
+    // if the row is full, remove it
+    if (blockCount == GRID_WIDTH - 1) {
+      rowCount++;
+      // shift all rows above this row down
+      for (int shiftY = y; shiftY > 0; shiftY--) {
+        for (int x = 0; x < GRID_WIDTH - 1; x++) {
+          gridContents[shiftY * (GRID_WIDTH - 1) + x] =
+            gridContents[(shiftY - 1) * (GRID_WIDTH - 1) + x];
+        }
+      }
+      // clear the top row
+      for (int x = 0; x < GRID_WIDTH - 1; x++) {
+        gridContents[x] = 0;
+      }
+    }
+  }
+
+  return rowCount;
 }
 
 

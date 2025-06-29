@@ -110,6 +110,8 @@ int main(void) {
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
 
+    checkLines();
+
     drawGrid(shaderProgram);
     drawBlocks();
 
