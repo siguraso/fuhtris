@@ -144,8 +144,11 @@ void processInput(GLFWwindow* window) {
   }
 
   if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
-    if (!leftPressed && currentX > 0) {
-      currentX--;
+    if (!leftPressed) {
+      if (isLeftClear(currentX, currentY)) {
+        // Only move left if the left position is clear
+        currentX--;
+      }
       leftPressed = true;
       leftPressTime = glfwGetTime();
     } else if (!leftDasActive) {
@@ -158,7 +161,7 @@ void processInput(GLFWwindow* window) {
     }
 
     if (leftDasActive) {
-      if ((glfwGetTime() - leftPressTime >= 0.133f) && currentX > 0) {
+      if ((glfwGetTime() - leftPressTime >= 0.133f) && isLeftClear(currentX, currentY)) {
         currentX--;
         leftPressTime = glfwGetTime(); // reset the time for the next shift
       }
@@ -169,8 +172,11 @@ void processInput(GLFWwindow* window) {
   }
 
   if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
-    if (!rightPressed && currentX < GRID_WIDTH - 2) {
-      currentX++;
+    if (!rightPressed) {
+      if (isRightClear(currentX, currentY)) {
+        // Only move right if the right position is clear
+        currentX++;
+      }
       rightPressed = true;
       rightPressTime = glfwGetTime();
     } else if (!rightDasActive) {
@@ -183,7 +189,7 @@ void processInput(GLFWwindow* window) {
     }
 
     if (rightDasActive) {
-      if ((glfwGetTime() - rightPressTime >= 0.133f) && currentX < GRID_WIDTH - 2) {
+      if ((glfwGetTime() - rightPressTime >= 0.133f) && isRightClear(currentX, currentY)) {
         currentX++;
         rightPressTime = glfwGetTime(); // reset the time for the next shift
       }

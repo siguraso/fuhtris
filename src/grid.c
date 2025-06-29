@@ -121,13 +121,20 @@ void addBlockPositionToGrid(const int x, const int y) {
   }
 }
 
+// This function checks for completed lines in the grid, removes them, and returns the number of
+// lines removed.
+int checkLines() {
+}
+
 
 bool isLeftClear(const int x, const int y) {
   return (x > 0 && gridContents[y * (GRID_WIDTH - 1) + (x - 1)] == 0);
 }
 
 bool isRightClear(const int x, const int y) {
-  return (x < GRID_WIDTH - 1 && gridContents[y * (GRID_WIDTH - 1) + (x + 1)] == 0);
+  // grid width - 2 because the gridContents array is (GRID_WIDTH - 1) wide, and when a block is
+  // at the edge its at position (GRID_WIDTH - 2)
+  return (x < GRID_WIDTH - 2 && gridContents[y * (GRID_WIDTH - 1) + (x + 1)] == 0);
 }
 
 bool isDownClear(const int x, const int y) {
