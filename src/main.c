@@ -29,6 +29,10 @@ double rightPressTime;
 bool rightPressed = false;
 bool rightDasActive = false;
 
+float softDropDelay = 0.033f;
+double softDropPressTime;
+bool softDropActive = false;
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
 void processInput(GLFWwindow* window);
@@ -201,16 +205,18 @@ void processInput(GLFWwindow* window) {
     rightDasActive = false;
   }
 
-  if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
-    if (currentY > 0) {
-      currentY--;
-    }
-  }
-
   if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
-    if (currentY < GRID_HEIGHT - 2) {
+    if (!softDropActive) {
       currentY++;
+      softDropActive = true;
+      softDropPressTime = glfwGetTime();
+    } else if (glfwGetTime() - softDropPressTime >= softDropDelay) {
+      // If the soft drop is active and the delay has passed, move down
+      currentY++;
+      softDropPressTime = glfwGetTime(); // reset the time for the next drop
     }
+  } else {
+    softDropActive = false;
   }
 }
 
