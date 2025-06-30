@@ -2,6 +2,7 @@
 #include "stb_image.h"
 #include <glad/glad.h>
 #include "../logic/grid.c"
+#include "../logic/fuhtramino.h"
 
 int currentX = 5, currentY = 0;
 
@@ -9,6 +10,8 @@ float startPosX = -0.36f, startPosY = 0.75f;
 
 unsigned int textureId;
 unsigned int blockShaderProgram;
+
+fuhtramino* currentBlock;
 
 const char* blockVertexShaderSource = "#version 330 core\n"
   "layout (location = 0) in vec3 Pos;\n"
@@ -50,6 +53,10 @@ void loadTexture() {
 
   glUseProgram(blockShaderProgram);
   glUniform1i(glGetUniformLocation(blockShaderProgram, "ourTexture"), 0);
+}
+
+void initFuhtramino() {
+
 }
 
 void initTextureShaderProgram() {
@@ -255,7 +262,7 @@ void drawBlocks() {
 }
 
 
-void newBlock() {
+void newFuhtramino() {
   currentX = 5;
   currentY = 0;
 }
