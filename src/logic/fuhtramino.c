@@ -6,6 +6,9 @@ fuhtramino* createFuhtramino() {
     fuhtramino* newBlock = malloc(sizeof(fuhtramino));
     const int type = getRandomInt(0, 6);
 
+    // block type
+    newBlock->blockType = type;
+
     switch (type) {
         case 0: // I block
             // block positions
@@ -25,7 +28,8 @@ fuhtramino* createFuhtramino() {
             newBlock->rotation = 0;
 
         // pivot point
-        // TODO add pivot point
+            newBlock->pivotX = newBlock->x3;
+            newBlock->pivotY = newBlock->y3;
 
             break;
 
@@ -45,8 +49,8 @@ fuhtramino* createFuhtramino() {
             newBlock->rotation = 0;
 
         // pivot point
-            newBlock->pivotPoint[0] = 5 * TILE_WIDTH + 1 / 2 * TILE_WIDTH;
-            newBlock->pivotPoint[1] = 1 / 2 * TILE_HEIGHT;
+            newBlock->pivotX = newBlock->x2;
+            newBlock->pivotY = newBlock->y2;
 
 
             break;
@@ -69,8 +73,8 @@ fuhtramino* createFuhtramino() {
             newBlock->rotation = 0;
 
         // pivot point
-            newBlock->pivotPoint[0] = 5 * TILE_WIDTH + 1 / 2 * TILE_WIDTH;
-            newBlock->pivotPoint[1] = 1 / 2 * TILE_HEIGHT;
+            newBlock->pivotX = newBlock->x2;
+            newBlock->pivotY = newBlock->y2;
 
             break;
 
@@ -90,9 +94,9 @@ fuhtramino* createFuhtramino() {
         // block rotation
             newBlock->rotation = 0;
 
-        // pivot point
-            newBlock->pivotPoint[0] = 5 * TILE_WIDTH;
-            newBlock->pivotPoint[1] = TILE_HEIGHT;
+        // pivot point, this block does not rotate, so the pivot point will never be accessed
+            newBlock->pivotX = 0;
+            newBlock->pivotY = 0;
 
 
             break;
@@ -114,8 +118,8 @@ fuhtramino* createFuhtramino() {
             newBlock->rotation = 0;
 
         // pivot point
-            newBlock->pivotPoint[0] = 5 * TILE_WIDTH + 1 / 2 * TILE_WIDTH;
-            newBlock->pivotPoint[1] = 1 / 2 * TILE_HEIGHT;
+            newBlock->pivotX = newBlock->x2;
+            newBlock->pivotY = newBlock->y2;
 
             break;
 
@@ -131,6 +135,11 @@ fuhtramino* createFuhtramino() {
 
             newBlock->x4 = 3;
             newBlock->y4 = 1;
+
+        // pivot point
+            newBlock->pivotX = newBlock->x2;
+            newBlock->pivotY = newBlock->y2;
+
             break;
 
 
@@ -146,6 +155,11 @@ fuhtramino* createFuhtramino() {
 
             newBlock->x4 = 6;
             newBlock->y4 = 1;
+
+        // pivot point
+            newBlock->pivotX = newBlock->x1;
+            newBlock->pivotY = newBlock->y1;
+
             break;
     }
 
@@ -166,46 +180,51 @@ void moveFuhtramino(fuhtramino* block, const int dx, const int dy) {
     block->y4 += dy;
 
     // update the pivot point
-    block->pivotPoint[0] += dx * TILE_WIDTH;
-    block->pivotPoint[1] += dy * TILE_HEIGHT;
+    block->pivotX += dx;
+    block->pivotY += dy;
 }
 
 // This function rotates the block 90 degrees clockwise (A button in NES tetis)
 void turnFuhtraminoLeft(fuhtramino* block) {
-    float* coords = malloc(8 * sizeof(unsigned int));
+    if (block->blockType != 3) {
+        float* coords = malloc(8 * sizeof(unsigned int));
 
-    coords[0] = block->x1 * TILE_WIDTH;
-    coords[1] = block->y1 * TILE_HEIGHT;
+        coords[0] = block->x1;
+        coords[1] = block->y1;
 
-    coords[2] = block->x2 * TILE_WIDTH;
-    coords[3] = block->y2 * TILE_HEIGHT;
+        coords[2] = block->x2;
+        coords[3] = block->y2;
 
-    coords[4] = block->x3 * TILE_WIDTH;
-    coords[5] = block->y3 * TILE_HEIGHT;
+        coords[4] = block->x3;
+        coords[5] = block->y3;
 
-    coords[6] = block->x4 * TILE_WIDTH;
-    coords[7] = block->y4 * TILE_HEIGHT;
+        coords[6] = block->x4;
+        coords[7] = block->y4;
 
-    // transformation matrix piss (it makes my head hurt)
-    block->x1 = (int)((block->pivotPoint[0] - (coords[1] - block->pivotPoint[1])) / TILE_WIDTH);
-    block->y1 = (int)(block->pivotPoint[1] + (coords[0] - block->pivotPoint[0]) / TILE_HEIGHT);
+        // transform the coordinates around the pivot point (transformation matrixes make my head hurt)
+        block->x1 = block->pivotX - (coords[1] - block->pivotY);
+        block->y1 = block->pivotY + (coords[0] - block->pivotX);
 
-    printf("block 1: (%d, %d)\n", block->x1, block->y1);
+        block->x2 = block->pivotX - (coords[3] - block->pivotY);
+        block->y2 = block->pivotY + (coords[2] - block->pivotX);
 
-    block->x2 = (int)((block->pivotPoint[0] - (coords[3] - block->pivotPoint[1])) / TILE_WIDTH);
-    block->y2 = (int)((block->pivotPoint[1] + (coords[2] - block->pivotPoint[0])) / TILE_HEIGHT);
+        block->x3 = block->pivotX - (coords[5] - block->pivotY);
+        block->y3 = block->pivotY + (coords[4] - block->pivotX);
 
-    printf("block 2: (%d, %d)\n", block->x2, block->y2);
+        block->x4 = block->pivotX - (coords[7] - block->pivotY);
+        block->y4 = block->pivotY + (coords[6] - block->pivotX);
 
-    block->x3 = (int)((block->pivotPoint[0] - (coords[5] - block->pivotPoint[1])) / TILE_WIDTH);
-    block->y3 = (int)((block->pivotPoint[1] + (coords[4] - block->pivotPoint[0])) / TILE_HEIGHT);
+        free(coords);
+    }
 
-    printf("block 3: (%d, %d)\n", block->x3, block->y3);
-
-    block->x4 = (int)((block->pivotPoint[0] - (coords[7] - block->pivotPoint[1])) / TILE_WIDTH);
-    block->y4 = (int)((block->pivotPoint[1] + (coords[6] - block->pivotPoint[0])) / TILE_HEIGHT);
-
-    printf("block 4: (%d, %d)\n", block->x4, block->y4);
-
-    free(coords);
+    // i block only has one rotation, so we need to change the pivot point after the rotation
+    if (block->blockType == 0) {
+        if (block->pivotX == block->x3 && block->pivotY == block->y3) {
+            block->pivotX = block->x2;
+            block->pivotY = block->y2;
+        } else {
+            block->pivotX = block->x3;
+            block->pivotY = block->y3;
+        }
+    }
 }

@@ -9,10 +9,11 @@ typedef struct {
   // the current rotation of the block, 0-3
   int rotation;
 
-  // the pivot point of the block, used for rotation. Here we need to define a coordinate
-  // in the opengl coordinate system when the block is at the top of the stack. This will
-  // be updated when the block moves on the screen.
-  double pivotPoint[2];
+  // the pivot point of the block, used for rotation
+  int pivotX, pivotY;
+
+  // the block type, 0-6
+  unsigned int blockType;
 
   // there are three types of block textures, this is the type of the current block
   unsigned int textureType;
