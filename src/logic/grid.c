@@ -1,6 +1,7 @@
 #include <glad/glad.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 //
 // Created by Sigurd Andris Sørengen on 24/06/2025.
@@ -12,14 +13,6 @@
 #define TILE_HEIGHT 0.075f
 #define TILE_WIDTH  0.06f
 
-unsigned int VAO, VBO, EBO;
-
-// vertices for the grid, each point is a vertex which has 3 coordinates (x, y, z)
-float vertices[11 * 21 * 3];
-
-// each triangle has 3 vertices, and each square has 2 triangles and 6
-int indices[10 * 20 * 3 * 2];
-
 // the contents of the grid, each point can be 0 (empty) or 1 (filled)
 unsigned int* gridContents;
 
@@ -30,78 +23,6 @@ void initGridContents() {
   for (int i = 0; i < (GRID_WIDTH - 1) * (GRID_HEIGHT - 1); i++) {
     gridContents[i] = 0;
   }
-}
-
-void drawGrid(const unsigned int shaderProgram) {
-  glUseProgram(shaderProgram);
-  glBindVertexArray(VAO);
-
-
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-  glDrawElements(GL_TRIANGLES, sizeof(indices) / sizeof(indices[0]), GL_UNSIGNED_INT, 0);
-}
-
-void initiateGridVertices() {
-  float gridHeight = 0.75f; // starting y
-  const float gridWidth = -0.36f; // starting x
-
-  int pointIndex = 0;
-
-  for (int i = 0; i < GRID_HEIGHT; i++) {
-    for (int j = 0; j < GRID_WIDTH; j++) {
-      // create points for the grid
-      const float currentX = gridWidth + (j * TILE_WIDTH);
-
-      vertices[pointIndex * 3] = currentX; // x coordinate
-
-      vertices[pointIndex * 3 + 1] = gridHeight; // y coordinate
-
-      vertices[pointIndex * 3 + 2] = 0.0f; // z coordinate
-
-      pointIndex++;
-    }
-    gridHeight = gridHeight - TILE_HEIGHT;
-  }
-
-  glGenBuffers(1, &VBO);
-  glBindBuffer(GL_ARRAY_BUFFER, VBO);
-
-  glGenVertexArrays(1, &VAO);
-  glBindVertexArray(VAO);
-
-  glBindBuffer(GL_ARRAY_BUFFER, VBO);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-  glEnableVertexAttribArray(0);
-
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
-}
-
-void initiateGridIndices() {
-  // This function will create the indices for the grid
-  // The grid is made up of squares, each square has 2 triangles
-  // Each triangle has 3 vertices, so each square has 6 indices
-
-  int index = 0;
-  for (int i = 0; i < GRID_HEIGHT - 1; i++) {
-    for (int j = 0; j < GRID_WIDTH - 1; j++) {
-      // first triangle
-      indices[index++] = i * 11 + j;
-      indices[index++] = i * 11 + j + 1;
-      indices[index++] = (i + 1) * 11 + j;
-
-      // second triangle
-      indices[index++] = i * 11 + j + 1;
-      indices[index++] = (i + 1) * 11 + j + 1;
-      indices[index++] = (i + 1) * 11 + j;
-    }
-  }
-
-  glGenBuffers(1, &EBO);
-
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 }
 
 void addBlockPositionToGrid(const int x, const int y) {

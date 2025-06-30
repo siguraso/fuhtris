@@ -2,22 +2,7 @@
 #include <stdbool.h>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include "grid.c"
-#include "block.c"
-
-const char* vertexShaderSource = "#version 330 core\n"
-  "layout (location = 0) in vec3 aPos;\n"
-  "void main()\n"
-  "{\n"
-  "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-  "}\0";
-
-const char* fragmentShaderSource = "#version 330 core\n"
-  "out vec4 FragColor;\n"
-  "void main()\n"
-  "{\n"
-  "   FragColor = vec4(0.5f, 0.5f, 0.5f, 1.0f);\n"
-  "}\n\0";
+#include "gfx/block.c"
 
 bool polygonMode = false;
 
@@ -62,34 +47,9 @@ int main(void) {
   glViewport(0, 0, 800, 600);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-
-  const unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-  glCompileShader(vertexShader);
-
-  // fragment shader
-  const unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-  glCompileShader(fragmentShader);
-
-
-  // link shaders
-  const unsigned int shaderProgram = glCreateProgram();
-  glAttachShader(shaderProgram, vertexShader);
-  glAttachShader(shaderProgram, fragmentShader);
-  glLinkProgram(shaderProgram);
-
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
-
-  initiateGridVertices();
-  initiateGridIndices();
-
+  initTextureShaderProgram();
   initGridContents();
 
-  initTextureShaderProgram();
-
-  checkShaderCompilation(shaderProgram, "PROGRAM");
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
 
   double fallTime = glfwGetTime();
@@ -108,15 +68,13 @@ int main(void) {
 
     if (!isDownClear(currentX, currentY)) {
       addBlockPositionToGrid(currentX, currentY);
+      checkLines();
       newBlock();
     }
 
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    checkLines();
-
-    drawGrid(shaderProgram);
     drawBlocks();
 
     glfwSwapBuffers(window);
