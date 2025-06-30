@@ -18,9 +18,13 @@ float softDropDelay = 0.033f;
 double softDropPressTime;
 bool softDropActive = false;
 
+bool turnLeftPressed = false;
+bool turnRightPressed = false;
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
 void processInput(GLFWwindow* window);
+
 
 void checkShaderCompilation(unsigned int shader, const char* type);
 
@@ -58,21 +62,20 @@ int main(void) {
   double fallTime = glfwGetTime();
 
   while (!glfwWindowShouldClose(window)) {
-    if (glfwGetTime() - fallTime >= 0.5f) {
-      // every 0.5 seconds, move the block down
-      moveFuhtramino(currentBlock, 0, 1);
-
+    if (glfwGetTime() - fallTime >= 1.0f) {
+      // check id the current block can move down, if not add it to the grid and spawn a new block
+      if (!isDownClear(currentBlock)) {
+        addBlockPositionsToGrid(currentBlock);
+        checkLines();
+        newFuhtramino();
+      } else {
+        moveFuhtramino(currentBlock, 0, 1);
+      }
 
       fallTime = glfwGetTime();
     }
 
     processInput(window);
-
-    if (!isDownClear(currentBlock)) {
-      addBlockPositionsToGrid(currentBlock);
-      checkLines();
-      newFuhtramino();
-    }
 
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -172,12 +175,29 @@ void processInput(GLFWwindow* window) {
       softDropActive = true;
       softDropPressTime = glfwGetTime();
     } else if (glfwGetTime() - softDropPressTime >= softDropDelay) {
-      // If the soft drop is active and the delay has passed, move down
+      // If the soft drop is active and the delay has passed, move down, reset the time for the
+      // next drop, and check if the block can still move down
       moveFuhtramino(currentBlock, 0, 1);
-      softDropPressTime = glfwGetTime(); // reset the time for the next drop
+      softDropPressTime = glfwGetTime();
+
+      if (!isDownClear(currentBlock)) {
+        addBlockPositionsToGrid(currentBlock);
+        checkLines();
+        newFuhtramino();
+      }
     }
   } else {
     softDropActive = false;
+  }
+
+  if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS) {
+    // Rotate the block clockwise
+    if (!turnLeftPressed) {
+      turnFuhtraminoLeft(currentBlock);
+      turnLeftPressed = true;
+    }
+  } else {
+    turnLeftPressed = false;
   }
 }
 
