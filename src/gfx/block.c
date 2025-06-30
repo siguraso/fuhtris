@@ -2,11 +2,11 @@
 #include "stb_image.h"
 #include <glad/glad.h>
 #include "../logic/grid.c"
-#include "../logic/fuhtramino.h"
+#include "../logic/fuhtramino.c"
 
-int currentX = 5, currentY = 0;
+#define startPosX -0.36f
+#define startPosY 0.75f
 
-float startPosX = -0.36f, startPosY = 0.75f;
 
 unsigned int textureId;
 unsigned int blockShaderProgram;
@@ -56,8 +56,15 @@ void loadTexture() {
 }
 
 void initFuhtramino() {
-
+  currentBlock = createFuhtramino();
 }
+
+void newFuhtramino() {
+  free(currentBlock);
+
+  currentBlock = createFuhtramino();
+}
+
 
 void initTextureShaderProgram() {
   const unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -83,10 +90,6 @@ void initTextureShaderProgram() {
 }
 
 void drawBlocks() {
-  // Calculate the position based on the grid
-  const float x = startPosX + currentX * TILE_WIDTH; // TILE_WIDTH is the tile width
-  const float y = startPosY - currentY * TILE_HEIGHT; // TILE_HEIGHT is the tile height
-
   int blockCount = 0;
 
   for (int i = 0; i < GRID_BYTE_SIZE / sizeof(unsigned int); i++) {
@@ -110,12 +113,12 @@ void drawBlocks() {
   // Allocate memory for quad vertices
   // Each block will have 4 vertices, and each vertex has 3 position coordinates and 2 texture
   // coordinates, as well as 20 vertices for the quad that is the block that is falling :)
-  float* quadVertices = malloc((blockCount * 20 + 20) * sizeof(float));
+  float* quadVertices = malloc((blockCount * 20 + 20 * 4) * sizeof(float));
 
   // Allocate memory for quad indices
   // Each block will have 6 indices (2 triangles * 3 vertices), and we add 6 for the quad that
   // is the block that is falling :)
-  unsigned int* quadIndices = malloc((blockCount * 6 + 6) * sizeof(int));
+  unsigned int* quadIndices = malloc((blockCount * 6 + 6 * 4) * sizeof(int));
 
   int index = 0;
   int indicesIndex = 0;
@@ -171,49 +174,63 @@ void drawBlocks() {
     indicesIndex += 6; // Update indices index for later use
   }
 
-  // Define quad vertices with texture coordinates of the falling block
-  // top right
-  quadVertices[index++] = x + TILE_WIDTH; // top right x
-  quadVertices[index++] = y; // top right y
-  quadVertices[index++] = 0.0f; // z
-  quadVertices[index++] = 1.0f; // texture coord v
-  quadVertices[index++] = 1.0f; // texture coord u
+  int* fallingBlockPositions = malloc(8 * sizeof(int));
 
-  // bottom right
-  quadVertices[index++] = x + TILE_WIDTH; // bottom right x
-  quadVertices[index++] = y - TILE_HEIGHT; // bottom right y
-  quadVertices[index++] = 0.0f; // z
-  quadVertices[index++] = 1.0f; // texture coord v
-  quadVertices[index++] = 0.0f; // texture coord u
+  fallingBlockPositions[0] = currentBlock->x1;
+  fallingBlockPositions[1] = currentBlock->y1;
 
-  // bottom left
-  quadVertices[index++] = x; // bottom left x
-  quadVertices[index++] = y - TILE_HEIGHT; // bottom left y
-  quadVertices[index++] = 0.0f; // z
-  quadVertices[index++] = 0.0f; // texture coord v
-  quadVertices[index++] = 0.0f; // texture coord u
+  fallingBlockPositions[2] = currentBlock->x2;
+  fallingBlockPositions[3] = currentBlock->y2;
 
-  // top left
-  quadVertices[index++] = x; // top left x
-  quadVertices[index++] = y; // top left y
-  quadVertices[index++] = 0.0f; // z
-  quadVertices[index++] = 0.0f; // texture coord v
-  quadVertices[index++] = 1.0f; // texture coord u
+  fallingBlockPositions[4] = currentBlock->x3;
+  fallingBlockPositions[5] = currentBlock->y3;
 
-  // Define indices for the two triangles of the falling block's quad
-  if (blockCount > 0) {
-    baseIndicesIndex += 4;
+  fallingBlockPositions[6] = currentBlock->x4;
+  fallingBlockPositions[7] = currentBlock->y4;
+
+  for (int i = 0; i < 8; i += 2) {
+    // Calculate the position of the falling block
+    const float blockXPos = startPosX + fallingBlockPositions[i] * TILE_WIDTH;
+    const float blockYPos = startPosY - fallingBlockPositions[i + 1] * TILE_HEIGHT;
+
+    // Define quad vertices with texture coordinates for the falling block
+    quadVertices[index++] = blockXPos + TILE_WIDTH; // top right x
+    quadVertices[index++] = blockYPos; // top right y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 1.0f; // texture coord u
+    quadVertices[index++] = 1.0f; // texture coord v
+
+    quadVertices[index++] = blockXPos + TILE_WIDTH; // bottom right x
+    quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom right y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 1.0f; // texture coord u
+    quadVertices[index++] = 0.0f; // texture coord v
+
+    quadVertices[index++] = blockXPos; // bottom left x
+    quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom left y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 0.0f; // texture coord u
+    quadVertices[index++] = 0.0f; // texture coord v
+
+    quadVertices[index++] = blockXPos; // top left x
+    quadVertices[index++] = blockYPos; // top left y
+    quadVertices[index++] = 0.0f; // z
+    quadVertices[index++] = 0.0f; // texture coord u
+    quadVertices[index++] = 1.0f; // texture coord v
+
+    // Define indices for the two triangles of the falling block's quad
+    baseIndicesIndex = blockCount * 4 + (i / 2) * 4; // Calculate base index for the falling block
+
+    // first triangle
+    quadIndices[indicesIndex++] = baseIndicesIndex; // top right
+    quadIndices[indicesIndex++] = baseIndicesIndex + 1; // bottom right
+    quadIndices[indicesIndex++] = baseIndicesIndex + 3; // top left
+
+    // second triangle
+    quadIndices[indicesIndex++] = baseIndicesIndex + 1; // bottom right
+    quadIndices[indicesIndex++] = baseIndicesIndex + 2; // bottom left
+    quadIndices[indicesIndex++] = baseIndicesIndex + 3; // top
   }
-
-  // first triangle
-  quadIndices[indicesIndex++] = baseIndicesIndex; // top right
-  quadIndices[indicesIndex++] = baseIndicesIndex + 1; // bottom right
-  quadIndices[indicesIndex++] = baseIndicesIndex + 3; // top left
-
-  // second triangle
-  quadIndices[indicesIndex++] = baseIndicesIndex + 1; // bottom right
-  quadIndices[indicesIndex++] = baseIndicesIndex + 2; // bottom left
-  quadIndices[indicesIndex++] = baseIndicesIndex + 3; // top
 
   // calculate the size of the
   const size_t quadSize = sizeof(float) * index; // total size of quad vertices
@@ -246,7 +263,7 @@ void drawBlocks() {
   glBindVertexArray(VAO);
 
   // Draw the quad
-  glDrawElements(GL_TRIANGLES, blockCount * 6 + 6,GL_UNSIGNED_INT, 0);
+  glDrawElements(GL_TRIANGLES, blockCount * 6 + 36, GL_UNSIGNED_INT, 0);
 
   // Unbind VAO
   glBindVertexArray(0);
@@ -259,10 +276,5 @@ void drawBlocks() {
   free(blockPositions);
   free(quadIndices);
   free(quadVertices);
-}
-
-
-void newFuhtramino() {
-  currentX = 5;
-  currentY = 0;
+  free(fallingBlockPositions);
 }

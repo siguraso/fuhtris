@@ -49,6 +49,9 @@ int main(void) {
 
   initTextureShaderProgram();
   initGridContents();
+  initRandom();
+
+  initFuhtramino();
 
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
 
@@ -57,19 +60,18 @@ int main(void) {
   while (!glfwWindowShouldClose(window)) {
     if (glfwGetTime() - fallTime >= 0.5f) {
       // every 0.5 seconds, move the block down
-      if (currentY < GRID_HEIGHT - 2) {
-        currentY++;
-      }
+      moveFuhtramino(currentBlock, 0, 1);
+
 
       fallTime = glfwGetTime();
     }
 
     processInput(window);
 
-    if (!isDownClear(currentX, currentY)) {
-      addBlockPositionToGrid(currentX, currentY);
+    if (!isDownClear(currentBlock)) {
+      addBlockPositionsToGrid(currentBlock);
       checkLines();
-      newBlock();
+      newFuhtramino();
     }
 
     glClearColor(0, 0, 0, 1);
@@ -84,6 +86,7 @@ int main(void) {
   glfwTerminate();
 
   free(gridContents);
+  free(currentBlock);
 
   return 0;
 }
@@ -109,9 +112,9 @@ void processInput(GLFWwindow* window) {
 
   if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
     if (!leftPressed) {
-      if (isLeftClear(currentX, currentY)) {
+      if (isLeftClear(currentBlock)) {
         // Only move left if the left position is clear
-        currentX--;
+        moveFuhtramino(currentBlock, -1, 0);
       }
       leftPressed = true;
       leftPressTime = glfwGetTime();
@@ -125,8 +128,8 @@ void processInput(GLFWwindow* window) {
     }
 
     if (leftDasActive) {
-      if ((glfwGetTime() - leftPressTime >= 0.133f) && isLeftClear(currentX, currentY)) {
-        currentX--;
+      if ((glfwGetTime() - leftPressTime >= 0.133f) && isLeftClear(currentBlock)) {
+        moveFuhtramino(currentBlock, -1, 0);
         leftPressTime = glfwGetTime(); // reset the time for the next shift
       }
     }
@@ -137,9 +140,9 @@ void processInput(GLFWwindow* window) {
 
   if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
     if (!rightPressed) {
-      if (isRightClear(currentX, currentY)) {
+      if (isRightClear(currentBlock)) {
         // Only move right if the right position is clear
-        currentX++;
+        moveFuhtramino(currentBlock, 1, 0);
       }
       rightPressed = true;
       rightPressTime = glfwGetTime();
@@ -153,8 +156,8 @@ void processInput(GLFWwindow* window) {
     }
 
     if (rightDasActive) {
-      if ((glfwGetTime() - rightPressTime >= 0.133f) && isRightClear(currentX, currentY)) {
-        currentX++;
+      if ((glfwGetTime() - rightPressTime >= 0.133f) && isRightClear(currentBlock)) {
+        moveFuhtramino(currentBlock, 1, 0);
         rightPressTime = glfwGetTime(); // reset the time for the next shift
       }
     }
@@ -165,12 +168,12 @@ void processInput(GLFWwindow* window) {
 
   if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
     if (!softDropActive) {
-      currentY++;
+      moveFuhtramino(currentBlock, 0, 1);
       softDropActive = true;
       softDropPressTime = glfwGetTime();
     } else if (glfwGetTime() - softDropPressTime >= softDropDelay) {
       // If the soft drop is active and the delay has passed, move down
-      currentY++;
+      moveFuhtramino(currentBlock, 0, 1);
       softDropPressTime = glfwGetTime(); // reset the time for the next drop
     }
   } else {
