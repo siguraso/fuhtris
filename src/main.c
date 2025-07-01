@@ -199,6 +199,16 @@ void processInput(GLFWwindow* window) {
   } else {
     turnLeftPressed = false;
   }
+
+  if (glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS) {
+    // Rotate the block counter-clockwise
+    if (!turnRightPressed) {
+      turnFuhtraminoRight(currentBlock);
+      turnRightPressed = true;
+    }
+  } else {
+    turnRightPressed = false;
+  }
 }
 
 void checkShaderCompilation(const unsigned int shader, const char* type) {

@@ -2,6 +2,8 @@
 #include "random.c"
 #include <math.h>
 
+#include "../../../../../../../Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework/Headers/Drag.h"
+
 fuhtramino* createFuhtramino() {
     fuhtramino* newBlock = malloc(sizeof(fuhtramino));
     const int type = getRandomInt(0, 6);
@@ -184,9 +186,17 @@ void moveFuhtramino(fuhtramino* block, const int dx, const int dy) {
     block->pivotY += dy;
 }
 
-// This function rotates the block 90 degrees clockwise (A button in NES tetis)
+// rotation
+
+void turnFuhtraminoLeft(fuhtramino* block);
+void turnFuhtraminoRight(fuhtramino* block);
+
 void turnFuhtraminoLeft(fuhtramino* block) {
-    if (block->blockType != 3) {
+    // i, s and z blocks only have one rotation, so we need to change
+    if ((block->blockType == 0 || block->blockType == 5 || block->blockType == 6)
+        && block->rotation == 1) {
+        turnFuhtraminoRight(block);
+    } else if (block->blockType != 3) {
         float* coords = malloc(8 * sizeof(unsigned int));
 
         coords[0] = block->x1;
@@ -214,17 +224,52 @@ void turnFuhtraminoLeft(fuhtramino* block) {
         block->x4 = block->pivotX - (coords[7] - block->pivotY);
         block->y4 = block->pivotY + (coords[6] - block->pivotX);
 
+        // update the block rotation
+        block->rotation = (block->rotation + 1) % 4;
+
         free(coords);
     }
+}
 
-    // i block only has one rotation, so we need to change the pivot point after the rotation
-    if (block->blockType == 0) {
-        if (block->pivotX == block->x3 && block->pivotY == block->y3) {
-            block->pivotX = block->x2;
-            block->pivotY = block->y2;
+void turnFuhtraminoRight(fuhtramino* block) {
+    if ((block->blockType == 0 || block->blockType == 5 || block->blockType == 6)
+        && block->rotation == 0) {
+        turnFuhtraminoLeft(block);
+    } else if (block->blockType != 3) {
+        float* coords = malloc(8 * sizeof(unsigned int));
+
+        coords[0] = block->x1;
+        coords[1] = block->y1;
+
+        coords[2] = block->x2;
+        coords[3] = block->y2;
+
+        coords[4] = block->x3;
+        coords[5] = block->y3;
+
+        coords[6] = block->x4;
+        coords[7] = block->y4;
+
+        // transform the coordinates around the pivot point (transformation matrixes make my head hurt)
+        block->x1 = block->pivotX + (coords[1] - block->pivotY);
+        block->y1 = block->pivotY - (coords[0] - block->pivotX);
+
+        block->x2 = block->pivotX + (coords[3] - block->pivotY);
+        block->y2 = block->pivotY - (coords[2] - block->pivotX);
+
+        block->x3 = block->pivotX + (coords[5] - block->pivotY);
+        block->y3 = block->pivotY - (coords[4] - block->pivotX);
+
+        block->x4 = block->pivotX + (coords[7] - block->pivotY);
+        block->y4 = block->pivotY - (coords[6] - block->pivotX);
+
+        // update the block rotation
+        if (block->rotation > 0) {
+            block->rotation = (block->rotation - 1) % 4;
         } else {
-            block->pivotX = block->x3;
-            block->pivotY = block->y3;
+            block->rotation = 3;
         }
+
+        free(coords);
     }
 }
