@@ -170,11 +170,11 @@ void processInput(GLFWwindow* window) {
   }
 
   if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
-    if (!softDropActive) {
+    if (!softDropActive && isDownClear(currentBlock)) {
       moveFuhtramino(currentBlock, 0, 1);
       softDropActive = true;
       softDropPressTime = glfwGetTime();
-    } else if (glfwGetTime() - softDropPressTime >= softDropDelay) {
+    } else if (glfwGetTime() - softDropPressTime >= softDropDelay && isDownClear(currentBlock)) {
       // If the soft drop is active and the delay has passed, move down, reset the time for the
       // next drop, and check if the block can still move down
       moveFuhtramino(currentBlock, 0, 1);

@@ -1,8 +1,5 @@
 #include "fuhtramino.h"
 #include "random.c"
-#include <math.h>
-
-#include "../../../../../../../Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework/Headers/Drag.h"
 
 fuhtramino* createFuhtramino() {
     fuhtramino* newBlock = malloc(sizeof(fuhtramino));
@@ -126,10 +123,10 @@ fuhtramino* createFuhtramino() {
             break;
 
         case 5: // S block
-            newBlock->x1 = 4;
+            newBlock->x1 = 5;
             newBlock->y1 = 0;
 
-            newBlock->x2 = 5;
+            newBlock->x2 = 4;
             newBlock->y2 = 0;
 
             newBlock->x3 = 4;
@@ -138,18 +135,21 @@ fuhtramino* createFuhtramino() {
             newBlock->x4 = 3;
             newBlock->y4 = 1;
 
+        // block rotation
+            newBlock->rotation = 0;
+
         // pivot point
-            newBlock->pivotX = newBlock->x2;
-            newBlock->pivotY = newBlock->y2;
+            newBlock->pivotX = newBlock->x4;
+            newBlock->pivotY = newBlock->y4;
 
             break;
 
 
         default: // Z block
-            newBlock->x1 = 5;
+            newBlock->x1 = 4;
             newBlock->y1 = 0;
 
-            newBlock->x2 = 4;
+            newBlock->x2 = 5;
             newBlock->y2 = 0;
 
             newBlock->x3 = 5;
@@ -158,9 +158,12 @@ fuhtramino* createFuhtramino() {
             newBlock->x4 = 6;
             newBlock->y4 = 1;
 
+        // block rotation
+            newBlock->rotation = 0;
+
         // pivot point
-            newBlock->pivotX = newBlock->x1;
-            newBlock->pivotY = newBlock->y1;
+            newBlock->pivotX = newBlock->x4;
+            newBlock->pivotY = newBlock->y4;
 
             break;
     }
@@ -193,8 +196,8 @@ void turnFuhtraminoRight(fuhtramino* block);
 
 void turnFuhtraminoLeft(fuhtramino* block) {
     // i, s and z blocks only have one rotation, so we need to change
-    if ((block->blockType == 0 || block->blockType == 5 || block->blockType == 6)
-        && block->rotation == 1) {
+    if (((block->blockType == 0 || block->blockType == 6) && block->rotation == 1)
+        || (block->blockType == 5 && block->rotation == 0)) {
         turnFuhtraminoRight(block);
     } else if (block->blockType != 3) {
         float* coords = malloc(8 * sizeof(unsigned int));
@@ -228,12 +231,21 @@ void turnFuhtraminoLeft(fuhtramino* block) {
         block->rotation = (block->rotation + 1) % 4;
 
         free(coords);
+
+        // shift the z and s blocks
+        if (block->blockType == 5 || block->blockType == 6) {
+            block->x1--;
+            block->x2--;
+            block->x3--;
+            block->x4--;
+            block->pivotX--;
+        }
     }
 }
 
 void turnFuhtraminoRight(fuhtramino* block) {
-    if ((block->blockType == 0 || block->blockType == 5 || block->blockType == 6)
-        && block->rotation == 0) {
+    if (((block->blockType == 0 || block->blockType == 6) && block->rotation == 0)
+        || (block->blockType == 5 && block->rotation == 1)) {
         turnFuhtraminoLeft(block);
     } else if (block->blockType != 3) {
         float* coords = malloc(8 * sizeof(unsigned int));
@@ -265,11 +277,20 @@ void turnFuhtraminoRight(fuhtramino* block) {
 
         // update the block rotation
         if (block->rotation > 0) {
-            block->rotation = (block->rotation - 1) % 4;
+            block->rotation = block->rotation - 1;
         } else {
             block->rotation = 3;
         }
 
         free(coords);
+
+        // shift the z and s blocks
+        if (block->blockType == 5 || block->blockType == 6) {
+            block->x1++;
+            block->x2++;
+            block->x3++;
+            block->x4++;
+            block->pivotX++;
+        }
     }
 }
