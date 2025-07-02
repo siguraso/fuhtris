@@ -37,7 +37,7 @@ int main(void) {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-  GLFWwindow* window = glfwCreateWindow(800, 600, "fuhtris", NULL, NULL);
+  GLFWwindow* window = glfwCreateWindow(1024, 768, "fuhtris", NULL, NULL);
 
   if (!window) {
     glfwTerminate();
@@ -59,11 +59,11 @@ int main(void) {
     "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.frag");
 
   // initialize textures
-  unsigned int blockTexture = getTexture(blockShaderProgram,
-                                         "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/placeholder.jpg");
+  const unsigned int blockTexture = getTexture(blockShaderProgram,
+                                               "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/placeholder.jpg");
 
-  unsigned int backgroundTexture = getTexture(blockShaderProgram,
-                                              "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/in_game_background.jpg");
+  const unsigned int backgroundTexture = getTexture(blockShaderProgram,
+                                                    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/in_game_background.jpg");
 
 
   // initialization
@@ -205,6 +205,10 @@ void processInput(GLFWwindow* window) {
     }
   } else {
     softDropActive = false;
+  }
+
+  if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+    moveFuhtramino(currentBlock, 0, -1);
   }
 
   if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS) {

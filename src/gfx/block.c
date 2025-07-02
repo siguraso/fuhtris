@@ -3,8 +3,6 @@
 #include "../logic/grid.c"
 #include "../logic/fuhtramino.c"
 
-#define startPosX -0.36f
-#define startPosY 0.75f
 
 fuhtramino* currentBlock;
 
