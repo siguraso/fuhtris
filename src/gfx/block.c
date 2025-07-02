@@ -9,28 +9,10 @@
 
 
 unsigned int textureId;
-unsigned int blockShaderProgram;
 
 fuhtramino* currentBlock;
 
-const char* blockVertexShaderSource = "#version 330 core\n"
-  "layout (location = 0) in vec3 Pos;\n"
-  "layout (location = 1) in vec2 aTexCoord;\n"
-  "out vec2 TexCoord;\n"
-  "void main() { \n"
-  " gl_Position = vec4(Pos, 1.0); \n"
-  " TexCoord = aTexCoord;\n"
-  "}\0\n";
-
-const char* blockFragmentShaderSource = "#version 330 core\n"
-  "out vec4 AssColor;\n"
-  "in vec2 TexCoord;\n"
-  "uniform sampler2D ourTexture;\n"
-  "void main() {\n"
-  " AssColor = texture(ourTexture, TexCoord);\n"
-  "}\0\n";
-
-void loadTexture() {
+void loadTexture(const int shaderProgram) {
   glGenTextures(1, &textureId);
   glBindTexture(GL_TEXTURE_2D, textureId);
 
@@ -48,11 +30,14 @@ void loadTexture() {
   if (data) {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
+  } else {
+    printf("Failed to load texture: %s\n", stbi_failure_reason());
   }
+
   stbi_image_free(data);
 
-  glUseProgram(blockShaderProgram);
-  glUniform1i(glGetUniformLocation(blockShaderProgram, "ourTexture"), 0);
+  glUseProgram(shaderProgram);
+  glUniform1i(glGetUniformLocation(shaderProgram, "ourTexture"), 0);
 }
 
 void initFuhtramino() {
@@ -66,30 +51,7 @@ void newFuhtramino() {
 }
 
 
-void initTextureShaderProgram() {
-  const unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  glShaderSource(vertexShader, 1, &blockVertexShaderSource, NULL);
-  glCompileShader(vertexShader);
-
-  const unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(fragmentShader, 1, &blockFragmentShaderSource, NULL);
-  glCompileShader(fragmentShader);
-
-  blockShaderProgram = glCreateProgram();
-  glAttachShader(blockShaderProgram, vertexShader);
-  glAttachShader(blockShaderProgram, fragmentShader);
-
-  glLinkProgram(blockShaderProgram);
-
-  // Clean up shaders after linking
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
-
-  // Load texture
-  loadTexture();
-}
-
-void drawBlocks() {
+void drawBlocks(int shaderProgram) {
   int blockCount = 0;
 
   for (int i = 0; i < GRID_BYTE_SIZE / sizeof(unsigned int); i++) {
@@ -258,7 +220,7 @@ void drawBlocks() {
   glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
   glEnableVertexAttribArray(1);
   // Bind the texture
-  glUseProgram(blockShaderProgram);
+  glUseProgram(shaderProgram);
   glBindTexture(GL_TEXTURE_2D, textureId);
   glBindVertexArray(VAO);
 

@@ -3,6 +3,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include "gfx/block.c"
+#include "gfx/shaders/shader.c"
 
 bool polygonMode = false;
 
@@ -51,7 +52,11 @@ int main(void) {
   glViewport(0, 0, 800, 600);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-  initTextureShaderProgram();
+  const int blockShaderProgram = createShaderProgram(
+    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.vert",
+    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.frag");
+
+  loadTexture(blockShaderProgram);
   initGridContents();
   initRandom();
 
@@ -80,7 +85,7 @@ int main(void) {
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    drawBlocks();
+    drawBlocks(blockShaderProgram);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
