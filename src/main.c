@@ -4,6 +4,7 @@
 #include <GLFW/glfw3.h>
 #include "gfx/block.c"
 #include "gfx/shaders/shader.c"
+#include "gfx/texture.c"
 
 bool polygonMode = false;
 
@@ -56,7 +57,14 @@ int main(void) {
     "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.vert",
     "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.frag");
 
-  loadTexture(blockShaderProgram);
+  // initialize textures
+  unsigned int blockTexture = getTexture(blockShaderProgram,
+                                         "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/placeholder.jpg");
+
+  unsigned int backgroundTexture = getTexture(blockShaderProgram,
+                                              "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/in_game_background.jpg");
+
+
   initGridContents();
   initRandom();
 
@@ -85,7 +93,7 @@ int main(void) {
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    drawBlocks(blockShaderProgram);
+    drawBlocks(blockShaderProgram, blockTexture);
 
     glfwSwapBuffers(window);
     glfwPollEvents();

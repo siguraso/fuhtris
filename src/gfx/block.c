@@ -1,5 +1,4 @@
 #define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
 #include <glad/glad.h>
 #include "../logic/grid.c"
 #include "../logic/fuhtramino.c"
@@ -7,38 +6,7 @@
 #define startPosX -0.36f
 #define startPosY 0.75f
 
-
-unsigned int textureId;
-
 fuhtramino* currentBlock;
-
-void loadTexture(const int shaderProgram) {
-  glGenTextures(1, &textureId);
-  glBindTexture(GL_TEXTURE_2D, textureId);
-
-  // Set texture parameters
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-  // Load image
-  int width, height, nrChannels;
-  unsigned char* data = stbi_load(
-    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/resources/textures/placeholder.jpg",
-    &width, &height, &nrChannels, 0);
-  if (data) {
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-    glGenerateMipmap(GL_TEXTURE_2D);
-  } else {
-    printf("Failed to load texture: %s\n", stbi_failure_reason());
-  }
-
-  stbi_image_free(data);
-
-  glUseProgram(shaderProgram);
-  glUniform1i(glGetUniformLocation(shaderProgram, "ourTexture"), 0);
-}
 
 void initFuhtramino() {
   currentBlock = createFuhtramino();
@@ -51,7 +19,7 @@ void newFuhtramino() {
 }
 
 
-void drawBlocks(int shaderProgram) {
+void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
   int blockCount = 0;
 
   for (int i = 0; i < GRID_BYTE_SIZE / sizeof(unsigned int); i++) {
@@ -221,7 +189,7 @@ void drawBlocks(int shaderProgram) {
   glEnableVertexAttribArray(1);
   // Bind the texture
   glUseProgram(shaderProgram);
-  glBindTexture(GL_TEXTURE_2D, textureId);
+  glBindTexture(GL_TEXTURE_2D, blockTexture);
   glBindVertexArray(VAO);
 
   // Draw the quad
