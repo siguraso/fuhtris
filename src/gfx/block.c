@@ -69,8 +69,8 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     quadVertices[index++] = blockXPos + TILE_WIDTH; // top right x
     quadVertices[index++] = blockYPos; // top right y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 1.0f; // texture coord u
-    quadVertices[index++] = 1.0f; // texture coord v
+    quadVertices[index++] = 0.0f; // texture coord u
+    quadVertices[index++] = 0.0f; // texture coord v
 
     quadVertices[index++] = blockXPos + TILE_WIDTH; // bottom right x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom right y
@@ -81,8 +81,8 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     quadVertices[index++] = blockXPos; // bottom left x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom left y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 0.0f; // texture coords
-    quadVertices[index++] = 0.0f;
+    quadVertices[index++] = 1.0f; // texture coords
+    quadVertices[index++] = 1.0f;
 
     quadVertices[index++] = blockXPos; // top left x
     quadVertices[index++] = blockYPos; // top left y
@@ -127,8 +127,8 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     quadVertices[index++] = blockXPos + TILE_WIDTH; // top right x
     quadVertices[index++] = blockYPos; // top right y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 1.0f; // texture coord u
-    quadVertices[index++] = 1.0f; // texture coord v
+    quadVertices[index++] = 0.0f; // texture coord u
+    quadVertices[index++] = 0.0f; // texture coord v
 
     quadVertices[index++] = blockXPos + TILE_WIDTH; // bottom right x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom right y
@@ -139,8 +139,8 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     quadVertices[index++] = blockXPos; // bottom left x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom left y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 0.0f; // texture coord u
-    quadVertices[index++] = 0.0f; // texture coord v
+    quadVertices[index++] = 1.0f; // texture coord u
+    quadVertices[index++] = 1.0f; // texture coord v
 
     quadVertices[index++] = blockXPos; // top left x
     quadVertices[index++] = blockYPos; // top left y

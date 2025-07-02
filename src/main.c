@@ -5,6 +5,7 @@
 #include "gfx/block.c"
 #include "gfx/shaders/shader.c"
 #include "gfx/texture.c"
+#include "gfx/backdrop.c"
 
 bool polygonMode = false;
 
@@ -65,10 +66,11 @@ int main(void) {
                                               "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/in_game_background.jpg");
 
 
+  // initialization
   initGridContents();
   initRandom();
-
   initFuhtramino();
+  initBackdropVertices();
 
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
 
@@ -92,6 +94,8 @@ int main(void) {
 
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
+
+    drawBackdrop(blockShaderProgram, backgroundTexture);
 
     drawBlocks(blockShaderProgram, blockTexture);
 
