@@ -59,11 +59,11 @@ int main(void) {
     "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.frag");
 
   // initialize textures
-  const unsigned int blockTexture = getTexture(blockShaderProgram,
-                                               "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/placeholder.jpg");
-
   const unsigned int backgroundTexture = getTexture(blockShaderProgram,
-                                                    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/in_game_background.jpg");
+                                                    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/ingame_backdrop.jpg");
+
+  const unsigned int blockTexture = getTexture(blockShaderProgram,
+                                               "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/block.jpg");
 
 
   // initialization
@@ -77,7 +77,7 @@ int main(void) {
   double fallTime = glfwGetTime();
 
   while (!glfwWindowShouldClose(window)) {
-    if (glfwGetTime() - fallTime >= 1.0f) {
+    if (glfwGetTime() - fallTime >= (3.0f / 60.0f)) {
       // check id the current block can move down, if not add it to the grid and spawn a new block
       if (!isDownClear(currentBlock)) {
         addBlockPositionsToGrid(currentBlock);

@@ -67,26 +67,26 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     quadVertices[index++] = blockXPos + TILE_WIDTH; // top right x
     quadVertices[index++] = blockYPos; // top right y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 0.0f; // texture coord u
+    quadVertices[index++] = 1.0f; // texture coord u
     quadVertices[index++] = 0.0f; // texture coord v
 
     quadVertices[index++] = blockXPos + TILE_WIDTH; // bottom right x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom right y
     quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 1.0f; // texture coords
-    quadVertices[index++] = 0.0f;
+    quadVertices[index++] = 1.0f;
 
     quadVertices[index++] = blockXPos; // bottom left x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom left y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 1.0f; // texture coords
+    quadVertices[index++] = 0.0f; // texture coords
     quadVertices[index++] = 1.0f;
 
     quadVertices[index++] = blockXPos; // top left x
     quadVertices[index++] = blockYPos; // top left y
     quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 0.0f; // texture coords
-    quadVertices[index++] = 1.0f;
+    quadVertices[index++] = 0.0f;
 
     // Define indices for the two triangles of the current block's quad
     baseIndicesIndex = i * 4;
@@ -117,7 +117,6 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
   fallingBlockPositions[7] = currentBlock->y4;
 
   for (int i = 0; i < 8; i += 2) {
-    // Calculate the position of the falling block
     const float blockXPos = startPosX + fallingBlockPositions[i] * TILE_WIDTH;
     const float blockYPos = startPosY - fallingBlockPositions[i + 1] * TILE_HEIGHT;
 
@@ -125,26 +124,26 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     quadVertices[index++] = blockXPos + TILE_WIDTH; // top right x
     quadVertices[index++] = blockYPos; // top right y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 0.0f; // texture coord u
-    quadVertices[index++] = 0.0f; // texture coord v
+    quadVertices[index++] = 1.0f; // texture coord u - FIXED
+    quadVertices[index++] = 0.0f; // texture coord v - FIXED
 
     quadVertices[index++] = blockXPos + TILE_WIDTH; // bottom right x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom right y
     quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 1.0f; // texture coord u
-    quadVertices[index++] = 0.0f; // texture coord v
+    quadVertices[index++] = 1.0f; // texture coord v
 
     quadVertices[index++] = blockXPos; // bottom left x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom left y
     quadVertices[index++] = 0.0f; // z
-    quadVertices[index++] = 1.0f; // texture coord u
-    quadVertices[index++] = 1.0f; // texture coord v
+    quadVertices[index++] = 0.0f; // texture coord u - FIXED
+    quadVertices[index++] = 1.0f; // texture coord v - FIXED
 
     quadVertices[index++] = blockXPos; // top left x
     quadVertices[index++] = blockYPos; // top left y
     quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 0.0f; // texture coord u
-    quadVertices[index++] = 1.0f; // texture coord v
+    quadVertices[index++] = 0.0f; // texture coord v
 
     // Define indices for the two triangles of the falling block's quad
     baseIndicesIndex = blockCount * 4 + (i / 2) * 4; // Calculate base index for the falling block
@@ -159,7 +158,6 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     quadIndices[indicesIndex++] = baseIndicesIndex + 2; // bottom left
     quadIndices[indicesIndex++] = baseIndicesIndex + 3; // top
   }
-
   // calculate the size of the
   const size_t quadSize = sizeof(float) * index; // total size of quad vertices
   const size_t indicesSize = sizeof(unsigned int) * indicesIndex; // total size of quad indices
@@ -187,7 +185,10 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
   glEnableVertexAttribArray(1);
   // Bind the texture
   glUseProgram(shaderProgram);
+  glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, blockTexture);
+  glUniform1i(glGetUniformLocation(shaderProgram, "ourTexture"), 0);
+
   glBindVertexArray(VAO);
 
   // Draw the quad
