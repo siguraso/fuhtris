@@ -1,12 +1,15 @@
 #include "fuhtramino.h"
 #include "random.c"
 
-fuhtramino* createFuhtramino() {
+fuhtramino* createFuhtramino(const int type) {
     fuhtramino* newBlock = malloc(sizeof(fuhtramino));
-    const int type = getRandomInt(0, 6);
 
     // block type
     newBlock->blockType = type;
+
+    // next block type, this is used to spawn the next block
+    newBlock->next = getRandomInt(0, 6);
+
 
     switch (type) {
         case 0: // I block
@@ -169,6 +172,12 @@ fuhtramino* createFuhtramino() {
     }
 
     return newBlock;
+}
+
+fuhtramino* createFirstFuhtramino() {
+    const int type = getRandomInt(0, 6);
+
+    return createFuhtramino(type);
 }
 
 void moveFuhtramino(fuhtramino* block, const int dx, const int dy) {

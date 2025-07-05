@@ -2,18 +2,22 @@
 #include <glad/glad.h>
 #include "../logic/grid.c"
 #include "../logic/fuhtramino.c"
+#include "gameelements.c"
 
 
 fuhtramino* currentBlock;
 
 void initFuhtramino() {
-  currentBlock = createFuhtramino();
+  currentBlock = createFirstFuhtramino();
 }
 
 void newFuhtramino() {
+  const int next = currentBlock->next;
+
   free(currentBlock);
 
-  currentBlock = createFuhtramino();
+  currentBlock = createFuhtramino(next);
+  assignNextBoxVertices(currentBlock);
 }
 
 

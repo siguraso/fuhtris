@@ -7,6 +7,9 @@
 #include "gfx/texture.c"
 #include "gfx/backdrop.c"
 
+#define DAS_BETWEEN (6.0f / 60.0f) // 6 frames at 60 FPS
+#define DAS_DELAY (16.0f / 60.0f) // 16 frames at 60 FPS
+
 bool polygonMode = false;
 
 double leftPressTime;
@@ -71,6 +74,7 @@ int main(void) {
   initRandom();
   initFuhtramino();
   initBackdropVertices();
+  assignNextBoxVertices(currentBlock);
 
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
 
@@ -98,6 +102,8 @@ int main(void) {
     drawBackdrop(blockShaderProgram, backgroundTexture);
 
     drawBlocks(blockShaderProgram, blockTexture);
+
+    drawNextBoxBlock(blockShaderProgram, blockTexture);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -140,7 +146,7 @@ void processInput(GLFWwindow* window) {
       leftPressTime = glfwGetTime();
     } else if (!leftDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - leftPressTime >= 0.267f) {
+      if (currentTime - leftPressTime >= DAS_DELAY) {
         // 200 ms delay to activate the delayed auto shift
         leftDasActive = true;
         leftPressTime = currentTime;
@@ -148,7 +154,7 @@ void processInput(GLFWwindow* window) {
     }
 
     if (leftDasActive) {
-      if ((glfwGetTime() - leftPressTime >= 0.133f) && isLeftClear(currentBlock)) {
+      if ((glfwGetTime() - leftPressTime >= DAS_BETWEEN) && isLeftClear(currentBlock)) {
         moveFuhtramino(currentBlock, -1, 0);
         leftPressTime = glfwGetTime(); // reset the time for the next shift
       }
@@ -168,7 +174,7 @@ void processInput(GLFWwindow* window) {
       rightPressTime = glfwGetTime();
     } else if (!rightDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - rightPressTime >= 0.267f) {
+      if (currentTime - rightPressTime >= DAS_DELAY) {
         // 200 ms delay to activate the delayed auto shift
         rightDasActive = true;
         rightPressTime = currentTime;
@@ -176,7 +182,7 @@ void processInput(GLFWwindow* window) {
     }
 
     if (rightDasActive) {
-      if ((glfwGetTime() - rightPressTime >= 0.133f) && isRightClear(currentBlock)) {
+      if ((glfwGetTime() - rightPressTime >= DAS_BETWEEN) && isRightClear(currentBlock)) {
         moveFuhtramino(currentBlock, 1, 0);
         rightPressTime = glfwGetTime(); // reset the time for the next shift
       }

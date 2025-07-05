@@ -1,4 +1,14 @@
 #pragma once
+typedef enum {
+  BLOCK_TYPE_I = 0,
+  BLOCK_TYPE_J = 1,
+  BLOCK_TYPE_L = 2,
+  BLOCK_TYPE_O = 3,
+  BLOCK_TYPE_T = 4,
+  BLOCK_TYPE_S = 5,
+  BLOCK_TYPE_Z = 6
+} fuhtype;
+
 typedef struct {
   // pos of all blocks
   int x1, y1;
@@ -13,7 +23,7 @@ typedef struct {
   int pivotX, pivotY;
 
   // the block type, 0-6
-  unsigned int blockType;
+  fuhtype blockType;
 
   // there are three types of block textures, this is the type of the current block
   unsigned int textureType;
