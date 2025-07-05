@@ -6,6 +6,7 @@
 #include "gfx/shaders/shader.c"
 #include "gfx/texture.c"
 #include "gfx/backdrop.c"
+#include "logic/level.c"
 
 #define DAS_BETWEEN (6.0f / 60.0f) // 6 frames at 60 FPS
 #define DAS_DELAY (16.0f / 60.0f) // 16 frames at 60 FPS
@@ -76,12 +77,14 @@ int main(void) {
   initBackdropVertices();
   assignNextBoxVertices(currentBlock);
 
+  setDropTime(0);
+
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
 
   double fallTime = glfwGetTime();
 
   while (!glfwWindowShouldClose(window)) {
-    if (glfwGetTime() - fallTime >= (3.0f / 60.0f)) {
+    if (glfwGetTime() - fallTime >= dropTime) {
       // check id the current block can move down, if not add it to the grid and spawn a new block
       if (!isDownClear(currentBlock)) {
         addBlockPositionsToGrid(currentBlock);
