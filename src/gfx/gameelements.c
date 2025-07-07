@@ -15,11 +15,16 @@ unsigned int nextBoxVAO, nextBoxVBO, nextBoxEBO;
 void assignNextBoxVertices(const fuhtramino* block) {
     // Define quad vertices with texture coordinates for the next block
 
-    float* quadVertices = malloc(20 * 4 * sizeof(float));
+    // 16 coords per block (4 vertices * 4 floats per vertex)
+    float* quadVertices = malloc(16 * 4 * sizeof(float));
+
+    // 6 indices per quad, 4 quads for the next box
     unsigned int* quadIndices = malloc(6 * 4 * sizeof(unsigned int));
+
+    // Array to hold the positions of the blocks in the next box
     int* blockPositions = malloc(4 * sizeof(int));
 
-    const size_t quadVerticesSize = 20 * 4 * sizeof(float);
+    const size_t quadVerticesSize = 16 * 4 * sizeof(float);
     const size_t quadIndicesSize = 6 * 4 * sizeof(unsigned int);
 
 
@@ -95,29 +100,25 @@ void assignNextBoxVertices(const fuhtramino* block) {
             const float blockYPos = NEXT_BOX_START_Y - ((int)(blockPositions[i] / 4)) * TILE_HEIGHT;
 
             // Define quad vertices with texture coordinates for the I piece
-            quadVertices[i * 20 + 0] = blockXPos + TILE_WIDTH; // top right x
-            quadVertices[i * 20 + 1] = blockYPos; // top right y
-            quadVertices[i * 20 + 2] = 0.0f; // z
-            quadVertices[i * 20 + 3] = 1.0f; // texture coord u
-            quadVertices[i * 20 + 4] = 0.0f; // texture coord v
+            quadVertices[i * 16 + 0] = blockXPos + TILE_WIDTH; // top right x
+            quadVertices[i * 16 + 1] = blockYPos; // top right y
+            quadVertices[i * 16 + 2] = 1.0f; // texture coord u
+            quadVertices[i * 16 + 3] = 0.0f; // texture coord v
 
-            quadVertices[i * 20 + 5] = blockXPos + TILE_WIDTH; // bottom right x
-            quadVertices[i * 20 + 6] = blockYPos - TILE_HEIGHT; // bottom right y
-            quadVertices[i * 20 + 7] = 0.0f; // z
-            quadVertices[i * 20 + 8] = 1.0f; // texture coords
-            quadVertices[i * 20 + 9] = 1.0f;
+            quadVertices[i * 16 + 4] = blockXPos + TILE_WIDTH; // bottom right x
+            quadVertices[i * 16 + 5] = blockYPos - TILE_HEIGHT; // bottom right y
+            quadVertices[i * 16 + 6] = 1.0f; // texture coords
+            quadVertices[i * 16 + 7] = 1.0f;
 
-            quadVertices[i * 20 + 10] = blockXPos; // bottom left x
-            quadVertices[i * 20 + 11] = blockYPos - TILE_HEIGHT; // bottom left y
-            quadVertices[i * 20 + 12] = 0.0f; // z
-            quadVertices[i * 20 + 13] = 0.0f; // texture coords
-            quadVertices[i * 20 + 14] = 1.0f;
+            quadVertices[i * 16 + 8] = blockXPos; // bottom left x
+            quadVertices[i * 16 + 9] = blockYPos - TILE_HEIGHT; // bottom left y
+            quadVertices[i * 16 + 10] = 0.0f; // texture coords
+            quadVertices[i * 16 + 11] = 1.0f;
 
-            quadVertices[i * 20 + 15] = blockXPos; // top left x
-            quadVertices[i * 20 + 16] = blockYPos; // top left y
-            quadVertices[i * 20 + 17] = 0.0f; // z
-            quadVertices[i * 20 + 18] = 0.0f; // texture coords
-            quadVertices[i * 20 + 19] = 0.0f;
+            quadVertices[i * 16 + 12] = blockXPos; // top left x
+            quadVertices[i * 16 + 13] = blockYPos; // top left y
+            quadVertices[i * 16 + 14] = 0.0f; // texture coords
+            quadVertices[i * 16 + 15] = 0.0f;
 
             // Define indices for the two triangles of the current block's quad
             const int baseIndicesIndex = i * 4;
@@ -136,29 +137,25 @@ void assignNextBoxVertices(const fuhtramino* block) {
             const float blockYPos = NEXT_BOX_START_Y - ((int)(blockPositions[i] / 3)) * TILE_HEIGHT;
 
             // Define quad vertices with texture coordinates for the I piece
-            quadVertices[i * 20 + 0] = blockXPos + TILE_WIDTH; // top right x
-            quadVertices[i * 20 + 1] = blockYPos; // top right y
-            quadVertices[i * 20 + 2] = 0.0f; // z
-            quadVertices[i * 20 + 3] = 1.0f; // texture coord u
-            quadVertices[i * 20 + 4] = 0.0f; // texture coord v
+            quadVertices[i * 16 + 0] = blockXPos + TILE_WIDTH; // top right x
+            quadVertices[i * 16 + 1] = blockYPos; // top right y
+            quadVertices[i * 16 + 2] = 1.0f; // texture coord u
+            quadVertices[i * 16 + 3] = 0.0f; // texture coord v
 
-            quadVertices[i * 20 + 5] = blockXPos + TILE_WIDTH; // bottom right x
-            quadVertices[i * 20 + 6] = blockYPos - TILE_HEIGHT; // bottom right y
-            quadVertices[i * 20 + 7] = 0.0f; // z
-            quadVertices[i * 20 + 8] = 1.0f; // texture coords
-            quadVertices[i * 20 + 9] = 1.0f;
+            quadVertices[i * 16 + 4] = blockXPos + TILE_WIDTH; // bottom right x
+            quadVertices[i * 16 + 5] = blockYPos - TILE_HEIGHT; // bottom right y
+            quadVertices[i * 16 + 6] = 1.0f; // texture coords
+            quadVertices[i * 16 + 7] = 1.0f;
 
-            quadVertices[i * 20 + 10] = blockXPos; // bottom left x
-            quadVertices[i * 20 + 11] = blockYPos - TILE_HEIGHT; // bottom left y
-            quadVertices[i * 20 + 12] = 0.0f; // z
-            quadVertices[i * 20 + 13] = 0.0f; // texture coords
-            quadVertices[i * 20 + 14] = 1.0f;
+            quadVertices[i * 16 + 8] = blockXPos; // bottom left x
+            quadVertices[i * 16 + 9] = blockYPos - TILE_HEIGHT; // bottom left y
+            quadVertices[i * 16 + 10] = 0.0f; // texture coords
+            quadVertices[i * 16 + 11] = 1.0f;
 
-            quadVertices[i * 20 + 15] = blockXPos; // top left x
-            quadVertices[i * 20 + 16] = blockYPos; // top left y
-            quadVertices[i * 20 + 17] = 0.0f; // z
-            quadVertices[i * 20 + 18] = 0.0f; // texture coords
-            quadVertices[i * 20 + 19] = 0.0f;
+            quadVertices[i * 16 + 12] = blockXPos; // top left x
+            quadVertices[i * 16 + 13] = blockYPos; // top left y
+            quadVertices[i * 16 + 14] = 0.0f; // texture coords
+            quadVertices[i * 16 + 15] = 0.0f;
 
             // Define indices for the two triangles of the current block's quad
             const int baseIndicesIndex = i * 4;
@@ -186,12 +183,12 @@ void assignNextBoxVertices(const fuhtramino* block) {
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, quadIndicesSize, quadIndices, GL_STATIC_DRAW);
 
     // Set vertex attribute pointers
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
     // Position
     glEnableVertexAttribArray(0);
 
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                          (void*)(3 * sizeof(float)));
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                          (void*)(2 * sizeof(float)));
     // Texture coords
     glEnableVertexAttribArray(1);
 

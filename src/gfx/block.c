@@ -45,7 +45,7 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
   // Allocate memory for quad vertices
   // Each block will have 4 vertices, and each vertex has 3 position coordinates and 2 texture
   // coordinates, as well as 20 vertices for the quad that is the block that is falling :)
-  float* quadVertices = malloc((blockCount * 20 + 20 * 4) * sizeof(float));
+  float* quadVertices = malloc((blockCount * 16 + 16 * 4) * sizeof(float));
 
   // Allocate memory for quad indices
   // Each block will have 6 indices (2 triangles * 3 vertices), and we add 6 for the quad that
@@ -70,25 +70,21 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     // Define quad vertices with texture coordinates for each block
     quadVertices[index++] = blockXPos + TILE_WIDTH; // top right x
     quadVertices[index++] = blockYPos; // top right y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 1.0f; // texture coord u
     quadVertices[index++] = 0.0f; // texture coord v
 
     quadVertices[index++] = blockXPos + TILE_WIDTH; // bottom right x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom right y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 1.0f; // texture coords
     quadVertices[index++] = 1.0f;
 
     quadVertices[index++] = blockXPos; // bottom left x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom left y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 0.0f; // texture coords
     quadVertices[index++] = 1.0f;
 
     quadVertices[index++] = blockXPos; // top left x
     quadVertices[index++] = blockYPos; // top left y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 0.0f; // texture coords
     quadVertices[index++] = 0.0f;
 
@@ -127,25 +123,21 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
     // Define quad vertices with texture coordinates for the falling block
     quadVertices[index++] = blockXPos + TILE_WIDTH; // top right x
     quadVertices[index++] = blockYPos; // top right y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 1.0f; // texture coord u - FIXED
     quadVertices[index++] = 0.0f; // texture coord v - FIXED
 
     quadVertices[index++] = blockXPos + TILE_WIDTH; // bottom right x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom right y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 1.0f; // texture coord u
     quadVertices[index++] = 1.0f; // texture coord v
 
     quadVertices[index++] = blockXPos; // bottom left x
     quadVertices[index++] = blockYPos - TILE_HEIGHT; // bottom left y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 0.0f; // texture coord u - FIXED
     quadVertices[index++] = 1.0f; // texture coord v - FIXED
 
     quadVertices[index++] = blockXPos; // top left x
     quadVertices[index++] = blockYPos; // top left y
-    quadVertices[index++] = 0.0f; // z
     quadVertices[index++] = 0.0f; // texture coord u
     quadVertices[index++] = 0.0f; // texture coord v
 
@@ -182,10 +174,10 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
 
   // Set vertex attribute pointers
   // position attribute
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
   glEnableVertexAttribArray(0);
   // texture coord attribute
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
   glEnableVertexAttribArray(1);
   // Bind the texture
   glUseProgram(shaderProgram);

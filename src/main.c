@@ -28,6 +28,8 @@ bool softDropActive = false;
 bool turnLeftPressed = false;
 bool turnRightPressed = false;
 
+int lineCount;
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
 void processInput(GLFWwindow* window);
@@ -88,7 +90,7 @@ int main(void) {
       // check id the current block can move down, if not add it to the grid and spawn a new block
       if (!isDownClear(currentBlock)) {
         addBlockPositionsToGrid(currentBlock);
-        checkLines();
+        lineCount += checkLines();
         newFuhtramino();
       } else {
         moveFuhtramino(currentBlock, 0, 1);
