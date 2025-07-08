@@ -6,6 +6,7 @@
 #include "gfx/shaders/shader.c"
 #include "gfx/texture.c"
 #include "gfx/backdrop.c"
+#include "gfx/text.c"
 #include "logic/level.c"
 
 #define DAS_BETWEEN (6.0f / 60.0f) // 6 frames at 60 FPS
@@ -57,7 +58,7 @@ int main(void) {
     return -1;
   }
 
-  glViewport(0, 0, 800, 600);
+  glViewport(0, 0, 1200, 995);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
   const int blockShaderProgram = createShaderProgram(
@@ -71,17 +72,26 @@ int main(void) {
   const unsigned int blockTexture = getTexture(blockShaderProgram,
                                                "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/block.jpg");
 
+  const unsigned int textTexture = getTexture(blockShaderProgram,
+                                              "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/font_map.png");
 
   // initialization
   initGridContents();
   initRandom();
   initFuhtramino();
   initBackdropVertices();
+  createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
   assignNextBoxVertices(currentBlock);
 
   setDropTime(0);
 
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
+
+
+  // set the blend function for transparency
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 
   double fallTime = glfwGetTime();
 
@@ -109,6 +119,8 @@ int main(void) {
     drawBlocks(blockShaderProgram, blockTexture);
 
     drawNextBoxBlock(blockShaderProgram, blockTexture);
+
+    drawText(blockShaderProgram, textTexture);
 
     glfwSwapBuffers(window);
     glfwPollEvents();

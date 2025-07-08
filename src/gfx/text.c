@@ -1,0 +1,118 @@
+#include <string.h>
+
+#define TEXT_START_X 0.0f
+#define TEXT_START_Y 0.0f
+
+#define TEXT_ROW_HEIGHT 0.0836f
+#define TEXT_COL_WIDTH 0.205f
+
+#define CHAR_WIDTH 0.1794f // Width of each character
+#define CHAR_HEIGHT 0.0605f // Height of each character
+
+
+unsigned int textVAO, textVBO, textEBO;
+
+void drawText(const int shaderProgram, const unsigned int textTexture) {
+    // Use the shader program for text rendering
+    glUseProgram(shaderProgram);
+
+    // Bind the texture for the text
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, textTexture);
+
+    // Bind the VAO and draw the text quad
+    glBindVertexArray(textVAO);
+    glDrawElements(GL_TRIANGLES, 24, GL_UNSIGNED_INT, 0);
+
+    // Unbind the VAO
+    glBindVertexArray(0);
+}
+
+void createTextVAO(const char* text, const float startX, const float startY, const float width,
+                   const float height, const float charSpacing) {
+    const size_t textLength = strlen(text);
+
+    float* vertices = malloc(textLength * 16 * sizeof(float));
+    int vertexIndex = 0;
+    const size_t verticesSize = textLength * 16 * sizeof(float);
+
+    unsigned int* indices = malloc(textLength * 6 * sizeof(unsigned int));
+    int indicesIndex = 0;
+    const size_t indicesSize = textLength * 6 * sizeof(unsigned int);
+
+    for (int i = 0; i < textLength; i++) {
+        const unsigned int charID = text[i] - 'A'; // Assuming text contains uppercase letters A-Z
+
+        const unsigned int y = charID / 5;
+        const unsigned int x = charID % 5;
+
+        const float charStartX = TEXT_START_X + (x * TEXT_COL_WIDTH);
+        const float charStartY = TEXT_START_Y + (y * TEXT_ROW_HEIGHT);
+
+        const float charPosX = (i * width);
+
+        const float spacing = charSpacing * i; // No spacing before the first character
+
+
+        // top right
+        // positions of the vertices onscreen
+        vertices[vertexIndex++] = startX + width + charPosX + spacing;
+        vertices[vertexIndex++] = startY;
+        // texture coords
+        vertices[vertexIndex++] = charStartX + CHAR_WIDTH;
+        vertices[vertexIndex++] = charStartY;
+
+        // bottom right
+        vertices[vertexIndex++] = startX + width + charPosX + spacing;
+        vertices[vertexIndex++] = startY - height;
+        vertices[vertexIndex++] = charStartX + CHAR_WIDTH;
+        vertices[vertexIndex++] = charStartY + CHAR_HEIGHT;
+
+        // bottom left
+        vertices[vertexIndex++] = startX + charPosX + spacing;
+        vertices[vertexIndex++] = startY - height;
+        vertices[vertexIndex++] = charStartX;
+        vertices[vertexIndex++] = charStartY + CHAR_HEIGHT;
+
+        // top left
+        vertices[vertexIndex++] = startX + charPosX + spacing;
+        vertices[vertexIndex++] = startY;
+        vertices[vertexIndex++] = charStartX;
+        vertices[vertexIndex++] = charStartY;
+
+        // Indices for the two triangles
+        // first triangle
+        indices[indicesIndex++] = i * 4 + 0; // top right
+        indices[indicesIndex++] = i * 4 + 1; // bottom right
+        indices[indicesIndex++] = i * 4 + 3; // top left
+
+        // second triangle
+        indices[indicesIndex++] = i * 4 + 1; // bottom right
+        indices[indicesIndex++] = i * 4 + 2; // bottom left
+        indices[indicesIndex++] = i * 4 + 3; // top left
+    }
+
+    // create VAO, VBO and EBO
+    glGenVertexArrays(1, &textVAO);
+    glGenBuffers(1, &textVBO);
+    glGenBuffers(1, &textEBO);
+
+    glBindVertexArray(textVAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, textVBO);
+    glBufferData(GL_ARRAY_BUFFER, verticesSize, vertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, textEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesSize, indices, GL_STATIC_DRAW);
+
+    // Set vertex attribute pointers
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0); // Position
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    // Texture coords
+    glEnableVertexAttribArray(1);
+
+    free(indices);
+    free(vertices);
+}
