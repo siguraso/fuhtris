@@ -1,22 +1,23 @@
+#include "fuhtramino.h"
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
-#include "fuhtramino.h"
 
 //
 // Created by Sigurd Andris Sørengen on 24/06/2025.
 //
 
-#define GRID_WIDTH  11
+#define GRID_WIDTH 11
 #define GRID_HEIGHT 21
-#define GRID_BYTE_SIZE ((GRID_WIDTH - 1) * (GRID_HEIGHT - 1) * sizeof(unsigned int))
-#define startPosX -0.257f
-#define startPosY 0.608f
+#define GRID_BYTE_SIZE                                                         \
+  ((GRID_WIDTH - 1) * (GRID_HEIGHT - 1) * sizeof(unsigned int))
+#define GRID_START_X -0.257f
+#define GRID_START_Y 0.608f
 #define TILE_HEIGHT 0.0675f
-#define TILE_WIDTH  0.0631f
+#define TILE_WIDTH 0.0631f
 
 // the contents of the grid, each point can be 0 (empty) or 1 (filled)
-unsigned int* gridContents;
+unsigned int *gridContents;
 
 void initGridContents() {
   // Initialize the grid contents to 0 (empty)
@@ -27,17 +28,17 @@ void initGridContents() {
   }
 }
 
-void addBlockPositionsToGrid(const fuhtramino* block) {
+void addBlockPositionsToGrid(const fuhtramino *block) {
   // This function will add a block to the grid at the specified position
   // The block is represented by a 1 in the gridContents array
-  if (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) && block->y1 >= 0 && block->y1 < (GRID_HEIGHT -
-      1)
-    && block->x2 >= 0 && block->x2 < (GRID_WIDTH - 1) && block->y2 >= 0 && block->y2 < (GRID_HEIGHT
-      - 1)
-    && block->x3 >= 0 && block->x3 < (GRID_WIDTH - 1) && block->y3 >= 0 && block->y3 < (GRID_HEIGHT
-      - 1)
-    && block->x4 >= 0 && block->x4 < (GRID_WIDTH - 1) && block->y4 >= 0 && block->y4 < (GRID_HEIGHT
-      - 1)) {
+  if (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) && block->y1 >= 0 &&
+      block->y1 < (GRID_HEIGHT - 1) && block->x2 >= 0 &&
+      block->x2 < (GRID_WIDTH - 1) && block->y2 >= 0 &&
+      block->y2 < (GRID_HEIGHT - 1) && block->x3 >= 0 &&
+      block->x3 < (GRID_WIDTH - 1) && block->y3 >= 0 &&
+      block->y3 < (GRID_HEIGHT - 1) && block->x4 >= 0 &&
+      block->x4 < (GRID_WIDTH - 1) && block->y4 >= 0 &&
+      block->y4 < (GRID_HEIGHT - 1)) {
     gridContents[block->y1 * (GRID_WIDTH - 1) + block->x1] = 1;
     gridContents[block->y2 * (GRID_WIDTH - 1) + block->x2] = 1;
     gridContents[block->y3 * (GRID_WIDTH - 1) + block->x3] = 1;
@@ -54,8 +55,8 @@ void addBlockPositionsToGrid(const fuhtramino* block) {
   }
 }
 
-// This function checks for completed lines in the grid, removes them, and returns the number of
-// lines removed.
+// This function checks for completed lines in the grid, removes them, and
+// returns the number of lines removed.
 int checkLines() {
   int rowCount = 0;
   for (int y = 0; y < GRID_HEIGHT - 1; y++) {
@@ -74,7 +75,7 @@ int checkLines() {
       for (int shiftY = y; shiftY > 0; shiftY--) {
         for (int x = 0; x < GRID_WIDTH - 1; x++) {
           gridContents[shiftY * (GRID_WIDTH - 1) + x] =
-            gridContents[(shiftY - 1) * (GRID_WIDTH - 1) + x];
+              gridContents[(shiftY - 1) * (GRID_WIDTH - 1) + x];
         }
       }
       // clear the top row
@@ -87,35 +88,38 @@ int checkLines() {
   return rowCount;
 }
 
-
-bool isLeftClear(const fuhtramino* block) {
+bool isLeftClear(const fuhtramino *block) {
   // check if all blocks in the fuhtramino are clear to the left
-  return (block->x1 > 0 && gridContents[block->y1 * (GRID_WIDTH - 1) + (block->x1 - 1)] == 0)
-    && (block->x2 > 0 && gridContents[block->y2 * (GRID_WIDTH - 1) + (block->x2 - 1)] == 0)
-    && (block->x3 > 0 && gridContents[block->y3 * (GRID_WIDTH - 1) + (block->x3 - 1)] == 0)
-    && (block->x4 > 0 && gridContents[block->y4 * (GRID_WIDTH - 1) + (block->x4 - 1)] == 0);
+  return (block->x1 > 0 &&
+          gridContents[block->y1 * (GRID_WIDTH - 1) + (block->x1 - 1)] == 0) &&
+         (block->x2 > 0 &&
+          gridContents[block->y2 * (GRID_WIDTH - 1) + (block->x2 - 1)] == 0) &&
+         (block->x3 > 0 &&
+          gridContents[block->y3 * (GRID_WIDTH - 1) + (block->x3 - 1)] == 0) &&
+         (block->x4 > 0 &&
+          gridContents[block->y4 * (GRID_WIDTH - 1) + (block->x4 - 1)] == 0);
 }
 
-bool isRightClear(const fuhtramino* block) {
-  // grid width - 2 because the gridContents array is (GRID_WIDTH - 1) wide, and when a block is
-  // at the edge its at position (GRID_WIDTH - 2)
-  return (block->x1 < GRID_WIDTH - 2 && gridContents[block->y1 * (GRID_WIDTH - 1) + (block->x1 + 1)]
-      == 0)
-    && (block->x2 < GRID_WIDTH - 2 && gridContents[block->y2 * (GRID_WIDTH - 1) + (block->x2 + 1)]
-      == 0)
-    && (block->x3 < GRID_WIDTH - 2 && gridContents[block->y3 * (GRID_WIDTH - 1) + (block->x3 + 1)]
-      == 0)
-    && (block->x4 < GRID_WIDTH - 2 && gridContents[block->y4 * (GRID_WIDTH - 1) + (block->x4 + 1)]
-      == 0);
+bool isRightClear(const fuhtramino *block) {
+  // grid width - 2 because the gridContents array is (GRID_WIDTH - 1) wide, and
+  // when a block is at the edge its at position (GRID_WIDTH - 2)
+  return (block->x1 < GRID_WIDTH - 2 &&
+          gridContents[block->y1 * (GRID_WIDTH - 1) + (block->x1 + 1)] == 0) &&
+         (block->x2 < GRID_WIDTH - 2 &&
+          gridContents[block->y2 * (GRID_WIDTH - 1) + (block->x2 + 1)] == 0) &&
+         (block->x3 < GRID_WIDTH - 2 &&
+          gridContents[block->y3 * (GRID_WIDTH - 1) + (block->x3 + 1)] == 0) &&
+         (block->x4 < GRID_WIDTH - 2 &&
+          gridContents[block->y4 * (GRID_WIDTH - 1) + (block->x4 + 1)] == 0);
 }
 
-bool isDownClear(const fuhtramino* block) {
-  return (block->y1 < GRID_HEIGHT - 2 && gridContents[(block->y1 + 1) * (GRID_WIDTH - 1) + block->
-      x1] == 0)
-    && (block->y2 < GRID_HEIGHT - 2 && gridContents[(block->y2 + 1) * (GRID_WIDTH - 1) + block->x2]
-      == 0)
-    && (block->y3 < GRID_HEIGHT - 2 && gridContents[(block->y3 + 1) * (GRID_WIDTH - 1) + block->x3]
-      == 0)
-    && (block->y4 < GRID_HEIGHT - 2 && gridContents[(block->y4 + 1) * (GRID_WIDTH - 1) + block->x4]
-      == 0);
+bool isDownClear(const fuhtramino *block) {
+  return (block->y1 < GRID_HEIGHT - 2 &&
+          gridContents[(block->y1 + 1) * (GRID_WIDTH - 1) + block->x1] == 0) &&
+         (block->y2 < GRID_HEIGHT - 2 &&
+          gridContents[(block->y2 + 1) * (GRID_WIDTH - 1) + block->x2] == 0) &&
+         (block->y3 < GRID_HEIGHT - 2 &&
+          gridContents[(block->y3 + 1) * (GRID_WIDTH - 1) + block->x3] == 0) &&
+         (block->y4 < GRID_HEIGHT - 2 &&
+          gridContents[(block->y4 + 1) * (GRID_WIDTH - 1) + block->x4] == 0);
 }

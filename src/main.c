@@ -25,13 +25,14 @@ bool rightDasActive = false;
 float softDropDelay = 0.033f;
 double softDropPressTime;
 bool softDropActive = false;
+bool disableSoftDrop = false;
 
 bool turnLeftPressed = false;
 bool turnRightPressed = false;
 
-int lineCount;
+int lineCount = 0;
 
-unsigned int scoreVAO;
+unsigned int scoreVAO, lineCountVAO;
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 
@@ -39,8 +40,7 @@ void processInput(GLFWwindow *window);
 
 void checkShaderCompilation(unsigned int shader, const char *type);
 
-int main(void)
-{
+int main(void) {
   glfwInit();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -84,7 +84,11 @@ int main(void)
   const unsigned int nextVAO =
       createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
   const unsigned int scoreVAO =
-      createTextVAO("LINES", -0.25f, 0.81f, 0.051f, 0.07f, 0.01f);
+      createTextVAO("LINES", -0.25f, 0.805f, 0.051f, 0.07f, 0.01f);
+
+  lineCountVAO =
+      createNumberVAO(3, lineCount, 0.2f, 0.805f, 0.051f, 0.07f, 0.01f);
+
   assignNextBoxVertices(currentBlock);
 
   setDropTime(0);
@@ -104,6 +108,10 @@ int main(void)
       if (!isDownClear(currentBlock)) {
         addBlockPositionsToGrid(currentBlock);
         lineCount += checkLines();
+        lineCountVAO =
+            createNumberVAO(3, lineCount, 0.25f, 0.81f, 0.051f, 0.07f, 0.01f);
+        printf("Lines cleared: %d\n", lineCount);
+        setDropTime(lineCount / 10); // decrease drop time every 10
         newFuhtramino();
       } else {
         moveFuhtramino(currentBlock, 0, 1);
@@ -125,6 +133,7 @@ int main(void)
 
     drawText(blockShaderProgram, textTexture, nextVAO, 4);
     drawText(blockShaderProgram, textTexture, scoreVAO, 5);
+    drawText(blockShaderProgram, textTexture, lineCountVAO, 4);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -139,13 +148,11 @@ int main(void)
 }
 
 void framebuffer_size_callback(GLFWwindow *window, const int width,
-                               const int height)
-{
+                               const int height) {
   glViewport(0, 0, width, height);
 }
 
-void processInput(GLFWwindow *window)
-{
+void processInput(GLFWwindow *window) {
   if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
     glfwSetWindowShouldClose(window, 1);
   }
@@ -219,25 +226,28 @@ void processInput(GLFWwindow *window)
   }
 
   if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
-    if (!softDropActive && isDownClear(currentBlock)) {
+    if (!softDropActive && !disableSoftDrop && isDownClear(currentBlock)) {
       moveFuhtramino(currentBlock, 0, 1);
       softDropActive = true;
       softDropPressTime = glfwGetTime();
     } else if (glfwGetTime() - softDropPressTime >= softDropDelay &&
-               isDownClear(currentBlock)) {
+               isDownClear(currentBlock) && !disableSoftDrop) {
       // If the soft drop is active and the delay has passed, move down, reset
       // the time for the next drop, and check if the block can still move down
       moveFuhtramino(currentBlock, 0, 1);
       softDropPressTime = glfwGetTime();
-
-      if (!isDownClear(currentBlock)) {
-        addBlockPositionsToGrid(currentBlock);
-        checkLines();
-        newFuhtramino();
-      }
+    } else if (!isDownClear(currentBlock)) {
+      disableSoftDrop = true;
+      addBlockPositionsToGrid(currentBlock);
+      lineCount += checkLines();
+      lineCountVAO =
+          createNumberVAO(3, lineCount, 0.2f, 0.805f, 0.051f, 0.07f, 0.01f);
+      setDropTime(lineCount / 10); // decrease drop time every 10
+      newFuhtramino();
     }
   } else {
     softDropActive = false;
+    disableSoftDrop = false; // Reset the disable soft drop flag
   }
 
   if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
@@ -265,8 +275,7 @@ void processInput(GLFWwindow *window)
   }
 }
 
-void checkShaderCompilation(const unsigned int shader, const char *type)
-{
+void checkShaderCompilation(const unsigned int shader, const char *type) {
   int success;
   char infoLog[512];
   if (strcmp(type, "PROGRAM") == 0) {

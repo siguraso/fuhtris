@@ -1,8 +1,14 @@
-#include <glad/glad.h>
+#include "glad/glad.h"
 #include <string.h>
 
-#define TEXT_START_X 0.0f
-#define TEXT_START_Y 0.0f
+// all char types start at x = 0;
+#define CHAR_START_X 0.0f
+
+// letters start at y = 0;
+#define LETTER_START_Y 0.0f
+
+// numbers start at y = 0.582
+#define NUMBER_START_Y 0.582f
 
 #define TEXT_ROW_HEIGHT 0.0836f
 #define TEXT_COL_WIDTH 0.205f
@@ -47,15 +53,24 @@ int createTextVAO(const char *text, const float startX, const float startY,
   int indicesIndex = 0;
   const size_t indicesSize = textLength * 6 * sizeof(unsigned int);
 
+  // check what type of characters are in the text, so that we can determine
+  // the start y position int the texture atlas
+  // for now, we assume that the text contains only uppercase letters A-Z or
+  // numbers 0-9
+
+  float startYPos =
+      text[0] >= '0' && text[0] <= '9' ? NUMBER_START_Y : LETTER_START_Y;
+
   for (int i = 0; i < textLength; i++) {
     const unsigned int charID =
-        text[i] - 'A'; // Assuming text contains uppercase letters A-Z
+        text[0] >= '0' && text[0] <= '9' ? text[i] - '0' : text[i] - 'A';
 
     const unsigned int y = charID / 5;
     const unsigned int x = charID % 5;
 
-    const float charStartX = TEXT_START_X + (x * TEXT_COL_WIDTH);
-    const float charStartY = TEXT_START_Y + (y * TEXT_ROW_HEIGHT);
+    const float charStartX = CHAR_START_X + (x * TEXT_COL_WIDTH);
+
+    const float charStartY = startYPos + (y * TEXT_ROW_HEIGHT);
 
     const float charPosX = (i * width);
 
@@ -132,6 +147,9 @@ int createTextVAO(const char *text, const float startX, const float startY,
 int createNumberVAO(int digits, int value, const float startX,
                     const float startY, const float width, const float height,
                     const float charSpacing) {
+  // Create a string representation of the number
+  char text[digits + 1];
+  snprintf(text, sizeof(text), "%0*d", digits, value);
 
-  return 1;
+  return createTextVAO(text, startX, startY, width, height, charSpacing);
 }
