@@ -8,7 +8,7 @@
 
 // the rest of the blocks have the same start coordinates
 #define NEXT_BOX_START_X (0.495f + (1.0f/2.0f * TILE_WIDTH))
-#define NEXT_BOX_START_Y 0.005f
+#define NEXT_BOX_START_Y 0.0f
 
 unsigned int nextBoxVAO, nextBoxVBO, nextBoxEBO;
 

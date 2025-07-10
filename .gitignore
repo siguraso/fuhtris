@@ -1,2 +1,4 @@
 external
 cmake-build-debug
+/.vscode/
+/.idea/

@@ -1,16 +1,16 @@
-#include <stdio.h>
-#include <stdbool.h>
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
+#include "gfx/backdrop.c"
 #include "gfx/block.c"
 #include "gfx/shaders/shader.c"
-#include "gfx/texture.c"
-#include "gfx/backdrop.c"
 #include "gfx/text.c"
+#include "gfx/texture.c"
 #include "logic/level.c"
+#include <GLFW/glfw3.h>
+#include <glad/glad.h>
+#include <stdbool.h>
+#include <stdio.h>
 
 #define DAS_BETWEEN (6.0f / 60.0f) // 6 frames at 60 FPS
-#define DAS_DELAY (16.0f / 60.0f) // 16 frames at 60 FPS
+#define DAS_DELAY (16.0f / 60.0f)  // 16 frames at 60 FPS
 
 bool polygonMode = false;
 
@@ -31,20 +31,22 @@ bool turnRightPressed = false;
 
 int lineCount;
 
-void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+unsigned int scoreVAO;
 
-void processInput(GLFWwindow* window);
+void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 
+void processInput(GLFWwindow *window);
 
-void checkShaderCompilation(unsigned int shader, const char* type);
+void checkShaderCompilation(unsigned int shader, const char *type);
 
-int main(void) {
+int main(void)
+{
   glfwInit();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-  GLFWwindow* window = glfwCreateWindow(1024, 768, "fuhtris", NULL, NULL);
+  GLFWwindow *window = glfwCreateWindow(1024, 768, "fuhtris", NULL, NULL);
 
   if (!window) {
     glfwTerminate();
@@ -62,42 +64,43 @@ int main(void) {
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
   const int blockShaderProgram = createShaderProgram(
-    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.vert",
-    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/shaders/block.frag");
+      "src/gfx/shaders/block.vert", "src/gfx/shaders/block.frag");
 
   // initialize textures
-  const unsigned int backgroundTexture = getTexture(blockShaderProgram,
-                                                    "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/ingame_backdrop.jpg");
+  const unsigned int backgroundTexture = getTexture(
+      blockShaderProgram, "src/gfx/resources/textures/ingame_backdrop.jpg");
 
-  const unsigned int blockTexture = getTexture(blockShaderProgram,
-                                               "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/block.jpg");
+  const unsigned int blockTexture =
+      getTexture(blockShaderProgram, "src/gfx/resources/textures/block.jpg");
 
-  const unsigned int textTexture = getTexture(blockShaderProgram,
-                                              "/Users/sigurdandris/dev/CLionProjects/fuhtris/src/gfx/resources/textures/font_map.png");
+  const unsigned int textTexture =
+      getTexture(blockShaderProgram, "src/gfx/resources/textures/font_map.png");
 
   // initialization
   initGridContents();
   initRandom();
   initFuhtramino();
   initBackdropVertices();
-  createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
+  const unsigned int nextVAO =
+      createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
+  const unsigned int scoreVAO =
+      createTextVAO("LINES", -0.25f, 0.81f, 0.051f, 0.07f, 0.01f);
   assignNextBoxVertices(currentBlock);
 
   setDropTime(0);
 
   checkShaderCompilation(blockShaderProgram, "PROGRAM");
 
-
   // set the blend function for transparency
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
 
   double fallTime = glfwGetTime();
 
   while (!glfwWindowShouldClose(window)) {
     if (glfwGetTime() - fallTime >= dropTime) {
-      // check id the current block can move down, if not add it to the grid and spawn a new block
+      // check id the current block can move down, if not add it to the grid and
+      // spawn a new block
       if (!isDownClear(currentBlock)) {
         addBlockPositionsToGrid(currentBlock);
         lineCount += checkLines();
@@ -120,7 +123,8 @@ int main(void) {
 
     drawNextBoxBlock(blockShaderProgram, blockTexture);
 
-    drawText(blockShaderProgram, textTexture);
+    drawText(blockShaderProgram, textTexture, nextVAO, 4);
+    drawText(blockShaderProgram, textTexture, scoreVAO, 5);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -134,11 +138,14 @@ int main(void) {
   return 0;
 }
 
-void framebuffer_size_callback(GLFWwindow* window, const int width, const int height) {
+void framebuffer_size_callback(GLFWwindow *window, const int width,
+                               const int height)
+{
   glViewport(0, 0, width, height);
 }
 
-void processInput(GLFWwindow* window) {
+void processInput(GLFWwindow *window)
+{
   if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
     glfwSetWindowShouldClose(window, 1);
   }
@@ -171,7 +178,8 @@ void processInput(GLFWwindow* window) {
     }
 
     if (leftDasActive) {
-      if ((glfwGetTime() - leftPressTime >= DAS_BETWEEN) && isLeftClear(currentBlock)) {
+      if ((glfwGetTime() - leftPressTime >= DAS_BETWEEN) &&
+          isLeftClear(currentBlock)) {
         moveFuhtramino(currentBlock, -1, 0);
         leftPressTime = glfwGetTime(); // reset the time for the next shift
       }
@@ -199,7 +207,8 @@ void processInput(GLFWwindow* window) {
     }
 
     if (rightDasActive) {
-      if ((glfwGetTime() - rightPressTime >= DAS_BETWEEN) && isRightClear(currentBlock)) {
+      if ((glfwGetTime() - rightPressTime >= DAS_BETWEEN) &&
+          isRightClear(currentBlock)) {
         moveFuhtramino(currentBlock, 1, 0);
         rightPressTime = glfwGetTime(); // reset the time for the next shift
       }
@@ -214,9 +223,10 @@ void processInput(GLFWwindow* window) {
       moveFuhtramino(currentBlock, 0, 1);
       softDropActive = true;
       softDropPressTime = glfwGetTime();
-    } else if (glfwGetTime() - softDropPressTime >= softDropDelay && isDownClear(currentBlock)) {
-      // If the soft drop is active and the delay has passed, move down, reset the time for the
-      // next drop, and check if the block can still move down
+    } else if (glfwGetTime() - softDropPressTime >= softDropDelay &&
+               isDownClear(currentBlock)) {
+      // If the soft drop is active and the delay has passed, move down, reset
+      // the time for the next drop, and check if the block can still move down
       moveFuhtramino(currentBlock, 0, 1);
       softDropPressTime = glfwGetTime();
 
@@ -255,7 +265,8 @@ void processInput(GLFWwindow* window) {
   }
 }
 
-void checkShaderCompilation(const unsigned int shader, const char* type) {
+void checkShaderCompilation(const unsigned int shader, const char *type)
+{
   int success;
   char infoLog[512];
   if (strcmp(type, "PROGRAM") == 0) {
