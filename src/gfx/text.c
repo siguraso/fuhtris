@@ -1,20 +1,9 @@
-#include "glad/glad.h"
+#include "text.h"
+
+#include <glad/glad.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-
-// all char types start at x = 0;
-#define CHAR_START_X 0.0f
-
-// letters start at y = 0;
-#define LETTER_START_Y 0.0f
-
-// numbers start at y = 0.582
-#define NUMBER_START_Y 0.582f
-
-#define TEXT_ROW_HEIGHT 0.0836f
-#define TEXT_COL_WIDTH 0.205f
-
-#define CHAR_WIDTH 0.1794f  // Width of each character
-#define CHAR_HEIGHT 0.0605f // Height of each character
 
 float *vertices;
 int *indices;
@@ -58,10 +47,10 @@ int createTextVAO(const char *text, const float startX, const float startY,
   // for now, we assume that the text contains only uppercase letters A-Z or
   // numbers 0-9
 
-  float startYPos =
-      text[0] >= '0' && text[0] <= '9' ? NUMBER_START_Y : LETTER_START_Y;
-
   for (int i = 0; i < textLength; i++) {
+    const float startYPos =
+        text[0] >= '0' && text[0] <= '9' ? NUMBER_START_Y : LETTER_START_Y;
+
     const unsigned int charID =
         text[0] >= '0' && text[0] <= '9' ? text[i] - '0' : text[i] - 'A';
 
@@ -144,7 +133,7 @@ int createTextVAO(const char *text, const float startX, const float startY,
   return textVAO;
 }
 
-int createNumberVAO(int digits, int value, const float startX,
+int createNumberVAO(const int digits, const int value, const float startX,
                     const float startY, const float width, const float height,
                     const float charSpacing) {
   // Create a string representation of the number

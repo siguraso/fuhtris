@@ -10,7 +10,11 @@ target_include_directories(glad PUBLIC external/glad/include)
 
 include_directories("external/stb_image/include")
 
+set(SOURCES
+    src/main.c
+    src/gfx/text.c
+)
 
-add_executable(fuhtris src/main.c)
+add_executable(fuhtris ${SOURCES})
 
 target_link_libraries(fuhtris PRIVATE glfw glad)

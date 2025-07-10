@@ -1,7 +1,7 @@
 #include "gfx/backdrop.c"
 #include "gfx/block.c"
 #include "gfx/shaders/shader.c"
-#include "gfx/text.c"
+#include "gfx/text.h"
 #include "gfx/texture.c"
 #include "logic/level.c"
 #include <GLFW/glfw3.h>
@@ -39,6 +39,8 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void processInput(GLFWwindow *window);
 
 void checkShaderCompilation(unsigned int shader, const char *type);
+
+void placeCurrentBlock();
 
 int main(void) {
   glfwInit();
@@ -106,13 +108,7 @@ int main(void) {
       // check id the current block can move down, if not add it to the grid and
       // spawn a new block
       if (!isDownClear(currentBlock)) {
-        addBlockPositionsToGrid(currentBlock);
-        lineCount += checkLines();
-        lineCountVAO =
-            createNumberVAO(3, lineCount, 0.25f, 0.81f, 0.051f, 0.07f, 0.01f);
-        printf("Lines cleared: %d\n", lineCount);
-        setDropTime(lineCount / 10); // decrease drop time every 10
-        newFuhtramino();
+        placeCurrentBlock();
       } else {
         moveFuhtramino(currentBlock, 0, 1);
       }
@@ -238,12 +234,7 @@ void processInput(GLFWwindow *window) {
       softDropPressTime = glfwGetTime();
     } else if (!isDownClear(currentBlock)) {
       disableSoftDrop = true;
-      addBlockPositionsToGrid(currentBlock);
-      lineCount += checkLines();
-      lineCountVAO =
-          createNumberVAO(3, lineCount, 0.2f, 0.805f, 0.051f, 0.07f, 0.01f);
-      setDropTime(lineCount / 10); // decrease drop time every 10
-      newFuhtramino();
+      placeCurrentBlock();
     }
   } else {
     softDropActive = false;
@@ -289,4 +280,14 @@ void checkShaderCompilation(const unsigned int shader, const char *type) {
       glGetShaderInfoLog(shader, 512, NULL, infoLog);
     }
   }
+}
+
+void placeCurrentBlock() {
+  addBlockPositionsToGrid(currentBlock);
+  lineCount += checkLines();
+  lineCountVAO =
+      createNumberVAO(3, lineCount, 0.2f, 0.805f, 0.051f, 0.07f, 0.01f);
+  printf("Lines cleared: %d\n", lineCount);
+  setDropTime(lineCount / 10); // decrease drop time every 10
+  newFuhtramino();
 }
