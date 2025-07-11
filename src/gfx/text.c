@@ -50,8 +50,6 @@ int createTextVAO(const char *text, const float startX, const float startY,
   for (int i = 0; i < textLength; i++) {
     const int charID = text[i] - '-';
 
-    printf("Character ID: %d\n", charID);
-
     const unsigned int y = charID / 5;
     const unsigned int x = charID % 5;
 

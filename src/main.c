@@ -4,6 +4,7 @@
 #include "gfx/text.h"
 #include "gfx/texture.c"
 #include "logic/level.c"
+#include "logic/score.h"
 #include <GLFW/glfw3.h>
 #include <glad/glad.h>
 #include <stdbool.h>
@@ -31,6 +32,7 @@ bool turnLeftPressed = false;
 bool turnRightPressed = false;
 
 int lineCount = 0;
+int score = 0;
 
 unsigned int scoreVAO, lineCountVAO;
 
@@ -89,10 +91,14 @@ int main(void) {
       createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
   const unsigned int linesVAO =
       createTextVAO("LINES", -0.25f, 0.805f, 0.051f, 0.07f, 0.01f);
+  const unsigned int scoreTextVAO =
+      createTextVAO("SCORE", 0.5f, 0.55f, 0.051f, 0.07f, 0.01f);
 
   // non constant text VAOs
   lineCountVAO =
       createNumberVAO(3, lineCount, 0.2f, 0.805f, 0.051f, 0.07f, 0.01f);
+
+  scoreVAO = createNumberVAO(6, score, 0.5f, 0.47f, 0.051f, 0.07f, 0.01f);
 
   assignNextBoxVertices(currentBlock);
 
@@ -133,6 +139,8 @@ int main(void) {
     drawText(blockShaderProgram, textTexture, nextVAO, 4);
     drawText(blockShaderProgram, textTexture, linesVAO, 5);
     drawText(blockShaderProgram, textTexture, lineCountVAO, 3);
+    drawText(blockShaderProgram, textTexture, scoreTextVAO, 5);
+    drawText(blockShaderProgram, textTexture, scoreVAO, 6);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -287,10 +295,14 @@ void checkShaderCompilation(const unsigned int shader, const char *type) {
 
 void placeCurrentBlock() {
   addBlockPositionsToGrid(currentBlock);
-  lineCount += checkLines();
+  lineCount += checkLines(&score, currentLevel);
   lineCountVAO =
       createNumberVAO(3, lineCount, 0.2f, 0.805f, 0.051f, 0.07f, 0.01f);
-  printf("Lines cleared: %d\n", lineCount);
+  scoreVAO = createNumberVAO(6, score, 0.5f, 0.47f, 0.051f, 0.07f, 0.01f);
   setDropTime(lineCount / 10); // decrease drop time every 10
   newFuhtramino();
+}
+
+void updateScore(int linesCleared) {
+  calculateScore(linesCleared, &score, currentLevel);
 }

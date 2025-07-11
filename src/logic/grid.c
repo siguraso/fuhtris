@@ -1,4 +1,5 @@
 #include "fuhtramino.h"
+#include "score.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,7 @@
 #define GRID_HEIGHT 21
 #define GRID_BYTE_SIZE                                                         \
   ((GRID_WIDTH - 1) * (GRID_HEIGHT - 1) * sizeof(unsigned int))
+
 #define GRID_START_X -0.257f
 #define GRID_START_Y 0.608f
 #define TILE_HEIGHT 0.0675f
@@ -43,13 +45,6 @@ void addBlockPositionsToGrid(const fuhtramino *block) {
     gridContents[block->y2 * (GRID_WIDTH - 1) + block->x2] = 1;
     gridContents[block->y3 * (GRID_WIDTH - 1) + block->x3] = 1;
     gridContents[block->y4 * (GRID_WIDTH - 1) + block->x4] = 1;
-    for (int i = 0; i < (GRID_HEIGHT - 1); i++) {
-      for (int j = 0; j < (GRID_WIDTH - 1); j++) {
-        printf("%d ", gridContents[i * (GRID_WIDTH - 1) + j]);
-      }
-      printf("\n");
-    }
-    printf("\n");
   } else {
     printf("Error: Block position out of bounds\n");
   }
@@ -57,7 +52,7 @@ void addBlockPositionsToGrid(const fuhtramino *block) {
 
 // This function checks for completed lines in the grid, removes them, and
 // returns the number of lines removed.
-int checkLines() {
+int checkLines(int *score, int currentLevel) {
   int rowCount = 0;
   for (int y = 0; y < GRID_HEIGHT - 1; y++) {
     // counts the amount of blocks in the row
@@ -84,6 +79,9 @@ int checkLines() {
       }
     }
   }
+
+  // add the score for the lines cleared
+  calculateScore(rowCount, score, currentLevel);
 
   return rowCount;
 }
