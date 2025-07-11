@@ -1,14 +1,23 @@
-#include "gfx/backdrop.c"
-#include "gfx/block.c"
-#include "gfx/shaders/shader.c"
+#define GL_SILENCE_DEPRECATION
+
+#include <glad/glad.h>
+
+#include "gfx/backdrop.h"
+#include "gfx/block.h"
+#include "gfx/nextbox.h"
+#include "gfx/shaders/shader.h"
 #include "gfx/text.h"
-#include "gfx/texture.c"
-#include "logic/level.c"
+#include "gfx/texture.h"
+#include "logic/fuhtramino.h"
+#include "logic/grid.h"
+#include "logic/level.h"
+#include "logic/random.h"
 #include "logic/score.h"
 #include <GLFW/glfw3.h>
-#include <glad/glad.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define DAS_BETWEEN (6.0f / 60.0f)     // 6 frames at 60 FPS
 #define DAS_DELAY (16.0f / 60.0f)      // 16 frames at 60 FPS

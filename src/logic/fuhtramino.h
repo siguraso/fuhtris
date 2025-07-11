@@ -25,9 +25,23 @@ typedef struct {
   // the block type, 0-6
   fuhtype blockType;
 
-  // there are three types of block textures, this is the type of the current block
+  // there are three types of block textures, this is the type of the current
+  // block
   unsigned int textureType;
 
   // defines the next type of block that is to be spawned
   unsigned int next;
 } fuhtramino;
+
+#ifndef FUHTRAMINO_H
+#define FUHTRAMINO_H
+
+extern fuhtramino *currentBlock;
+
+fuhtramino *createFuhtramino(const int type);
+fuhtramino *createFirstFuhtramino();
+void turnFuhtraminoLeft(fuhtramino *block);
+void turnFuhtraminoRight(fuhtramino *block);
+void moveFuhtramino(fuhtramino *block, const int dx, const int dy);
+
+#endif // FUHTRAMINO_H

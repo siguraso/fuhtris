@@ -1,3 +1,5 @@
+#include "backdrop.h"
+
 #include <glad/glad.h>
 
 unsigned int backVAO, backVBO, backEBO;
@@ -42,7 +44,8 @@ void initBackdropVertices() {
   glEnableVertexAttribArray(1);
 }
 
-void drawBackdrop(const int shaderProgram, const unsigned int backdropTexture) {
+void drawBackdrop(const unsigned int shaderProgram,
+                  const unsigned int backdropTexture) {
   // Use the shader program for the backdrop
   glUseProgram(shaderProgram);
 

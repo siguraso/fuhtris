@@ -1,22 +1,11 @@
-#include "fuhtramino.h"
+#include "grid.h"
 #include "score.h"
-#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 //
 // Created by Sigurd Andris Sørengen on 24/06/2025.
 //
-
-#define GRID_WIDTH 11
-#define GRID_HEIGHT 21
-#define GRID_BYTE_SIZE                                                         \
-  ((GRID_WIDTH - 1) * (GRID_HEIGHT - 1) * sizeof(unsigned int))
-
-#define GRID_START_X -0.257f
-#define GRID_START_Y 0.608f
-#define TILE_HEIGHT 0.0675f
-#define TILE_WIDTH 0.0631f
 
 // the contents of the grid, each point can be 0 (empty) or 1 (filled)
 unsigned int *gridContents;

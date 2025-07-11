@@ -13,7 +13,16 @@ include_directories("external/stb_image/include")
 set(SOURCES
     src/main.c
     src/gfx/text.c
+    src/gfx/shaders/shader.c
     src/logic/score.c
+    src/logic/grid.c
+    src/logic/level.c
+    src/logic/random.c
+    src/gfx/texture.c
+    src/logic/fuhtramino.c
+    src/gfx/nextbox.c
+    src/gfx/backdrop.c
+    src/gfx/block.c
 )
 
 add_executable(fuhtris ${SOURCES})

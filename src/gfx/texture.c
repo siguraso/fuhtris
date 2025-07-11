@@ -1,7 +1,11 @@
+#define STB_IMAGE_IMPLEMENTATION
+
+#include "texture.h"
+
 #include "glad/glad.h"
 #include "stb_image.h"
 
-int getTexture(const int shaderProgram, const char* texturePath) {
+int getTexture(const int shaderProgram, const char *texturePath) {
   unsigned int textureId;
 
   glGenTextures(1, &textureId);
@@ -10,12 +14,13 @@ int getTexture(const int shaderProgram, const char* texturePath) {
   // Set texture parameters
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                  GL_NEAREST_MIPMAP_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
   // Load image
   int width, height, nrChannels;
-  unsigned char* data = stbi_load(texturePath, &width, &height, &nrChannels, 0);
+  unsigned char *data = stbi_load(texturePath, &width, &height, &nrChannels, 0);
 
   if (data) {
     GLenum format;
@@ -31,13 +36,15 @@ int getTexture(const int shaderProgram, const char* texturePath) {
       return -1;
     }
 
-    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format,
+                 GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
-    printf("Texture loaded successfully: %s (%dx%d, %d channels)\n", texturePath, width, height,
-           nrChannels);
+    printf("Texture loaded successfully: %s (%dx%d, %d channels)\n",
+           texturePath, width, height, nrChannels);
   } else {
-    printf("Failed to load texture: %s - %s\n", texturePath, stbi_failure_reason());
+    printf("Failed to load texture: %s - %s\n", texturePath,
+           stbi_failure_reason());
     return -1;
   }
 

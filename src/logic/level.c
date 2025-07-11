@@ -1,3 +1,4 @@
+#include "level.h"
 
 unsigned int currentLevel = 0;
 float dropTime;

@@ -1,8 +1,11 @@
 #define STB_IMAGE_IMPLEMENTATION
-#include "../logic/fuhtramino.c"
-#include "../logic/grid.c"
-#include "gameelements.c"
+
+#include "block.h"
+#include "../logic/fuhtramino.h"
+#include "../logic/grid.h"
+#include "nextbox.h"
 #include <glad/glad.h>
+#include <stdlib.h>
 
 fuhtramino *currentBlock;
 
@@ -114,7 +117,8 @@ void drawBlocks(const int shaderProgram, const unsigned int blockTexture) {
   fallingBlockPositions[7] = currentBlock->y4;
 
   for (int i = 0; i < 8; i += 2) {
-    const float blockXPos = GRID_START_X + fallingBlockPositions[i] * TILE_WIDTH;
+    const float blockXPos =
+        GRID_START_X + fallingBlockPositions[i] * TILE_WIDTH;
     const float blockYPos =
         GRID_START_Y - fallingBlockPositions[i + 1] * TILE_HEIGHT;
 
