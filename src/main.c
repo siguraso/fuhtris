@@ -9,8 +9,9 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#define DAS_BETWEEN (6.0f / 60.0f) // 6 frames at 60 FPS
-#define DAS_DELAY (16.0f / 60.0f)  // 16 frames at 60 FPS
+#define DAS_BETWEEN (6.0f / 60.0f)     // 6 frames at 60 FPS
+#define DAS_DELAY (16.0f / 60.0f)      // 16 frames at 60 FPS
+#define SOFT_DROP_DELAY (2.0f / 60.0f) // 1 frame at 60 FPS
 
 bool polygonMode = false;
 
@@ -22,7 +23,6 @@ double rightPressTime;
 bool rightPressed = false;
 bool rightDasActive = false;
 
-float softDropDelay = 0.033f;
 double softDropPressTime;
 bool softDropActive = false;
 bool disableSoftDrop = false;
@@ -83,11 +83,14 @@ int main(void) {
   initRandom();
   initFuhtramino();
   initBackdropVertices();
+
+  // constant text VAOs
   const unsigned int nextVAO =
       createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
-  const unsigned int scoreVAO =
+  const unsigned int linesVAO =
       createTextVAO("LINES", -0.25f, 0.805f, 0.051f, 0.07f, 0.01f);
 
+  // non constant text VAOs
   lineCountVAO =
       createNumberVAO(3, lineCount, 0.2f, 0.805f, 0.051f, 0.07f, 0.01f);
 
@@ -128,8 +131,8 @@ int main(void) {
     drawNextBoxBlock(blockShaderProgram, blockTexture);
 
     drawText(blockShaderProgram, textTexture, nextVAO, 4);
-    drawText(blockShaderProgram, textTexture, scoreVAO, 5);
-    drawText(blockShaderProgram, textTexture, lineCountVAO, 4);
+    drawText(blockShaderProgram, textTexture, linesVAO, 5);
+    drawText(blockShaderProgram, textTexture, lineCountVAO, 3);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -226,7 +229,7 @@ void processInput(GLFWwindow *window) {
       moveFuhtramino(currentBlock, 0, 1);
       softDropActive = true;
       softDropPressTime = glfwGetTime();
-    } else if (glfwGetTime() - softDropPressTime >= softDropDelay &&
+    } else if (glfwGetTime() - softDropPressTime >= SOFT_DROP_DELAY &&
                isDownClear(currentBlock) && !disableSoftDrop) {
       // If the soft drop is active and the delay has passed, move down, reset
       // the time for the next drop, and check if the block can still move down

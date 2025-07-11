@@ -48,18 +48,16 @@ int createTextVAO(const char *text, const float startX, const float startY,
   // numbers 0-9
 
   for (int i = 0; i < textLength; i++) {
-    const float startYPos =
-        text[0] >= '0' && text[0] <= '9' ? NUMBER_START_Y : LETTER_START_Y;
+    const int charID = text[i] - '-';
 
-    const unsigned int charID =
-        text[0] >= '0' && text[0] <= '9' ? text[i] - '0' : text[i] - 'A';
+    printf("Character ID: %d\n", charID);
 
     const unsigned int y = charID / 5;
     const unsigned int x = charID % 5;
 
     const float charStartX = CHAR_START_X + (x * TEXT_COL_WIDTH);
 
-    const float charStartY = startYPos + (y * TEXT_ROW_HEIGHT);
+    const float charStartY = CHAR_START_Y + (y * TEXT_ROW_HEIGHT);
 
     const float charPosX = (i * width);
 
