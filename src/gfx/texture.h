@@ -29,4 +29,6 @@ struct TextureAtlas *createTextureAtlas(const char *texturePath, int rows,
 
 void destroyTextureAtlas(struct TextureAtlas *atlas);
 
+float *calculateTextureCoords(struct TextureAtlas *atlas, int spriteIndex);
+
 #endif // TEXTURE_H

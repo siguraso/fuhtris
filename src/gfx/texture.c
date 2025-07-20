@@ -4,6 +4,7 @@
 
 #include "glad/glad.h"
 #include "stb_image.h"
+#include <stdbool.h>
 
 struct Texture *loadTexture(const char *texturePath) {
   struct Texture *texture = malloc(sizeof(struct Texture));
@@ -90,4 +91,28 @@ void destroyTextureAtlas(struct TextureAtlas *atlas) {
 void bindTexture(struct Texture *texture) {
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, texture->id);
+}
+
+float *calculateTextureCoords(struct TextureAtlas *atlas, int spriteIndex) {
+  // Calculate the row and column of the sprite in the atlas
+  int row = spriteIndex / atlas->cols;
+  int col = spriteIndex % atlas->cols;
+
+  // Calculate the texture coordinates based on the sprite's position in the
+  // atlas
+  float startX = (col * (atlas->spriteWidth + atlas->xStride)) /
+                 (float)atlas->texture->width;
+  float startY = (row * (atlas->spriteHeight + atlas->yStride)) /
+                 (float)atlas->texture->height;
+
+  // Allocate memory for the texture coordinates
+  float *coords = malloc(4 * sizeof(float));
+  coords[0] = startX; // bottom x
+  coords[1] = startY; // bottom y
+  coords[2] = startX + (atlas->spriteWidth /
+                        (float)atlas->texture->width); // top right x
+  coords[3] = startY + (atlas->spriteHeight /
+                        (float)atlas->texture->height); // top right y
+
+  return coords;
 }
