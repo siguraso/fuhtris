@@ -46,26 +46,28 @@ struct VAO *createTextVAO(const char *text, const float startX,
     vertices[vertexIndex++] = startX + width + charPosX + spacing;
     vertices[vertexIndex++] = startY;
     // texture coords
-    vertices[vertexIndex++] = charCoords[0];
-    vertices[vertexIndex++] = charCoords[1];
+    vertices[vertexIndex++] = charCoords[2];
+    vertices[vertexIndex++] = charCoords[1]; // Changed from charCoords[3]
 
     // bottom right
     vertices[vertexIndex++] = startX + width + charPosX + spacing;
     vertices[vertexIndex++] = startY - height;
     vertices[vertexIndex++] = charCoords[2];
-    vertices[vertexIndex++] = charCoords[3];
+    vertices[vertexIndex++] = charCoords[3]; // Changed from charCoords[1]
 
     // bottom left
     vertices[vertexIndex++] = startX + charPosX + spacing;
     vertices[vertexIndex++] = startY - height;
     vertices[vertexIndex++] = charCoords[0];
-    vertices[vertexIndex++] = charCoords[1];
+    vertices[vertexIndex++] = charCoords[3]; // Changed from charCoords[1]
 
     // top left
     vertices[vertexIndex++] = startX + charPosX + spacing;
     vertices[vertexIndex++] = startY;
-    vertices[vertexIndex++] = charCoords[2];
-    vertices[vertexIndex++] = charCoords[3];
+    vertices[vertexIndex++] = charCoords[0];
+    vertices[vertexIndex++] = charCoords[1]; // Changed from charCoords[3]
+
+    free(charCoords);
 
     // Indices for the two triangles
     // first triangle

@@ -18,7 +18,9 @@ void addVAOToScene(struct Scene *scene, struct VAO *vao) {
 }
 
 void destroyScene(struct Scene *scene) {
-  // Clean up the scene
-  destroyVAO(scene->vao);
+  for (int i = 0; i < scene->currentVAOIndex; i++) {
+    destroyVAO(&scene->vao[i]);
+  }
+
   free(scene);
 }

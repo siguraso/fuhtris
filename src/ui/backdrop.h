@@ -1,7 +1,10 @@
 #ifndef BACKDROP_H
 #define BACKDROP_H
 
-void initBackdropVertices();
-void drawBackdrop(const unsigned int shaderProgram, const unsigned int texture);
+#include "../gfx/vao.h"
+
+void loadBackdrop();
+struct VAO *createBackdropVAO();
+void destroyBackdrop();
 
 #endif // BACKDROP_H

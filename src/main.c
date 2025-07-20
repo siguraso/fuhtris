@@ -5,6 +5,7 @@
 #include "gfx/scene.h"
 #include "gfx/texture.h"
 #include "gfx/vao.h"
+#include "ui/backdrop.h"
 #include "ui/text.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
@@ -29,41 +30,55 @@ int main(void) {
     return -1;
   }
 
-  glViewport(0, 0, 1200, 995);
+  // fix the framebuffer so that the app does not render in the bottom left
+  // corner
+  int framebufferWidth, framebufferHeight;
+  glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+  glViewport(0, 0, framebufferWidth, framebufferHeight);
 
   // initiatizations
   initRenderer();
 
   // load needed textures
   loadTextAtlas();
+  loadBackdrop();
 
-  struct VAO *testTextVAO =
+  // create vaos
+  struct VAO *backdropVAO = createBackdropVAO();
+
+  struct VAO *nextVAO =
       createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
+  struct VAO *linesVAO =
+      createTextVAO("LINES", -0.25f, 0.805f, 0.051f, 0.07f, 0.01f);
+  struct VAO *scoreTextVAO =
+      createTextVAO("SCORE", 0.5f, 0.55f, 0.051f, 0.07f, 0.01f);
 
-  struct Scene *scene = createScene(1);
-  addVAOToScene(scene, testTextVAO);
+  struct Scene *scene = createScene(2);
+  // in the correct order so that the backdrop is rendered first
+  addVAOToScene(scene, backdropVAO);
+  addVAOToScene(scene, nextVAO);
+  addVAOToScene(scene, linesVAO);
+  addVAOToScene(scene, scoreTextVAO);
 
-  if (!testTextVAO || !scene) {
+  if (!nextVAO || !linesVAO || !scoreTextVAO || !scene) {
     glfwDestroyWindow(window);
     glfwTerminate();
     return -1;
   }
 
-  // Main loop
   while (!glfwWindowShouldClose(window)) {
-    // Render here
     renderScene(scene);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
   }
 
+  glfwTerminate();
+
   // Cleanup
   destroyScene(scene);
   destroyRenderer();
 
-  glfwDestroyWindow(window);
-  glfwTerminate();
   return 0;
 }
 

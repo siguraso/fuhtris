@@ -27,7 +27,7 @@ void renderScene(struct Scene *scene) {
     glBindTexture(GL_TEXTURE_2D, scene->vao[i].textureAtlas->texture->id);
 
     // Draw the elements
-    printf("Rendering VAO %d with %d indices\n", i, scene->vao[i].indexCount);
+    printf("texture height: %d\n", scene->vao[i].textureAtlas->texture->height);
     glDrawElements(GL_TRIANGLES, scene->vao[i].indexCount, GL_UNSIGNED_INT, 0);
   }
 
