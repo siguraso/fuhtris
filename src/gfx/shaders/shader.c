@@ -4,15 +4,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-unsigned int createShaderProgram(const char *vertexShaderFilePath,
-                                 const char *fragmentShaderFilePath) {
-  // Load vertex shader source code
+struct Shader *createShaderProgram(const char *vertexShaderFilePath,
+                                   const char *fragmentShaderFilePath) {
+
   FILE *vertexFile = fopen(vertexShaderFilePath, "r");
 
   if (!vertexFile) {
-    fprintf(stderr, "Failed to open vertex shader file: %s\n",
-            vertexShaderFilePath);
-    return -1;
+    return NULL;
   }
 
   // Get file size and read the content
@@ -27,10 +25,8 @@ unsigned int createShaderProgram(const char *vertexShaderFilePath,
   // Load fragment shader source code
   FILE *fragmentFile = fopen(fragmentShaderFilePath, "r");
   if (!fragmentFile) {
-    fprintf(stderr, "Failed to open fragment shader file: %s\n",
-            fragmentShaderFilePath);
     free(vertexShaderSource);
-    return -1;
+    return NULL;
   }
 
   // Get file size and read the content
@@ -57,6 +53,10 @@ unsigned int createShaderProgram(const char *vertexShaderFilePath,
   glAttachShader(shaderProgram, fragmentShader);
   glLinkProgram(shaderProgram);
 
+  // Check for linking errors
+  struct Shader *shader = malloc(sizeof(struct Shader));
+  shader->id = shaderProgram;
+
   // Clean up shaders after linking
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
@@ -64,5 +64,5 @@ unsigned int createShaderProgram(const char *vertexShaderFilePath,
   free(vertexShaderSource);
   free(fragmentShaderSource);
 
-  return shaderProgram;
+  return shader;
 }

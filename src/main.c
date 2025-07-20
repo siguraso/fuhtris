@@ -1,18 +1,86 @@
-#define GL_SILENCE_DEPRECATION
-
+// test if this shit works
 #include <glad/glad.h>
 
-#include "gfx/backdrop.h"
-#include "gfx/block.h"
-#include "gfx/nextbox.h"
-#include "gfx/shaders/shader.h"
-#include "gfx/text.h"
+#include "gfx/renderer.h"
+#include "gfx/scene.h"
 #include "gfx/texture.h"
+#include "gfx/vao.h"
+#include "ui/text.h"
+#include <GLFW/glfw3.h>
+#include <stdio.h>
+
+int main(void) {
+  glfwInit();
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+  GLFWwindow *window = glfwCreateWindow(1024, 768, "fuhtris", NULL, NULL);
+
+  if (!window) {
+    glfwTerminate();
+    return -1;
+  }
+
+  glfwMakeContextCurrent(window);
+
+  if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+    printf("did NOT initialize glad");
+    return -1;
+  }
+
+  glViewport(0, 0, 1200, 995);
+
+  // initiatizations
+  initRenderer();
+
+  // load needed textures
+  loadTextAtlas();
+
+  struct VAO *testTextVAO =
+      createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
+
+  struct Scene *scene = createScene(1);
+  addVAOToScene(scene, testTextVAO);
+
+  if (!testTextVAO || !scene) {
+    glfwDestroyWindow(window);
+    glfwTerminate();
+    return -1;
+  }
+
+  // Main loop
+  while (!glfwWindowShouldClose(window)) {
+    // Render here
+    renderScene(scene);
+
+    glfwSwapBuffers(window);
+    glfwPollEvents();
+  }
+
+  // Cleanup
+  destroyScene(scene);
+  destroyRenderer();
+
+  glfwDestroyWindow(window);
+  glfwTerminate();
+  return 0;
+}
+
+/*
+#include <glad/glad.h>
+
 #include "logic/fuhtramino.h"
 #include "logic/grid.h"
 #include "logic/level.h"
 #include "logic/random.h"
 #include "logic/score.h"
+#include "ui/backdrop.h"
+#include "ui/block.h"
+#include "ui/nextbox.h"
+#include "ui/shaders/shader.h"
+#include "ui/text.h"
+#include "ui/texture.h"
 #include <GLFW/glfw3.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -77,17 +145,17 @@ int main(void) {
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
   const int blockShaderProgram = createShaderProgram(
-      "src/gfx/shaders/block.vert", "src/gfx/shaders/block.frag");
+      "src/ui/shaders/block.vert", "src/ui/shaders/block.frag");
 
   // initialize textures
   const unsigned int backgroundTexture = getTexture(
-      blockShaderProgram, "src/gfx/resources/textures/ingame_backdrop.jpg");
+      blockShaderProgram, "src/ui/resources/textures/ingame_backdrop.jpg");
 
   const unsigned int blockTexture =
-      getTexture(blockShaderProgram, "src/gfx/resources/textures/block.jpg");
+      getTexture(blockShaderProgram, "src/ui/resources/textures/block.jpg");
 
   const unsigned int textTexture =
-      getTexture(blockShaderProgram, "src/gfx/resources/textures/font_map.png");
+      getTexture(blockShaderProgram, "src/ui/resources/textures/font_map.png");
 
   // initialization
   initGridContents();
@@ -286,22 +354,6 @@ void processInput(GLFWwindow *window) {
   }
 }
 
-void checkShaderCompilation(const unsigned int shader, const char *type) {
-  int success;
-  char infoLog[512];
-  if (strcmp(type, "PROGRAM") == 0) {
-    glGetProgramiv(shader, GL_LINK_STATUS, &success);
-    if (!success) {
-      glGetProgramInfoLog(shader, 512, NULL, infoLog);
-    }
-  } else {
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-      glGetShaderInfoLog(shader, 512, NULL, infoLog);
-    }
-  }
-}
-
 void placeCurrentBlock() {
   addBlockPositionsToGrid(currentBlock);
   lineCount += checkLines(&score, currentLevel);
@@ -315,3 +367,4 @@ void placeCurrentBlock() {
 void updateScore(int linesCleared) {
   calculateScore(linesCleared, &score, currentLevel);
 }
+  */

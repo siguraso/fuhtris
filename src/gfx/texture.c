@@ -5,11 +5,12 @@
 #include "glad/glad.h"
 #include "stb_image.h"
 
-int getTexture(const int shaderProgram, const char *texturePath) {
-  unsigned int textureId;
+struct Texture *loadTexture(const char *texturePath) {
+  struct Texture *texture = malloc(sizeof(struct Texture));
 
-  glGenTextures(1, &textureId);
-  glBindTexture(GL_TEXTURE_2D, textureId);
+  // Generate texture ID
+  glGenTextures(1, &texture->id);
+  glBindTexture(GL_TEXTURE_2D, texture->id);
 
   // Set texture parameters
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -31,30 +32,62 @@ int getTexture(const int shaderProgram, const char *texturePath) {
     else if (nrChannels == 4)
       format = GL_RGBA;
     else {
-      printf("Unsupported number of channels: %d\n", nrChannels);
       stbi_image_free(data);
-      return -1;
+      return NULL;
     }
 
+    printf("Loaded texture: %s (%dx%d)\n", texturePath, width, height);
+
+    texture->width = width;
+    texture->height = height;
     glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format,
                  GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
-    printf("Texture loaded successfully: %s (%dx%d, %d channels)\n",
-           texturePath, width, height, nrChannels);
   } else {
-    printf("Failed to load texture: %s - %s\n", texturePath,
-           stbi_failure_reason());
-    return -1;
+    return NULL;
   }
 
   stbi_image_free(data);
 
-  // Set the texture uniform
-  glUseProgram(shaderProgram);
-  glActiveTexture(GL_TEXTURE0);
-  glBindTexture(GL_TEXTURE_2D, textureId);
-  glUniform1i(glGetUniformLocation(shaderProgram, "ourTexture"), 0);
+  bindTexture(texture);
 
-  return textureId;
+  return texture;
+}
+
+struct TextureAtlas *createTextureAtlas(const char *texturePath, int rows,
+                                        int cols, int spriteWidth,
+                                        int spriteHeight, int xStride,
+                                        int yStride) {
+  struct TextureAtlas *atlas = malloc(sizeof(struct TextureAtlas));
+
+  // set the values from the parameters
+  atlas->rows = rows;
+  atlas->cols = cols;
+  atlas->spriteWidth = spriteWidth;
+  atlas->spriteHeight = spriteHeight;
+  atlas->xStride = xStride;
+  atlas->yStride = yStride;
+
+  // load the texture for the atlas
+  atlas->texture = loadTexture(texturePath);
+
+  return atlas;
+}
+
+void destroyTexture(struct Texture *texture) {
+  glDeleteTextures(1, &texture->id);
+  free(texture);
+}
+
+void destroyTextureAtlas(struct TextureAtlas *atlas) {
+  if (atlas->texture) {
+    destroyTexture(atlas->texture);
+  }
+  free(atlas);
+}
+
+void bindTexture(struct Texture *texture) {
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, texture->id);
 }
