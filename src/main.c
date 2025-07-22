@@ -5,7 +5,10 @@
 #include "gfx/scene.h"
 #include "gfx/texture.h"
 #include "gfx/vao.h"
+#include "logic/level.h"
 #include "ui/backdrop.h"
+#include "ui/block.h"
+#include "ui/fallingblock.h"
 #include "ui/text.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
@@ -38,14 +41,16 @@ int main(void) {
 
   // initiatizations
   initRenderer();
+  createFirstBlock();
+  setGameLevel(0);
 
   // load needed textures
   loadTextAtlas();
   loadBackdrop();
+  loadBlockTextureAtlas();
 
   // create vaos
   struct VAO *backdropVAO = createBackdropVAO();
-
   struct VAO *nextVAO =
       createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
   struct VAO *linesVAO =
@@ -53,14 +58,18 @@ int main(void) {
   struct VAO *scoreTextVAO =
       createTextVAO("SCORE", 0.5f, 0.55f, 0.051f, 0.07f, 0.01f);
 
-  struct Scene *scene = createScene(2);
+  // dynamics
+  struct VAO *fallingBlockVAO = createFallingBlockVAO();
+
+  struct Scene *scene = createScene(5);
   // in the correct order so that the backdrop is rendered first
   addVAOToScene(scene, backdropVAO);
   addVAOToScene(scene, nextVAO);
   addVAOToScene(scene, linesVAO);
   addVAOToScene(scene, scoreTextVAO);
+  addVAOToScene(scene, fallingBlockVAO);
 
-  if (!nextVAO || !linesVAO || !scoreTextVAO || !scene) {
+  if (!nextVAO || !linesVAO || !scoreTextVAO || !fallingBlockVAO || !scene) {
     glfwDestroyWindow(window);
     glfwTerminate();
     return -1;
@@ -78,6 +87,7 @@ int main(void) {
   // Cleanup
   destroyScene(scene);
   destroyRenderer();
+  destroyFallingBlockBuffer();
 
   return 0;
 }

@@ -79,6 +79,7 @@ struct TextureAtlas *createTextureAtlas(const char *texturePath, int rows,
 void destroyTexture(struct Texture *texture) {
   glDeleteTextures(1, &texture->id);
   free(texture);
+  texture = NULL;
 }
 
 void destroyTextureAtlas(struct TextureAtlas *atlas) {
@@ -86,6 +87,7 @@ void destroyTextureAtlas(struct TextureAtlas *atlas) {
     destroyTexture(atlas->texture);
   }
   free(atlas);
+  atlas = NULL;
 }
 
 void bindTexture(struct Texture *texture) {

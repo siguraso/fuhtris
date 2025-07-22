@@ -3,9 +3,8 @@
 
 #include <stdbool.h>
 
-extern unsigned int currentLevel;
-extern float dropTime;
-
+unsigned int getCurrentLevel();
+float getDropTime();
 void setDropTime(const unsigned int level);
 void setGameLevel(const int level);
 

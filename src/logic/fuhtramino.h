@@ -1,4 +1,6 @@
-#pragma once
+#ifndef FUHTRAMINO_H
+#define FUHTRAMINO_H
+
 typedef enum {
   BLOCK_TYPE_I = 0,
   BLOCK_TYPE_J = 1,
@@ -8,6 +10,12 @@ typedef enum {
   BLOCK_TYPE_S = 5,
   BLOCK_TYPE_Z = 6
 } fuhtype;
+
+typedef enum {
+  TEXTURE_T_O_I = 1, // T, O, I
+  TEXTURE_Z_L = 2,   // Z, L
+  TEXTURE_S_J = 3    // S, J
+} blockTextureType;
 
 typedef struct {
   // pos of all blocks
@@ -22,26 +30,25 @@ typedef struct {
   // the pivot point of the block, used for rotation
   int pivotX, pivotY;
 
-  // the block type, 0-6
   fuhtype blockType;
 
-  // there are three types of block textures, this is the type of the current
-  // block
-  unsigned int textureType;
+  blockTextureType textureType;
 
   // defines the next type of block that is to be spawned
-  unsigned int next;
+  fuhtype next;
+
 } fuhtramino;
 
-#ifndef FUHTRAMINO_H
-#define FUHTRAMINO_H
-
-extern fuhtramino *currentBlock;
-
-fuhtramino *createFuhtramino(const int type);
-fuhtramino *createFirstFuhtramino();
+fuhtramino *getCurrentBlock();
+void createFuhtramino(const int type);
+void createFirstFuhtramino();
 void turnFuhtraminoLeft(fuhtramino *block);
 void turnFuhtraminoRight(fuhtramino *block);
 void moveFuhtramino(fuhtramino *block, const int dx, const int dy);
+
+#define SPRITE_HEIGHT 16
+#define SPRITE_WIDTH 16
+#define BLOCK_TEXTURE_ROWS 10
+#define BLOCK_TEXTURE_COLS 3
 
 #endif // FUHTRAMINO_H

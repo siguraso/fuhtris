@@ -29,6 +29,8 @@ struct VAO *createNumberVAO(const int digits, const int value,
                             const float width, const float height,
                             const float charSpacing);
 
+void updateNumberVAO(struct VAO *vao, int value);
+
 void loadTextAtlas();
 
 void destroyTextAtlas();

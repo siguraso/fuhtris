@@ -3,6 +3,14 @@
 unsigned int currentLevel = 0;
 float dropTime;
 
+unsigned int getCurrentLevel() {
+  return currentLevel;
+}
+
+float getDropTime() {
+  return dropTime;
+}
+
 void setDropTime(const unsigned int level) {
   currentLevel = level;
 

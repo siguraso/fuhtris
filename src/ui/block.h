@@ -1,10 +1,12 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
-void initFuhtramino();
-void newFuhtramino();
-void drawBlocks(const int shaderProgram, const unsigned int blockTexture);
+#include "../gfx/texture.h"
 
-#else
+void loadBlockTextureAtlas();
+
+void createFirstBlock();
+
+struct TextureAtlas *getBlockTextureAtlas();
 
 #endif // BLOCK_H

@@ -27,6 +27,7 @@ set(SOURCES
     src/logic/fuhtramino.c
     src/ui/nextbox.c
     src/ui/backdrop.c
+    src/ui/fallingblock.c
     src/ui/block.c
 )
 

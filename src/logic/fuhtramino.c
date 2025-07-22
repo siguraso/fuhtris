@@ -3,7 +3,13 @@
 
 #include <stdlib.h>
 
-fuhtramino *createFuhtramino(const int type) {
+fuhtramino *currentBlock;
+
+fuhtramino *getCurrentBlock() {
+  return currentBlock;
+}
+
+void createFuhtramino(const int type) {
   fuhtramino *newBlock = malloc(sizeof(fuhtramino));
 
   // block type
@@ -34,6 +40,8 @@ fuhtramino *createFuhtramino(const int type) {
     newBlock->pivotX = newBlock->x3;
     newBlock->pivotY = newBlock->y3;
 
+    newBlock->textureType = TEXTURE_T_O_I;
+
     break;
 
   case 1: // J block
@@ -54,6 +62,8 @@ fuhtramino *createFuhtramino(const int type) {
     // pivot point
     newBlock->pivotX = newBlock->x2;
     newBlock->pivotY = newBlock->y2;
+
+    newBlock->textureType = TEXTURE_S_J;
 
     break;
 
@@ -78,6 +88,8 @@ fuhtramino *createFuhtramino(const int type) {
     newBlock->pivotX = newBlock->x2;
     newBlock->pivotY = newBlock->y2;
 
+    newBlock->textureType = TEXTURE_Z_L;
+
     break;
 
   case 3: // O block
@@ -101,6 +113,8 @@ fuhtramino *createFuhtramino(const int type) {
     newBlock->pivotX = 0;
     newBlock->pivotY = 0;
 
+    newBlock->textureType = TEXTURE_T_O_I;
+
     break;
 
   case 4: // T block
@@ -122,6 +136,8 @@ fuhtramino *createFuhtramino(const int type) {
     // pivot point
     newBlock->pivotX = newBlock->x2;
     newBlock->pivotY = newBlock->y2;
+
+    newBlock->textureType = TEXTURE_T_O_I;
 
     break;
 
@@ -145,6 +161,8 @@ fuhtramino *createFuhtramino(const int type) {
     newBlock->pivotX = newBlock->x4;
     newBlock->pivotY = newBlock->y4;
 
+    newBlock->textureType = TEXTURE_S_J;
+
     break;
 
   default: // Z block
@@ -167,16 +185,19 @@ fuhtramino *createFuhtramino(const int type) {
     newBlock->pivotX = newBlock->x4;
     newBlock->pivotY = newBlock->y4;
 
+    newBlock->textureType = TEXTURE_Z_L;
+
     break;
   }
 
-  return newBlock;
+  // set the current block to the new block
+  currentBlock = newBlock;
 }
 
-fuhtramino *createFirstFuhtramino() {
+void createFirstFuhtramino() {
   const int type = getRandomInt(0, 6);
 
-  return createFuhtramino(type);
+  createFuhtramino(type);
 }
 
 void moveFuhtramino(fuhtramino *block, const int dx, const int dy) {

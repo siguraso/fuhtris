@@ -131,6 +131,9 @@ struct VAO *createNumberVAO(const int digits, const int value,
   return createTextVAO(text, startX, startY, width, height, charSpacing);
 }
 
+void updateNumberVAO(struct VAO *vao, int value) {
+}
+
 void loadTextAtlas() {
   int rows = 11;
   int cols = 5;
