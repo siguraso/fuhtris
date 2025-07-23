@@ -60,6 +60,11 @@ int main(void) {
 
   // dynamics
   struct VAO *fallingBlockVAO = createFallingBlockVAO();
+  if (!fallingBlockVAO) {
+    printf("Error: Failed to create falling block VAO\n");
+    // Handle cleanup and exit
+    return -1;
+  }
 
   struct Scene *scene = createScene(5);
   // in the correct order so that the backdrop is rendered first
@@ -68,12 +73,6 @@ int main(void) {
   addVAOToScene(scene, linesVAO);
   addVAOToScene(scene, scoreTextVAO);
   addVAOToScene(scene, fallingBlockVAO);
-
-  if (!nextVAO || !linesVAO || !scoreTextVAO || !fallingBlockVAO || !scene) {
-    glfwDestroyWindow(window);
-    glfwTerminate();
-    return -1;
-  }
 
   while (!glfwWindowShouldClose(window)) {
     renderScene(scene);

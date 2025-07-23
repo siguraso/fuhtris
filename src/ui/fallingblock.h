@@ -1,12 +1,14 @@
 #ifndef FALLINGBLOCK_H
 #define FALLINGBLOCK_H
 
-#define FALLING_VERTEX_BUFFER_SIZE 4 * 4 * sizeof(float)
+#define FALLING_VERTEX_BUFFER_SIZE 4 * 4 * 4 * sizeof(float)
+
+#include <stdlib.h>
 
 #include "../gfx/vao.h"
 
 struct VAO *createFallingBlockVAO();
-void updateFallingBlockVAO(struct VAO *vao);
+void updateFallingBlockVAO();
 void destroyFallingBlockBuffer();
 
 #endif // FALLINGBLOCK_H

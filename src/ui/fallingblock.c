@@ -8,18 +8,23 @@
 #include "../logic/level.h"
 #include "../logic/random.h"
 #include <glad/glad.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 struct BO *vertexBuffer;
-struct TextureAtlas *textureAtlas;
 
-float *getBlockCurrentBlockVertices();
+float *quadVertices;
+
+void getBlockCurrentBlockVertices(float *vertices);
 
 struct VAO *createFallingBlockVAO() {
 
-  float *quadVertices = getBlockCurrentBlockVertices();
+  quadVertices = malloc(FALLING_VERTEX_BUFFER_SIZE);
 
-  unsigned int *quadIndices = malloc(6 * sizeof(unsigned int));
+  getBlockCurrentBlockVertices(quadVertices);
+
+  unsigned int *quadIndices = malloc(6 * 4 * sizeof(unsigned int));
+  // quad 1
   quadIndices[0] = 0;
   quadIndices[1] = 1;
   quadIndices[2] = 3;
@@ -28,15 +33,40 @@ struct VAO *createFallingBlockVAO() {
   quadIndices[4] = 2;
   quadIndices[5] = 3;
 
-  struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
-  initBOData(indexBuffer, quadIndices, 6 * sizeof(unsigned int));
+  // quad 2
+  quadIndices[6] = 4;
+  quadIndices[7] = 5;
+  quadIndices[8] = 7;
+
+  quadIndices[9] = 5;
+  quadIndices[10] = 6;
+  quadIndices[11] = 7;
+
+  // quad 3
+  quadIndices[12] = 8;
+  quadIndices[13] = 9;
+  quadIndices[14] = 11;
+
+  quadIndices[15] = 9;
+  quadIndices[16] = 10;
+  quadIndices[17] = 11;
+
+  // quad 4
+  quadIndices[18] = 12;
+  quadIndices[19] = 13;
+  quadIndices[20] = 15;
+
+  quadIndices[21] = 13;
+  quadIndices[22] = 14;
+  quadIndices[23] = 15;
 
   vertexBuffer = createBO(VERTEX_BUFFER, true);
   initBOData(vertexBuffer, quadVertices, FALLING_VERTEX_BUFFER_SIZE);
 
-  struct VAO *vao = createVAO();
+  struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
+  initBOData(indexBuffer, quadIndices, (size_t)(6 * 4 * sizeof(unsigned int)));
 
-  initVAO(vao, vertexBuffer, indexBuffer, textureAtlas, (size_t)6);
+  struct VAO *vao = createVAO();
 
   // vertexattributes
 
@@ -49,6 +79,11 @@ struct VAO *createFallingBlockVAO() {
   glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                         (void *)(2 * sizeof(float)));
 
+  initVAO(vao, vertexBuffer, indexBuffer, getBlockTextureAtlas(),
+          (size_t)6 * 4);
+
+  glBindVertexArray(0);
+
   free(quadIndices);
   free(quadVertices);
   free(indexBuffer);
@@ -56,15 +91,13 @@ struct VAO *createFallingBlockVAO() {
   return vao;
 }
 
-void updateFallingBlockVAO(struct VAO *vao) {
-  updateBOData(vertexBuffer, getBlockCurrentBlockVertices(),
-               FALLING_VERTEX_BUFFER_SIZE);
+void updateFallingBlockVAO() {
+  getBlockCurrentBlockVertices(quadVertices);
+  updateBOData(vertexBuffer, quadVertices, FALLING_VERTEX_BUFFER_SIZE);
 }
 
-float *getBlockCurrentBlockVertices() {
+void getBlockCurrentBlockVertices(float *quadVertices) {
   float *fallingBlockPositions = malloc(8 * sizeof(float));
-
-  float *quadVertices = malloc(FALLING_VERTEX_BUFFER_SIZE);
 
   fallingBlockPositions[0] = getCurrentBlock()->x1;
   fallingBlockPositions[1] = getCurrentBlock()->y1;
@@ -81,6 +114,8 @@ float *getBlockCurrentBlockVertices() {
   float *textureCoords = calculateTextureCoords(getBlockTextureAtlas(),
                                                 getCurrentBlock()->textureType +
                                                     getCurrentLevel() % 10);
+  printf("texture coords: %f, %f, %f, %f\n", textureCoords[0], textureCoords[1],
+         textureCoords[2], textureCoords[3]);
 
   unsigned int index = 0;
 
@@ -112,13 +147,12 @@ float *getBlockCurrentBlockVertices() {
   }
 
   free(fallingBlockPositions);
-
-  return quadVertices;
 }
 
 void destroyFallingBlockBuffer() {
-  free(vertexBuffer);
-  vertexBuffer = NULL;
+  destroyBO(vertexBuffer);
+  free(quadVertices);
+  quadVertices = NULL;
 }
 
 /*

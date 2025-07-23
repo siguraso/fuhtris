@@ -5,8 +5,8 @@
 struct TextureAtlas *textureAtlas;
 
 void loadBlockTextureAtlas() {
-  int rows = 3;
-  int cols = 10;
+  int rows = 10;
+  int cols = 3;
   int spriteWidth = 16;
   int spriteHeight = 16;
 
