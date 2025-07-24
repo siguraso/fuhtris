@@ -15,7 +15,7 @@ void loadBlockTextureAtlas() {
   int spriteHeight = 16;
 
   textureAtlas =
-      createTextureAtlas("src/resources/textures/block_atlas.png", cols, rows,
+      createTextureAtlas("src/resources/textures/block_atlas.png", rows, cols,
                          spriteWidth, spriteHeight, 0, 0);
 }
 
@@ -48,15 +48,17 @@ float *getCurrentBlockVertices() {
   fallingBlockPositions[6] = currentBlock->x4;
   fallingBlockPositions[7] = currentBlock->y4;
 
-  printf("currentblock x1: %d, y1: %d\n", currentBlock->x1, currentBlock->y1);
+  int textureStartPos = (getCurrentLevel() % 10) * 3;
 
-  float *textureCoords = calculateTextureCoords(getBlockTextureAtlas(),
-                                                currentBlock->textureType - 1 +
-                                                    getCurrentLevel() % 10);
+  float *textureCoords = calculateTextureCoords(
+      getBlockTextureAtlas(), currentBlock->textureType - 1 + textureStartPos);
+
+  printf("texturecoords: %f, %f\n", textureCoords[0], textureCoords[1]);
+
+  printf("height: %d, width: %d\n", getBlockTextureAtlas()->texture->height,
+         getBlockTextureAtlas()->texture->width);
 
   if (textureCoords == NULL) {
-    printf("Error: calculateTextureCoords returned NULL in "
-           "getCurrentBlockVertices\n");
     free(fallingBlockPositions);
     return NULL;
   }
@@ -92,9 +94,6 @@ float *getCurrentBlockVertices() {
     quadVertices[index++] = blockYPos;
     quadVertices[index++] = textureCoords[0];
     quadVertices[index++] = textureCoords[1];
-
-    printf("quad pos x: %f, y: %f, u: %f, v: %f\n", blockXPos, blockYPos,
-           textureCoords[0], textureCoords[1]);
   }
 
   free(fallingBlockPositions);

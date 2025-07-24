@@ -96,7 +96,6 @@ void bindTexture(struct Texture *texture) {
 }
 
 float *calculateTextureCoords(struct TextureAtlas *atlas, int spriteIndex) {
-  // Calculate the row and column of the sprite in the atlas
   int row = spriteIndex / atlas->cols;
   int col = spriteIndex % atlas->cols;
 
@@ -109,12 +108,10 @@ float *calculateTextureCoords(struct TextureAtlas *atlas, int spriteIndex) {
 
   // Allocate memory for the texture coordinates
   float *coords = malloc(4 * sizeof(float));
-  coords[0] = startX; // bottom x
-  coords[1] = startY; // bottom y
-  coords[2] = startX + (atlas->spriteWidth /
-                        (float)atlas->texture->width); // top right x
-  coords[3] = startY + (atlas->spriteHeight /
-                        (float)atlas->texture->height); // top right y
+  coords[0] = startX;
+  coords[1] = startY;
+  coords[2] = startX + (atlas->spriteWidth / (float)atlas->texture->width);
+  coords[3] = startY + (atlas->spriteHeight / (float)atlas->texture->height);
 
   return coords;
 }
