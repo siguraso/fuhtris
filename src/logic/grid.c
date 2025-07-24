@@ -62,13 +62,14 @@ int checkLines(int *score, int currentLevel) {
     int blockCount = 0;
     // check one row
     for (int x = 0; x < GRID_WIDTH - 1; x++) {
-      if (gridContents[y * (GRID_WIDTH - 1) + x] == 1) {
+      if (gridContents[y * (GRID_WIDTH - 1) + x] > 0) {
         blockCount++;
       }
     }
     // if the row is full, remove it
     if (blockCount == GRID_WIDTH - 1) {
       rowCount++;
+      printf("line innyt\n");
       // shift all rows above this row down
       for (int shiftY = y; shiftY > 0; shiftY--) {
         for (int x = 0; x < GRID_WIDTH - 1; x++) {
@@ -82,9 +83,6 @@ int checkLines(int *score, int currentLevel) {
       }
     }
   }
-
-  // add the score for the lines cleared
-  calculateScore(rowCount, score, currentLevel);
 
   return rowCount;
 }

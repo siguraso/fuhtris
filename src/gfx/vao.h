@@ -19,5 +19,6 @@ void initVAO(struct VAO *vao, struct BO *vertexBuffer, struct BO *indexBuffer,
 void bindVAO(struct VAO *vao);
 void destroyVAO(struct VAO *vao);
 void incrementVAOIndexCount(struct VAO *vao, size_t count);
+void setVAOIndexCount(struct VAO *vao, size_t count);
 
 #endif // VAO_H

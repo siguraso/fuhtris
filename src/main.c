@@ -118,7 +118,6 @@ int main(void) {
 
   while (!glfwWindowShouldClose(window)) {
     if (glfwGetTime() - lastDropTime >= getDropTime()) {
-      printf("YEP\n");
       if (!isDownClear(getCurrentBlock())) {
         placeCurrentBlock();
       } else {
@@ -164,6 +163,11 @@ void placeCurrentBlock() {
   // gridblockvao is the fifth one
   addCurrentBlockToGridVAO(&scene->vao[5]);
   createFuhtramino(getCurrentBlock()->next);
+
+  int linesCleared = checkLines(&score, getCurrentLevel());
+  if (linesCleared > 0) {
+    refreshGridBlocksVAO(&scene->vao[5]);
+  }
 }
 
 void moveCurrentBlock(int dx, int dy) {

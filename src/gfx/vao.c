@@ -86,5 +86,13 @@ void incrementVAOIndexCount(struct VAO *vao, size_t count) {
   }
 
   vao->indexCount += count;
-  printf("Incremented VAO index count to %zu\n", vao->indexCount);
+}
+
+void setVAOIndexCount(struct VAO *vao, size_t count) {
+  if (vao == NULL) {
+    printf("Error: Cannot set index count for NULL VAO\n");
+    return;
+  }
+
+  vao->indexCount = count;
 }

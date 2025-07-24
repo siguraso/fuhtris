@@ -1,6 +1,9 @@
 #include "gridblocks.h"
 #include "../gfx/bo.h"
+#include "../gfx/texture.h"
+#include "../gfx/vao.h"
 #include "../logic/grid.h"
+#include "../logic/level.h"
 #include "block.h"
 #include <glad/glad.h>
 #include <stdio.h>
@@ -91,4 +94,101 @@ void addCurrentBlockToGridVAO(struct VAO *vao) {
   incrementVAOIndexCount(vao, 6 * 4);
 
   glBindVertexArray(0);
+}
+
+void refreshGridBlocksVAO(struct VAO *vao) {
+  unsigned int *gridContents = getGridContents();
+
+  int blockCount = 0;
+
+  for (int i = 0; i < GRID_BYTE_SIZE / sizeof(unsigned int); i++) {
+    if (gridContents[i] > 0) {
+      blockCount++;
+    }
+  }
+
+  int *blockPositions = malloc(blockCount * sizeof(int));
+
+  int added = 0;
+
+  for (int i = 0; i < GRID_BYTE_SIZE / sizeof(unsigned int); i++) {
+    if (gridContents[i] == 1) {
+      blockPositions[added] = i;
+      added++;
+    }
+  }
+
+  float *quadVertices = malloc(blockCount * 4 * 4 * sizeof(float));
+
+  unsigned int *quadIndices = malloc(blockCount * 6 * sizeof(unsigned int));
+
+  int index = 0;
+  int indicesIndex = 0;
+
+  int baseIndicesIndex = 0;
+
+  for (int i = 0; i < blockCount; i++) {
+    const int blockPosition = blockPositions[i];
+    const int blockX = blockPosition % (GRID_WIDTH - 1);
+    const int blockY = blockPosition / (GRID_WIDTH - 1);
+
+    // Calculate the position of the block
+    const float blockXPos = GRID_START_X + blockX * TILE_WIDTH;
+    const float blockYPos = GRID_START_Y - blockY * TILE_HEIGHT;
+
+    int textureStartPos = (getCurrentLevel() % 10) * 3;
+
+    float *textureCoords = calculateTextureCoords(getBlockTextureAtlas(),
+                                                  gridContents[blockPosition] -
+                                                      1 + textureStartPos);
+
+    // Define quad vertices with texture coordinates for each block
+    quadVertices[index++] = blockXPos + TILE_WIDTH;
+    quadVertices[index++] = blockYPos;
+    quadVertices[index++] = textureCoords[2];
+    quadVertices[index++] = textureCoords[1];
+
+    quadVertices[index++] = blockXPos + TILE_WIDTH;
+    quadVertices[index++] = blockYPos - TILE_HEIGHT;
+    quadVertices[index++] = textureCoords[2];
+    quadVertices[index++] = textureCoords[3];
+
+    quadVertices[index++] = blockXPos;
+    quadVertices[index++] = blockYPos - TILE_HEIGHT;
+    quadVertices[index++] = textureCoords[0];
+    quadVertices[index++] = textureCoords[3];
+
+    quadVertices[index++] = blockXPos;
+    quadVertices[index++] = blockYPos;
+    quadVertices[index++] = textureCoords[0];
+    quadVertices[index++] = textureCoords[1];
+
+    baseIndicesIndex = i * 4;
+
+    quadIndices[i * 6] = baseIndicesIndex;
+    quadIndices[i * 6 + 1] = baseIndicesIndex + 1;
+    quadIndices[i * 6 + 2] = baseIndicesIndex + 3;
+
+    quadIndices[i * 6 + 3] = baseIndicesIndex + 1;
+    quadIndices[i * 6 + 4] = baseIndicesIndex + 2;
+    quadIndices[i * 6 + 5] = baseIndicesIndex + 3;
+
+    indicesIndex += 6;
+
+    free(textureCoords);
+  }
+
+  size_t quadSize = sizeof(float) * index;
+  size_t indicesSize = sizeof(unsigned int) * indicesIndex;
+
+  // set the bo data
+  updateBOData(gridVertexBuffer, quadVertices, quadSize);
+
+  updateBOData(gridIndexBuffer, quadIndices, indicesSize);
+  setVAOIndexCount(vao, blockCount * 6);
+
+  free(gridContents);
+  free(blockPositions);
+  free(quadVertices);
+  free(quadIndices);
 }

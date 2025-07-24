@@ -14,5 +14,6 @@
 struct VAO *createGridBlocksVAO();
 void destroyGridBlocksVAO();
 void addCurrentBlockToGridVAO(struct VAO *vao);
+void refreshGridBlocksVAO(struct VAO *vao);
 
 #endif // GRID_BLOCKS_H
