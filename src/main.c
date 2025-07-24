@@ -5,13 +5,23 @@
 #include "gfx/scene.h"
 #include "gfx/texture.h"
 #include "gfx/vao.h"
+#include "logic/fuhtramino.h"
+#include "logic/grid.h"
 #include "logic/level.h"
 #include "ui/backdrop.h"
 #include "ui/block.h"
 #include "ui/fallingblock.h"
+#include "ui/gridblocks.h"
 #include "ui/text.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
+
+// define vaos that are to be updated
+struct VAO *gridBlocksVAO;
+
+struct Scene *scene;
+
+void placeCurrentBlock();
 
 int main(void) {
   glfwInit();
@@ -41,8 +51,9 @@ int main(void) {
 
   // initiatizations
   initRenderer();
+  initGridContents();
   createFirstBlock();
-  setGameLevel(0);
+  setGameLevel(19);
 
   // load needed textures
   loadTextAtlas();
@@ -50,31 +61,48 @@ int main(void) {
   loadBlockTextureAtlas();
 
   // create vaos
+
   struct VAO *backdropVAO = createBackdropVAO();
+
   struct VAO *nextVAO =
       createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
+
   struct VAO *linesVAO =
       createTextVAO("LINES", -0.25f, 0.805f, 0.051f, 0.07f, 0.01f);
+
   struct VAO *scoreTextVAO =
       createTextVAO("SCORE", 0.5f, 0.55f, 0.051f, 0.07f, 0.01f);
 
   // dynamics
   struct VAO *fallingBlockVAO = createFallingBlockVAO();
-  if (!fallingBlockVAO) {
-    printf("Error: Failed to create falling block VAO\n");
-    // Handle cleanup and exit
-    return -1;
-  }
 
-  struct Scene *scene = createScene(5);
+  gridBlocksVAO = createGridBlocksVAO();
+
+  scene = createScene(6);
   // in the correct order so that the backdrop is rendered first
+
   addVAOToScene(scene, backdropVAO);
   addVAOToScene(scene, nextVAO);
   addVAOToScene(scene, linesVAO);
   addVAOToScene(scene, scoreTextVAO);
   addVAOToScene(scene, fallingBlockVAO);
+  addVAOToScene(scene, gridBlocksVAO);
+
+  double lastDropTime = glfwGetTime();
 
   while (!glfwWindowShouldClose(window)) {
+    if (glfwGetTime() - lastDropTime >= getDropTime()) {
+      printf("YEP\n");
+      if (!isDownClear(getCurrentBlock())) {
+        placeCurrentBlock();
+      } else {
+        // Move the current block down
+        moveFuhtramino(getCurrentBlock(), 0, 1);
+      }
+      updateFallingBlockVAO();
+      lastDropTime = glfwGetTime();
+    }
+
     renderScene(scene);
 
     glfwSwapBuffers(window);
@@ -83,12 +111,31 @@ int main(void) {
 
   glfwTerminate();
 
-  // Cleanup
+  // textures
+  destroyBackdrop();
+  destroyTextAtlas();
+  destroyBlockTextureAtlas();
+
   destroyScene(scene);
   destroyRenderer();
   destroyFallingBlockBuffer();
+  destroyGridBlocksVAO();
+  destroyGridContents();
+
+  // Free the current block
+  if (getCurrentBlock() != NULL) {
+    free(getCurrentBlock());
+  }
 
   return 0;
+}
+
+void placeCurrentBlock() {
+  addBlockPositionsToGrid(getCurrentBlock());
+
+  // gridblockvao is the fifth one
+  addCurrentBlockToGridVAO(&scene->vao[5]);
+  createFuhtramino(getCurrentBlock()->next);
 }
 
 /*

@@ -84,8 +84,8 @@ struct VAO *createBackdropVAO() {
   free(vertices);
   free(indices);
   free(textureCoords);
-  free(bo);
-  free(indexBuffer);
+  // Don't free bo and indexBuffer here - they're still needed by the VAO!
+  // They should be freed when the VAO is destroyed
 
   return vao;
 }

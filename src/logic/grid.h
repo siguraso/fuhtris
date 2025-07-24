@@ -14,13 +14,13 @@
 #define TILE_HEIGHT 0.0675f
 #define TILE_WIDTH 0.0631f
 
-extern unsigned int *gridContents;
-
 void initGridContents();
 void addBlockPositionsToGrid(const fuhtramino *block);
 int checkLines(int *score, int currentLevel);
 bool isDownClear(const fuhtramino *block);
 bool isLeftClear(const fuhtramino *block);
 bool isRightClear(const fuhtramino *block);
+unsigned int *getGridContents();
+void destroyGridContents();
 
 #endif // GRID_H

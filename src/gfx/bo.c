@@ -4,18 +4,39 @@
 #include <stdlib.h>
 
 void bindBO(struct BO *bo) {
+  if (bo == NULL) {
+    printf("Error: Cannot bind NULL buffer object\n");
+    return;
+  }
+
+  if (bo->id == 0) {
+    printf("Error: Cannot bind buffer object with invalid ID\n");
+    return;
+  }
+
   glBindBuffer(bo->type == VERTEX_BUFFER ? GL_ARRAY_BUFFER
                                          : GL_ELEMENT_ARRAY_BUFFER,
                bo->id);
 }
 
 void destroyBO(struct BO *bo) {
-  glDeleteBuffers(1, &bo->id);
+  if (bo == NULL) {
+    printf("Warning: Attempted to destroy NULL buffer object\n");
+    return;
+  }
+
+  if (bo->id != 0) {
+    glDeleteBuffers(1, &bo->id);
+  }
   free(bo);
 }
 
 struct BO *createBO(enum BufferObjectType type, bool isDynamic) {
   struct BO *bo = calloc(1, sizeof(struct BO));
+  if (bo == NULL) {
+    printf("Error: Memory allocation failed in createBO\n");
+    return NULL;
+  }
 
   glGenBuffers(1, &bo->id);
 
@@ -73,4 +94,25 @@ void updateBOData(struct BO *bo, const void *data, size_t byteSize) {
 
   bo->byteSize = byteSize;
   bo->size = byteSize / typeSize; // Update the size of the buffer
+}
+
+void updateBODataFromOffset(struct BO *bo, const void *data,
+                            size_t newDataByteSize, size_t startOffset) {
+  if (bo == NULL) {
+    printf("Error: Cannot update NULL buffer object\n");
+    return;
+  }
+
+  bindBO(bo);
+
+  size_t typeSize =
+      bo->type == VERTEX_BUFFER ? sizeof(float) : sizeof(unsigned int);
+
+  glBufferSubData(bo->type == VERTEX_BUFFER ? GL_ARRAY_BUFFER
+                                            : GL_ELEMENT_ARRAY_BUFFER,
+                  startOffset, newDataByteSize, data);
+
+  // Update the total buffer size only if the new data extends beyond the
+  // current size
+  size_t newTotalByteSize = startOffset + newDataByteSize;
 }

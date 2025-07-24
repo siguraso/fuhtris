@@ -1,6 +1,7 @@
 #include "fuhtramino.h"
 #include "random.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 fuhtramino *currentBlock;
@@ -10,7 +11,17 @@ fuhtramino *getCurrentBlock() {
 }
 
 void createFuhtramino(const int type) {
+  // Free the previous block if it exists
+  if (currentBlock != NULL) {
+    free(currentBlock);
+  }
+
   fuhtramino *newBlock = malloc(sizeof(fuhtramino));
+  if (newBlock == NULL) {
+    printf("Error: Failed to allocate memory for fuhtramino\n");
+    currentBlock = NULL;
+    return;
+  }
 
   // block type
   newBlock->blockType = type;

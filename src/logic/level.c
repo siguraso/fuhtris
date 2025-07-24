@@ -33,4 +33,5 @@ void setDropTime(const unsigned int level) {
 
 void setGameLevel(const int level) {
   currentLevel = level;
+  setDropTime(level);
 }

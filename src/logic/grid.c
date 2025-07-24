@@ -13,10 +13,20 @@ unsigned int *gridContents;
 void initGridContents() {
   // Initialize the grid contents to 0 (empty)
   gridContents = malloc(GRID_BYTE_SIZE);
+  if (gridContents == NULL) {
+    printf("Error: Failed to allocate memory for grid contents\n");
+    return;
+  }
 
   for (int i = 0; i < (GRID_WIDTH - 1) * (GRID_HEIGHT - 1); i++) {
     gridContents[i] = 0;
   }
+}
+
+void destroyGridContents() {
+  // Free the grid contents
+  free(gridContents);
+  gridContents = NULL;
 }
 
 void addBlockPositionsToGrid(const fuhtramino *block) {
@@ -30,10 +40,14 @@ void addBlockPositionsToGrid(const fuhtramino *block) {
       block->y3 < (GRID_HEIGHT - 1) && block->x4 >= 0 &&
       block->x4 < (GRID_WIDTH - 1) && block->y4 >= 0 &&
       block->y4 < (GRID_HEIGHT - 1)) {
-    gridContents[block->y1 * (GRID_WIDTH - 1) + block->x1] = 1;
-    gridContents[block->y2 * (GRID_WIDTH - 1) + block->x2] = 1;
-    gridContents[block->y3 * (GRID_WIDTH - 1) + block->x3] = 1;
-    gridContents[block->y4 * (GRID_WIDTH - 1) + block->x4] = 1;
+
+    int textureType = block->textureType; // get the texture type of the block
+                                          // so the program can
+    // render the block with the correct texture
+    gridContents[block->y1 * (GRID_WIDTH - 1) + block->x1] = textureType;
+    gridContents[block->y2 * (GRID_WIDTH - 1) + block->x2] = textureType;
+    gridContents[block->y3 * (GRID_WIDTH - 1) + block->x3] = textureType;
+    gridContents[block->y4 * (GRID_WIDTH - 1) + block->x4] = textureType;
   } else {
     printf("Error: Block position out of bounds\n");
   }
@@ -109,4 +123,8 @@ bool isDownClear(const fuhtramino *block) {
           gridContents[(block->y3 + 1) * (GRID_WIDTH - 1) + block->x3] == 0) &&
          (block->y4 < GRID_HEIGHT - 2 &&
           gridContents[(block->y4 + 1) * (GRID_WIDTH - 1) + block->x4] == 0);
+}
+
+unsigned int *getGridContents() {
+  return gridContents;
 }

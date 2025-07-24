@@ -13,15 +13,11 @@
 
 struct BO *vertexBuffer;
 
-float *quadVertices;
-
-void getBlockCurrentBlockVertices(float *vertices);
+void updateCurrentBlockVAO();
 
 struct VAO *createFallingBlockVAO() {
 
-  quadVertices = malloc(FALLING_VERTEX_BUFFER_SIZE);
-
-  getBlockCurrentBlockVertices(quadVertices);
+  float *quadVertices = getCurrentBlockVertices();
 
   unsigned int *quadIndices = malloc(6 * 4 * sizeof(unsigned int));
   // quad 1
@@ -61,9 +57,11 @@ struct VAO *createFallingBlockVAO() {
   quadIndices[23] = 15;
 
   vertexBuffer = createBO(VERTEX_BUFFER, true);
+
   initBOData(vertexBuffer, quadVertices, FALLING_VERTEX_BUFFER_SIZE);
 
   struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
+
   initBOData(indexBuffer, quadIndices, (size_t)(6 * 4 * sizeof(unsigned int)));
 
   struct VAO *vao = createVAO();
@@ -86,73 +84,21 @@ struct VAO *createFallingBlockVAO() {
 
   free(quadIndices);
   free(quadVertices);
-  free(indexBuffer);
 
   return vao;
 }
 
 void updateFallingBlockVAO() {
-  getBlockCurrentBlockVertices(quadVertices);
+  float *quadVertices = getCurrentBlockVertices();
+
   updateBOData(vertexBuffer, quadVertices, FALLING_VERTEX_BUFFER_SIZE);
-}
 
-void getBlockCurrentBlockVertices(float *quadVertices) {
-  float *fallingBlockPositions = malloc(8 * sizeof(float));
-
-  fallingBlockPositions[0] = getCurrentBlock()->x1;
-  fallingBlockPositions[1] = getCurrentBlock()->y1;
-
-  fallingBlockPositions[2] = getCurrentBlock()->x2;
-  fallingBlockPositions[3] = getCurrentBlock()->y2;
-
-  fallingBlockPositions[4] = getCurrentBlock()->x3;
-  fallingBlockPositions[5] = getCurrentBlock()->y3;
-
-  fallingBlockPositions[6] = getCurrentBlock()->x4;
-  fallingBlockPositions[7] = getCurrentBlock()->y4;
-
-  float *textureCoords = calculateTextureCoords(getBlockTextureAtlas(),
-                                                getCurrentBlock()->textureType +
-                                                    getCurrentLevel() % 10);
-  printf("texture coords: %f, %f, %f, %f\n", textureCoords[0], textureCoords[1],
-         textureCoords[2], textureCoords[3]);
-
-  unsigned int index = 0;
-
-  for (int i = 0; i < 8; i += 2) {
-    const float blockXPos =
-        GRID_START_X + fallingBlockPositions[i] * TILE_WIDTH;
-    const float blockYPos =
-        GRID_START_Y - fallingBlockPositions[i + 1] * TILE_HEIGHT;
-
-    quadVertices[index++] = blockXPos + TILE_WIDTH;
-    quadVertices[index++] = blockYPos;
-    quadVertices[index++] = textureCoords[2];
-    quadVertices[index++] = textureCoords[1];
-
-    quadVertices[index++] = blockXPos + TILE_WIDTH;
-    quadVertices[index++] = blockYPos - TILE_HEIGHT;
-    quadVertices[index++] = textureCoords[2];
-    quadVertices[index++] = textureCoords[3];
-
-    quadVertices[index++] = blockXPos;
-    quadVertices[index++] = blockYPos - TILE_HEIGHT;
-    quadVertices[index++] = textureCoords[0];
-    quadVertices[index++] = textureCoords[3];
-
-    quadVertices[index++] = blockXPos;
-    quadVertices[index++] = blockYPos;
-    quadVertices[index++] = textureCoords[0];
-    quadVertices[index++] = textureCoords[1];
-  }
-
-  free(fallingBlockPositions);
+  free(quadVertices);
 }
 
 void destroyFallingBlockBuffer() {
   destroyBO(vertexBuffer);
-  free(quadVertices);
-  quadVertices = NULL;
+  vertexBuffer = NULL;
 }
 
 /*

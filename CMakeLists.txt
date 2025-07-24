@@ -28,6 +28,7 @@ set(SOURCES
     src/ui/nextbox.c
     src/ui/backdrop.c
     src/ui/fallingblock.c
+    src/ui/gridblocks.c
     src/ui/block.c
 )
 

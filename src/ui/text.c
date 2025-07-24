@@ -114,8 +114,8 @@ struct VAO *createTextVAO(const char *text, const float startX,
 
   free(indices);
   free(vertices);
-  free(vertexBuffer);
-  free(indexBuffer);
+  // Don't free buffer objects here - they're still needed by the VAO!
+  // They will be freed when the VAO is destroyed
 
   return textVAO;
 }
