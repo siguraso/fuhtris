@@ -84,6 +84,13 @@ int checkLines(int *score, int currentLevel) {
     }
   }
 
+  for (int i = 0; i < GRID_HEIGHT - 1; i++) {
+    for (int j = 0; j < GRID_WIDTH - 1; j++) {
+      printf("%d ", gridContents[i * (GRID_WIDTH - 1) + j]);
+    }
+    printf("\n");
+  }
+
   return rowCount;
 }
 

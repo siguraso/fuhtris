@@ -53,11 +53,6 @@ float *getCurrentBlockVertices() {
   float *textureCoords = calculateTextureCoords(
       getBlockTextureAtlas(), currentBlock->textureType - 1 + textureStartPos);
 
-  printf("texturecoords: %f, %f\n", textureCoords[0], textureCoords[1]);
-
-  printf("height: %d, width: %d\n", getBlockTextureAtlas()->texture->height,
-         getBlockTextureAtlas()->texture->width);
-
   if (textureCoords == NULL) {
     free(fallingBlockPositions);
     return NULL;

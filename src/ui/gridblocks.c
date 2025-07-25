@@ -97,6 +97,10 @@ void addCurrentBlockToGridVAO(struct VAO *vao) {
 }
 
 void refreshGridBlocksVAO(struct VAO *vao) {
+  vertexMemoryInUse = 0;
+  indexMemoryInUse = 0;
+  blocksPlaced = 0;
+
   unsigned int *gridContents = getGridContents();
 
   int blockCount = 0;
@@ -109,12 +113,10 @@ void refreshGridBlocksVAO(struct VAO *vao) {
 
   int *blockPositions = malloc(blockCount * sizeof(int));
 
-  int added = 0;
-
   for (int i = 0; i < GRID_BYTE_SIZE / sizeof(unsigned int); i++) {
-    if (gridContents[i] == 1) {
-      blockPositions[added] = i;
-      added++;
+    if (gridContents[i] > 0) {
+      blockPositions[blocksPlaced] = i;
+      blocksPlaced++;
     }
   }
 
@@ -181,13 +183,17 @@ void refreshGridBlocksVAO(struct VAO *vao) {
   size_t quadSize = sizeof(float) * index;
   size_t indicesSize = sizeof(unsigned int) * indicesIndex;
 
+  bindVAO(vao);
+
   // set the bo data
   updateBOData(gridVertexBuffer, quadVertices, quadSize);
-
   updateBOData(gridIndexBuffer, quadIndices, indicesSize);
-  setVAOIndexCount(vao, blockCount * 6);
 
-  free(gridContents);
+  setVAOIndexCount(vao, blockCount * 6);
+  vertexMemoryInUse = quadSize;
+  indexMemoryInUse = indicesSize;
+  blocksPlaced = blockCount;
+
   free(blockPositions);
   free(quadVertices);
   free(quadIndices);
