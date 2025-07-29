@@ -47,6 +47,7 @@ unsigned int fallingBlockIndex;
 
 struct textVAO *scoreNumberVAO;
 struct textVAO *lineNumberVAO;
+struct textVAO *levelNumberVAO;
 
 struct Scene *scene;
 
@@ -116,6 +117,12 @@ int main(void) {
       createTextVAO("SCORE", scoreTextStartX, scoreTextStartY, width, height,
                     charSpacing, false);
 
+  float levelTextStartX = 0.505f;
+  float levelTextStartY = -0.325f;
+  struct textVAO *levelTextVAO =
+      createTextVAO("LEVEL", levelTextStartX, levelTextStartY, width, height,
+                    charSpacing, false);
+
   // dynamics
   struct VAO *fallingBlockVAO = createFallingBlockVAO();
 
@@ -129,9 +136,15 @@ int main(void) {
   lineNumberVAO = createNumberVAO(3, lineCount, lineCountStartX, linesStartY,
                                   width, height, charSpacing, true);
 
+  float levelNumberStartY = levelTextStartY - height - 0.01f;
+  float levelNumberStartX = levelTextStartX + 2 * width + 2 * charSpacing;
+  levelNumberVAO =
+      createNumberVAO(2, getCurrentLevel(), levelNumberStartX,
+                      levelNumberStartY, width, height, charSpacing, true);
+
   struct VAO *gridBlocksVAO = createGridBlocksVAO();
 
-  scene = createScene(8);
+  scene = createScene(10);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
@@ -139,8 +152,10 @@ int main(void) {
   addVAOToScene(scene, nextVAO->vao);
   addVAOToScene(scene, linesVAO->vao);
   addVAOToScene(scene, scoreTextVAO->vao);
+  addVAOToScene(scene, levelTextVAO->vao);
   addVAOToScene(scene, scoreNumberVAO->vao);
   addVAOToScene(scene, lineNumberVAO->vao);
+  addVAOToScene(scene, levelNumberVAO->vao);
   //   block
   addVAOToScene(scene, fallingBlockVAO);
   fallingBlockIndex = scene->currentVAOIndex - 1;
