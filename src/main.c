@@ -38,12 +38,15 @@ bool disableSoftDrop = false;
 bool turnLeftPressed = false;
 bool turnRightPressed = false;
 
-int lineCount = 0;
-int score = 0;
+unsigned int lineCount = 0;
+unsigned int score = 0;
 
 // define vaos that are to be updated
-struct VAO *gridBlocksVAO;
+unsigned int gridBlocksIndex;
+unsigned int fallingBlockIndex;
+
 struct textVAO *scoreNumberVAO;
+struct textVAO *lineNumberVAO;
 
 struct Scene *scene;
 
@@ -122,9 +125,13 @@ int main(void) {
   scoreNumberVAO = createNumberVAO(6, score, scoreTextStartX, scoreNumberStartY,
                                    width, height, charSpacing, true);
 
-  gridBlocksVAO = createGridBlocksVAO();
+  float lineCountStartX = linesStartX + 0.45f;
+  lineNumberVAO = createNumberVAO(3, lineCount, lineCountStartX, linesStartY,
+                                  width, height, charSpacing, true);
 
-  scene = createScene(7);
+  struct VAO *gridBlocksVAO = createGridBlocksVAO();
+
+  scene = createScene(8);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
@@ -133,9 +140,12 @@ int main(void) {
   addVAOToScene(scene, linesVAO->vao);
   addVAOToScene(scene, scoreTextVAO->vao);
   addVAOToScene(scene, scoreNumberVAO->vao);
+  addVAOToScene(scene, lineNumberVAO->vao);
   //   block
   addVAOToScene(scene, fallingBlockVAO);
+  fallingBlockIndex = scene->currentVAOIndex - 1;
   addVAOToScene(scene, gridBlocksVAO);
+  gridBlocksIndex = scene->currentVAOIndex - 1;
 
   double lastDropTime = glfwGetTime();
 
@@ -144,7 +154,7 @@ int main(void) {
       if (!isDownClear(getCurrentBlock())) {
         placeCurrentBlock();
       } else {
-        enableFallingBlockVAO(&scene->vao[5]);
+        enableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
         moveFuhtramino(getCurrentBlock(), 0, 1);
       }
       updateFallingBlockVAO();
@@ -184,7 +194,7 @@ void placeCurrentBlock() {
   addBlockPositionsToGrid(getCurrentBlock());
 
   // gridblockvao is the sixth one
-  addCurrentBlockToGridVAO(&scene->vao[6]);
+  addCurrentBlockToGridVAO(&scene->vao[gridBlocksIndex]);
   createFuhtramino(getCurrentBlock()->next);
 
   int linesCleared = checkLines();
@@ -193,9 +203,10 @@ void placeCurrentBlock() {
     score += calculateScore(linesCleared, getCurrentLevel());
     lineCount += linesCleared;
     updateNumberVAO(scoreNumberVAO, score);
+    updateNumberVAO(lineNumberVAO, lineCount);
     // falling block vao is the fifth one
-    disableFallingBlockVAO(&scene->vao[5]);
-    refreshGridBlocksVAO(&scene->vao[6]);
+    disableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
+    refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
   }
 }
 
