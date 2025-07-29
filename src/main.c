@@ -8,6 +8,7 @@
 #include "logic/fuhtramino.h"
 #include "logic/grid.h"
 #include "logic/level.h"
+#include "logic/score.h"
 #include "ui/backdrop.h"
 #include "ui/block.h"
 #include "ui/fallingblock.h"
@@ -42,6 +43,7 @@ int score = 0;
 
 // define vaos that are to be updated
 struct VAO *gridBlocksVAO;
+struct textVAO *scoreNumberVAO;
 
 struct Scene *scene;
 
@@ -90,27 +92,48 @@ int main(void) {
 
   struct VAO *backdropVAO = createBackdropVAO();
 
-  struct VAO *nextVAO =
-      createTextVAO("NEXT", 0.505f, 0.13f, 0.051f, 0.07f, 0.01f);
+  // text vaos
+  float width = 0.051f;
+  float height = 0.07f;
+  float charSpacing = 0.01f;
 
-  struct VAO *linesVAO =
-      createTextVAO("LINES", -0.25f, 0.805f, 0.051f, 0.07f, 0.01f);
+  float nextStartX = 0.505f;
+  float nextStartY = 0.13f;
+  struct textVAO *nextVAO = createTextVAO("NEXT", nextStartX, nextStartY, width,
+                                          height, charSpacing, false);
 
-  struct VAO *scoreTextVAO =
-      createTextVAO("SCORE", 0.5f, 0.55f, 0.051f, 0.07f, 0.01f);
+  float linesStartX = -0.25f;
+  float linesStartY = 0.805f;
+  struct textVAO *linesVAO = createTextVAO("LINES", linesStartX, linesStartY,
+                                           width, height, charSpacing, false);
+
+  float scoreTextStartX = 0.505f;
+  float scoreTextStartY = 0.55f;
+  struct textVAO *scoreTextVAO =
+      createTextVAO("SCORE", scoreTextStartX, scoreTextStartY, width, height,
+                    charSpacing, false);
 
   // dynamics
   struct VAO *fallingBlockVAO = createFallingBlockVAO();
 
+  // dynamic text
+
+  float scoreNumberStartY = scoreTextStartY - height - 0.025f;
+  scoreNumberVAO = createNumberVAO(6, score, scoreTextStartX, scoreNumberStartY,
+                                   width, height, charSpacing, true);
+
   gridBlocksVAO = createGridBlocksVAO();
 
-  scene = createScene(6);
+  scene = createScene(7);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
-  addVAOToScene(scene, nextVAO);
-  addVAOToScene(scene, linesVAO);
-  addVAOToScene(scene, scoreTextVAO);
+  // text
+  addVAOToScene(scene, nextVAO->vao);
+  addVAOToScene(scene, linesVAO->vao);
+  addVAOToScene(scene, scoreTextVAO->vao);
+  addVAOToScene(scene, scoreNumberVAO->vao);
+  //   block
   addVAOToScene(scene, fallingBlockVAO);
   addVAOToScene(scene, gridBlocksVAO);
 
@@ -121,7 +144,7 @@ int main(void) {
       if (!isDownClear(getCurrentBlock())) {
         placeCurrentBlock();
       } else {
-        // Move the current block down
+        enableFallingBlockVAO(&scene->vao[5]);
         moveFuhtramino(getCurrentBlock(), 0, 1);
       }
       updateFallingBlockVAO();
@@ -160,13 +183,19 @@ int main(void) {
 void placeCurrentBlock() {
   addBlockPositionsToGrid(getCurrentBlock());
 
-  // gridblockvao is the fifth one
-  addCurrentBlockToGridVAO(&scene->vao[5]);
+  // gridblockvao is the sixth one
+  addCurrentBlockToGridVAO(&scene->vao[6]);
   createFuhtramino(getCurrentBlock()->next);
 
-  int linesCleared = checkLines(&score, getCurrentLevel());
+  int linesCleared = checkLines();
+
   if (linesCleared > 0) {
-    refreshGridBlocksVAO(&scene->vao[5]);
+    score += calculateScore(linesCleared, getCurrentLevel());
+    lineCount += linesCleared;
+    updateNumberVAO(scoreNumberVAO, score);
+    // falling block vao is the fifth one
+    disableFallingBlockVAO(&scene->vao[5]);
+    refreshGridBlocksVAO(&scene->vao[6]);
   }
 }
 

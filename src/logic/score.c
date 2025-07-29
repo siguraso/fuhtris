@@ -1,24 +1,16 @@
 #include "score.h"
 
-void calculateScore(int linesCleared, int *score, int currentLevel) {
+int calculateScore(int linesCleared, int currentLevel) {
   switch (linesCleared) {
   case 1:
-    *score += SINGLE_LINE_SCORE * (currentLevel + 1);
-    break;
+    return SINGLE_LINE_SCORE * (currentLevel + 1);
   case 2:
-    *score += DOUBLE_LINE_SCORE * (currentLevel + 1);
-    break;
+    return DOUBLE_LINE_SCORE * (currentLevel + 1);
   case 3:
-    *score += TRIPLE_LINE_SCORE * (currentLevel + 1);
-    break;
+    return TRIPLE_LINE_SCORE * (currentLevel + 1);
   case 4:
-    *score += FUHTRIS_SCORE * (currentLevel + 1);
-    break;
+    return FUHTRIS_SCORE * (currentLevel + 1);
   default:
-    break;
+    return 0;
   }
-}
-
-void setScore(int *score, int newScore) {
-  *score = newScore;
 }

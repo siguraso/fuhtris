@@ -3,11 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-//
-// Created by Sigurd Andris Sørengen on 24/06/2025.
-//
-
-// the contents of the grid, each point can be 0 (empty) or 1 (filled)
 unsigned int *gridContents;
 
 void initGridContents() {
@@ -55,7 +50,7 @@ void addBlockPositionsToGrid(const fuhtramino *block) {
 
 // This function checks for completed lines in the grid, removes them, and
 // returns the number of lines removed.
-int checkLines(int *score, int currentLevel) {
+int checkLines() {
   int rowCount = 0;
   for (int y = 0; y < GRID_HEIGHT - 1; y++) {
     // counts the amount of blocks in the row

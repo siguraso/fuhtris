@@ -101,6 +101,14 @@ void destroyFallingBlockBuffer() {
   vertexBuffer = NULL;
 }
 
+void disableFallingBlockVAO(struct VAO *vao) {
+  vao->indexCount = 0;
+}
+
+void enableFallingBlockVAO(struct VAO *vao) {
+  vao->indexCount = 6 * 4; // 6 indices per quad, 4 quads
+}
+
 /*
 #define STB_IMAGE_IMPLEMENTATION
 

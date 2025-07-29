@@ -20,16 +20,31 @@
 #define CHAR_WIDTH 21.0f / ATLAS_WIDTH   // Width of each character
 #define CHAR_HEIGHT 21.0f / ATLAS_HEIGHT // Height of each character
 
-struct VAO *createTextVAO(const char *text, const float startX,
-                          const float startY, const float width,
-                          const float height, const float charSpacing);
+#include <stdbool.h>
 
-struct VAO *createNumberVAO(const int digits, const int value,
-                            const float startX, const float startY,
-                            const float width, const float height,
-                            const float charSpacing);
+struct textVAO {
+  struct VAO *vao;
 
-void updateNumberVAO(struct VAO *vao, int value);
+  float startX;
+  float startY;
+  float width;
+  float height;
+  float charSpacing;
+
+  unsigned int length;
+};
+
+struct textVAO *createTextVAO(const char *text, const float startX,
+                              const float startY, const float width,
+                              const float height, const float charSpacing,
+                              bool isDynamic);
+
+struct textVAO *createNumberVAO(const int digits, const int value,
+                                const float startX, const float startY,
+                                const float width, const float height,
+                                const float charSpacing, bool isDynamic);
+
+void updateNumberVAO(struct textVAO *vao, int value);
 
 void loadTextAtlas();
 

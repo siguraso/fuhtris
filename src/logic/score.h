@@ -6,7 +6,6 @@
 #define TRIPLE_LINE_SCORE 300
 #define FUHTRIS_SCORE 1200
 
-void calculateScore(int linesCleared, int *score, int currentLevel);
-void setScore(int *score, int newScore);
+int calculateScore(int linesCleared, int currentLevel);
 
 #endif // SCORE_H

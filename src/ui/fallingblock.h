@@ -10,5 +10,7 @@
 struct VAO *createFallingBlockVAO();
 void updateFallingBlockVAO();
 void destroyFallingBlockBuffer();
+void disableFallingBlockVAO(struct VAO *vao);
+void enableFallingBlockVAO(struct VAO *vao);
 
 #endif // FALLINGBLOCK_H

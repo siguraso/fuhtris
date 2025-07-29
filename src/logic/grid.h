@@ -16,7 +16,7 @@
 
 void initGridContents();
 void addBlockPositionsToGrid(const fuhtramino *block);
-int checkLines(int *score, int currentLevel);
+int checkLines();
 bool isDownClear(const fuhtramino *block);
 bool isLeftClear(const fuhtramino *block);
 bool isRightClear(const fuhtramino *block);
