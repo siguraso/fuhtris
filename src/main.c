@@ -13,13 +13,14 @@
 #include "ui/block.h"
 #include "ui/fallingblock.h"
 #include "ui/gridblocks.h"
+#include "ui/nextbox.h"
 #include "ui/text.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
 
-#define DAS_BETWEEN (6.0f / 60.0f)     // 6 frames at 60 FPS
-#define DAS_DELAY (16.0f / 60.0f)      // 16 frames at 60 FPS
-#define SOFT_DROP_DELAY (2.0f / 60.0f) // 1 frame at 60 FPS
+#define DAS_BETWEEN (6.0f / 60.0f)
+#define DAS_DELAY (16.0f / 60.0f)
+#define SOFT_DROP_DELAY (2.0f / 60.0f)
 
 bool polygonMode = false;
 
@@ -44,6 +45,7 @@ unsigned int score = 0;
 // define vaos that are to be updated
 unsigned int gridBlocksIndex;
 unsigned int fallingBlockIndex;
+unsigned int nextBoxIndex;
 
 struct textVAO *scoreNumberVAO;
 struct textVAO *lineNumberVAO;
@@ -144,7 +146,10 @@ int main(void) {
 
   struct VAO *gridBlocksVAO = createGridBlocksVAO();
 
-  scene = createScene(10);
+  struct VAO *nextBoxVAO = createNextBoxVAO();
+  updateNextBoxVAO(getCurrentBlock(), nextBoxVAO);
+
+  scene = createScene(11);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
@@ -161,6 +166,8 @@ int main(void) {
   fallingBlockIndex = scene->currentVAOIndex - 1;
   addVAOToScene(scene, gridBlocksVAO);
   gridBlocksIndex = scene->currentVAOIndex - 1;
+  addVAOToScene(scene, nextBoxVAO);
+  nextBoxIndex = scene->currentVAOIndex - 1;
 
   double lastDropTime = glfwGetTime();
 
@@ -211,6 +218,7 @@ void placeCurrentBlock() {
   // gridblockvao is the sixth one
   addCurrentBlockToGridVAO(&scene->vao[gridBlocksIndex]);
   createFuhtramino(getCurrentBlock()->next);
+  updateNextBoxVAO(getCurrentBlock(), &scene->vao[nextBoxIndex]);
 
   int linesCleared = checkLines();
 

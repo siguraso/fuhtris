@@ -1,59 +1,87 @@
 #include "nextbox.h"
 
+#include "../gfx/bo.h"
+#include "../gfx/texture.h"
 #include "../logic/grid.h"
+#include "../logic/level.h"
+#include "block.h"
 #include <glad/glad.h>
 #include <stdlib.h>
 
-// the i piece is a straight line, and it therefore has different start
-// coordinates these coordinates are also used by the O block
 #define NEXT_BOX_START_X_I 0.495f
 
-// the rest of the blocks have the same start coordinates
 #define NEXT_BOX_START_X (0.495f + (1.0f / 2.0f * TILE_WIDTH))
 #define NEXT_BOX_START_Y 0.0f
 
-unsigned int nextBoxVAO, nextBoxVBO, nextBoxEBO;
+struct VAO *createNextBoxVAO() {
+  struct VAO *vao = createVAO();
 
-void assignNextBoxVertices(const fuhtramino *block) {
-  // Define quad vertices with texture coordinates for the next block
+  struct BO *vertexBuffer = createBO(INDEX_BUFFER, true);
+  float *dummyVertices = malloc(16 * 4 * sizeof(float));
+  initBOData(vertexBuffer, dummyVertices, 16 * 4 * sizeof(float));
 
-  // 16 coords per block (4 vertices * 4 floats per vertex)
-  float *quadVertices = malloc(16 * 4 * sizeof(float));
+  struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
+  unsigned int *indices = malloc(6 * 4 * sizeof(unsigned int));
 
-  // 6 indices per quad, 4 quads for the next box
-  unsigned int *quadIndices = malloc(6 * 4 * sizeof(unsigned int));
+  for (int i = 0; i < 4; i++) {
+    indices[i * 6 + 0] = i * 4 + 0;
+    indices[i * 6 + 1] = i * 4 + 1;
+    indices[i * 6 + 2] = i * 4 + 2;
+    indices[i * 6 + 3] = i * 4 + 2;
+    indices[i * 6 + 4] = i * 4 + 3;
+    indices[i * 6 + 5] = i * 4 + 0;
+  }
 
-  // Array to hold the positions of the blocks in the next box
-  int *blockPositions = malloc(4 * sizeof(int));
+  initBOData(indexBuffer, indices, 6 * 4 * sizeof(unsigned int));
 
-  const size_t quadVerticesSize = 16 * 4 * sizeof(float);
-  const size_t quadIndicesSize = 6 * 4 * sizeof(unsigned int);
+  initVAO(vao, vertexBuffer, indexBuffer, getBlockTextureAtlas(), 6 * 4);
+
+  bindVAO(vao);
+  glEnableVertexAttribArray(0);
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
+
+  glEnableVertexAttribArray(1);
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                        (void *)(2 * sizeof(float)));
+
+  glBindVertexArray(0);
+
+  free(dummyVertices);
+  free(indices);
+
+  return vao;
+}
+
+void updateNextBoxVAO(const fuhtramino *block, struct VAO *vao) {
+
+  // all positions of the block in the next box and the texture type
+  unsigned int *blockPositions = malloc(5 * sizeof(unsigned int));
 
   switch (block->next) {
   case BLOCK_TYPE_I:
-    // define points of the I piece
     blockPositions[0] = 0;
     blockPositions[1] = 1;
     blockPositions[2] = 2;
     blockPositions[3] = 3;
+    blockPositions[4] = TEXTURE_T_O_I;
 
     break;
 
   case BLOCK_TYPE_O:
-    // define the points of the O piece
     blockPositions[0] = 1;
     blockPositions[1] = 2;
     blockPositions[2] = 5;
     blockPositions[3] = 6;
+    blockPositions[4] = TEXTURE_T_O_I;
 
     break;
 
   case BLOCK_TYPE_T:
-    // define the points of the T piece
     blockPositions[0] = 0;
     blockPositions[1] = 1;
     blockPositions[2] = 2;
     blockPositions[3] = 4;
+    blockPositions[4] = TEXTURE_T_O_I;
 
     break;
 
@@ -62,6 +90,7 @@ void assignNextBoxVertices(const fuhtramino *block) {
     blockPositions[1] = 1;
     blockPositions[2] = 2;
     blockPositions[3] = 3;
+    blockPositions[4] = TEXTURE_Z_L;
 
     break;
 
@@ -70,6 +99,7 @@ void assignNextBoxVertices(const fuhtramino *block) {
     blockPositions[1] = 1;
     blockPositions[2] = 2;
     blockPositions[3] = 5;
+    blockPositions[4] = TEXTURE_S_J;
 
     break;
 
@@ -78,6 +108,7 @@ void assignNextBoxVertices(const fuhtramino *block) {
     blockPositions[1] = 2;
     blockPositions[2] = 3;
     blockPositions[3] = 4;
+    blockPositions[4] = TEXTURE_S_J;
 
     break;
 
@@ -86,11 +117,17 @@ void assignNextBoxVertices(const fuhtramino *block) {
     blockPositions[1] = 1;
     blockPositions[2] = 4;
     blockPositions[3] = 5;
+    blockPositions[4] = TEXTURE_Z_L;
 
     break;
   }
 
-  // loop to define quad vertices with texture coordinates for the next block
+  float *quadVertices = malloc(16 * 4 * sizeof(float));
+
+  int textureStartPos = (getCurrentLevel() % 10) * 3;
+
+  float *textureCoords = calculateTextureCoords(
+      getBlockTextureAtlas(), blockPositions[4] - 1 + textureStartPos);
 
   if (block->next == BLOCK_TYPE_I || block->next == BLOCK_TYPE_O) {
     // I and O piece has a different start position
@@ -101,36 +138,25 @@ void assignNextBoxVertices(const fuhtramino *block) {
           NEXT_BOX_START_Y - ((int)(blockPositions[i] / 4)) * TILE_HEIGHT;
 
       // Define quad vertices with texture coordinates for the I piece
-      quadVertices[i * 16 + 0] = blockXPos + TILE_WIDTH; // top right x
-      quadVertices[i * 16 + 1] = blockYPos;              // top right y
-      quadVertices[i * 16 + 2] = 1.0f;                   // texture coord u
-      quadVertices[i * 16 + 3] = 0.0f;                   // texture coord v
+      quadVertices[i * 16 + 0] = blockXPos + TILE_WIDTH;
+      quadVertices[i * 16 + 1] = blockYPos;
+      quadVertices[i * 16 + 2] = textureCoords[2];
+      quadVertices[i * 16 + 3] = textureCoords[1];
 
-      quadVertices[i * 16 + 4] = blockXPos + TILE_WIDTH;  // bottom right x
-      quadVertices[i * 16 + 5] = blockYPos - TILE_HEIGHT; // bottom right y
-      quadVertices[i * 16 + 6] = 1.0f;                    // texture coords
-      quadVertices[i * 16 + 7] = 1.0f;
+      quadVertices[i * 16 + 4] = blockXPos + TILE_WIDTH;
+      quadVertices[i * 16 + 5] = blockYPos - TILE_HEIGHT;
+      quadVertices[i * 16 + 6] = textureCoords[2];
+      quadVertices[i * 16 + 7] = textureCoords[3];
 
-      quadVertices[i * 16 + 8] = blockXPos;               // bottom left x
-      quadVertices[i * 16 + 9] = blockYPos - TILE_HEIGHT; // bottom left y
-      quadVertices[i * 16 + 10] = 0.0f;                   // texture coords
-      quadVertices[i * 16 + 11] = 1.0f;
+      quadVertices[i * 16 + 8] = blockXPos;
+      quadVertices[i * 16 + 9] = blockYPos - TILE_HEIGHT;
+      quadVertices[i * 16 + 10] = textureCoords[0];
+      quadVertices[i * 16 + 11] = textureCoords[3];
 
-      quadVertices[i * 16 + 12] = blockXPos; // top left x
-      quadVertices[i * 16 + 13] = blockYPos; // top left y
-      quadVertices[i * 16 + 14] = 0.0f;      // texture coords
-      quadVertices[i * 16 + 15] = 0.0f;
-
-      // Define indices for the two triangles of the current block's quad
-      const int baseIndicesIndex = i * 4;
-
-      quadIndices[i * 6] = baseIndicesIndex;
-      quadIndices[i * 6 + 1] = baseIndicesIndex + 1;
-      quadIndices[i * 6 + 2] = baseIndicesIndex + 3; // First triangle
-
-      quadIndices[i * 6 + 3] = baseIndicesIndex + 1;
-      quadIndices[i * 6 + 4] = baseIndicesIndex + 2;
-      quadIndices[i * 6 + 5] = baseIndicesIndex + 3; // Second triangle
+      quadVertices[i * 16 + 12] = blockXPos;
+      quadVertices[i * 16 + 13] = blockYPos;
+      quadVertices[i * 16 + 14] = textureCoords[0];
+      quadVertices[i * 16 + 15] = textureCoords[1];
     }
   } else {
     for (int i = 0; i < 4; i++) {
@@ -140,81 +166,31 @@ void assignNextBoxVertices(const fuhtramino *block) {
           NEXT_BOX_START_Y - ((int)(blockPositions[i] / 3)) * TILE_HEIGHT;
 
       // Define quad vertices with texture coordinates for the I piece
-      quadVertices[i * 16 + 0] = blockXPos + TILE_WIDTH; // top right x
-      quadVertices[i * 16 + 1] = blockYPos;              // top right y
-      quadVertices[i * 16 + 2] = 1.0f;                   // texture coord u
-      quadVertices[i * 16 + 3] = 0.0f;                   // texture coord v
+      quadVertices[i * 16 + 0] = blockXPos + TILE_WIDTH;
+      quadVertices[i * 16 + 1] = blockYPos;
+      quadVertices[i * 16 + 2] = textureCoords[2];
+      quadVertices[i * 16 + 3] = textureCoords[1];
 
-      quadVertices[i * 16 + 4] = blockXPos + TILE_WIDTH;  // bottom right x
-      quadVertices[i * 16 + 5] = blockYPos - TILE_HEIGHT; // bottom right y
-      quadVertices[i * 16 + 6] = 1.0f;                    // texture coords
-      quadVertices[i * 16 + 7] = 1.0f;
+      quadVertices[i * 16 + 4] = blockXPos + TILE_WIDTH;
+      quadVertices[i * 16 + 5] = blockYPos - TILE_HEIGHT;
+      quadVertices[i * 16 + 6] = textureCoords[2];
+      quadVertices[i * 16 + 7] = textureCoords[3];
 
-      quadVertices[i * 16 + 8] = blockXPos;               // bottom left x
-      quadVertices[i * 16 + 9] = blockYPos - TILE_HEIGHT; // bottom left y
-      quadVertices[i * 16 + 10] = 0.0f;                   // texture coords
-      quadVertices[i * 16 + 11] = 1.0f;
+      quadVertices[i * 16 + 8] = blockXPos;
+      quadVertices[i * 16 + 9] = blockYPos - TILE_HEIGHT;
+      quadVertices[i * 16 + 10] = textureCoords[0];
+      quadVertices[i * 16 + 11] = textureCoords[3];
 
-      quadVertices[i * 16 + 12] = blockXPos; // top left x
-      quadVertices[i * 16 + 13] = blockYPos; // top left y
-      quadVertices[i * 16 + 14] = 0.0f;      // texture coords
-      quadVertices[i * 16 + 15] = 0.0f;
-
-      // Define indices for the two triangles of the current block's quad
-      const int baseIndicesIndex = i * 4;
-
-      quadIndices[i * 6] = baseIndicesIndex;
-      quadIndices[i * 6 + 1] = baseIndicesIndex + 1;
-      quadIndices[i * 6 + 2] = baseIndicesIndex + 3; // First triangle
-
-      quadIndices[i * 6 + 3] = baseIndicesIndex + 1;
-      quadIndices[i * 6 + 4] = baseIndicesIndex + 2;
-      quadIndices[i * 6 + 5] = baseIndicesIndex + 3; // Second triangle
+      quadVertices[i * 16 + 12] = blockXPos;
+      quadVertices[i * 16 + 13] = blockYPos;
+      quadVertices[i * 16 + 14] = textureCoords[0];
+      quadVertices[i * 16 + 15] = textureCoords[1];
     }
   }
 
-  glGenVertexArrays(1, &nextBoxVAO);
-  glGenBuffers(1, &nextBoxVBO);
-  glGenBuffers(1, &nextBoxEBO);
-
-  glBindVertexArray(nextBoxVAO);
-
-  glBindBuffer(GL_ARRAY_BUFFER, nextBoxVBO);
-  glBufferData(GL_ARRAY_BUFFER, quadVerticesSize, quadVertices, GL_STATIC_DRAW);
-
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, nextBoxEBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, quadIndicesSize, quadIndices,
-               GL_STATIC_DRAW);
-
-  // Set vertex attribute pointers
-  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
-  // Position
-  glEnableVertexAttribArray(0);
-
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
-                        (void *)(2 * sizeof(float)));
-  // Texture coords
-  glEnableVertexAttribArray(1);
+  updateBOData(vao->vertexBuffer, quadVertices, 16 * 4 * sizeof(float));
 
   free(quadVertices);
   free(blockPositions);
-  free(quadIndices);
-}
-
-void drawNextBoxBlock(const int shaderProgram,
-                      const unsigned int blockTexture) {
-  // Use the shader program for the next box
-  glUseProgram(shaderProgram);
-
-  // Bind the texture
-  glActiveTexture(GL_TEXTURE0);
-  glBindTexture(GL_TEXTURE_2D, blockTexture);
-  glUniform1i(glGetUniformLocation(shaderProgram, "ourTexture"), 0);
-
-  // Bind the VAO and draw the next box quad
-  glBindVertexArray(nextBoxVAO);
-  glDrawElements(GL_TRIANGLES, 6 * 4, GL_UNSIGNED_INT, 0);
-
-  // Unbind the VAO
-  glBindVertexArray(0);
+  free(textureCoords);
 }
