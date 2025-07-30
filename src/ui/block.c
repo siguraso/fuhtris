@@ -60,11 +60,13 @@ float *getCurrentBlockVertices() {
 
   unsigned int index = 0;
 
-  float *quadVertices = malloc(
-      4 * 4 * 4 *
-      sizeof(float)); // 4 vertices per block, 4 floats per vertex (x, y, u, v)
+  float *quadVertices = malloc(4 * 4 * 4 * sizeof(float));
 
   for (int i = 0; i < 8; i += 2) {
+    if (fallingBlockPositions[i] < 0 || fallingBlockPositions[i + 1] < 0) {
+      continue;
+    }
+
     const float blockXPos =
         GRID_START_X + fallingBlockPositions[i] * TILE_WIDTH;
     const float blockYPos =

@@ -9,10 +9,10 @@
 #define GRID_BYTE_SIZE                                                         \
   ((GRID_WIDTH - 1) * (GRID_HEIGHT - 1) * sizeof(unsigned int))
 
-#define GRID_START_X -0.257f
-#define GRID_START_Y 0.608f
-#define TILE_HEIGHT 0.0675f
-#define TILE_WIDTH 0.0631f
+#define GRID_START_X -0.256f
+#define GRID_START_Y 0.607f
+#define TILE_HEIGHT 0.06735f
+#define TILE_WIDTH 0.0627f
 
 void initGridContents();
 void addBlockPositionsToGrid(const fuhtramino *block);

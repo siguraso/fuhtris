@@ -135,7 +135,10 @@ void updateNextBoxVAO(const fuhtramino *block, struct VAO *vao) {
       const float blockXPos =
           NEXT_BOX_START_X_I + (blockPositions[i] % 4) * TILE_WIDTH;
       const float blockYPos =
-          NEXT_BOX_START_Y - ((int)(blockPositions[i] / 4)) * TILE_HEIGHT;
+          block->next == BLOCK_TYPE_I
+              ? NEXT_BOX_START_Y -
+                    ((int)(blockPositions[i] / 4)) * TILE_HEIGHT - 0.025f
+              : NEXT_BOX_START_Y - ((int)(blockPositions[i] / 4)) * TILE_HEIGHT;
 
       // Define quad vertices with texture coordinates for the I piece
       quadVertices[i * 16 + 0] = blockXPos + TILE_WIDTH;

@@ -64,5 +64,9 @@ struct Shader *createShaderProgram(const char *vertexShaderFilePath,
   free(vertexShaderSource);
   free(fragmentShaderSource);
 
+  // set alpha blending
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
   return shader;
 }
