@@ -19,7 +19,7 @@ float *getTextVertices(const char *text, const float startX, const float startY,
                        const float width, const float height,
                        const float charSpacing);
 
-struct textVAO *createTextVAO(const char *text, const float startX,
+struct TextVAO *createTextVAO(const char *text, const float startX,
                               const float startY, const float width,
                               const float height, const float charSpacing,
                               bool isDynamic) {
@@ -45,7 +45,7 @@ struct textVAO *createTextVAO(const char *text, const float startX,
   }
 
   // create VAO, VBO and EBO
-  struct VAO *textVAO;
+  struct VAO *TextVAO;
 
   const size_t indicesSize = textLength * 6 * sizeof(unsigned int);
   const size_t verticesSize = textLength * 16 * sizeof(float);
@@ -56,8 +56,8 @@ struct textVAO *createTextVAO(const char *text, const float startX,
   struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
   initBOData(indexBuffer, indices, indicesSize);
 
-  textVAO = createVAO();
-  if (!textVAO) {
+  TextVAO = createVAO();
+  if (!TextVAO) {
     fprintf(stderr, "Failed to create VAO for text\n");
     free(vertices);
     free(indices);
@@ -65,7 +65,7 @@ struct textVAO *createTextVAO(const char *text, const float startX,
   }
 
   // Set up vertex attributes
-  bindVAO(textVAO);
+  bindVAO(TextVAO);
 
   glEnableVertexAttribArray(0); // Position attribute
   glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
@@ -74,27 +74,27 @@ struct textVAO *createTextVAO(const char *text, const float startX,
   glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                         (void *)(2 * sizeof(float)));
 
-  initVAO(textVAO, vertexBuffer, indexBuffer, textAtlas, textLength * 6);
+  initVAO(TextVAO, vertexBuffer, indexBuffer, textAtlas, textLength * 6);
 
   glBindVertexArray(0);
 
-  struct textVAO *textVAOWrapper = malloc(sizeof(struct textVAO));
-  textVAOWrapper->vao = textVAO;
-  textVAOWrapper->vao->vertexBuffer = vertexBuffer;
-  textVAOWrapper->startX = startX;
-  textVAOWrapper->startY = startY;
-  textVAOWrapper->width = width;
-  textVAOWrapper->height = height;
-  textVAOWrapper->charSpacing = charSpacing;
-  textVAOWrapper->length = textLength;
+  struct TextVAO *TextVAOWrapper = malloc(sizeof(struct TextVAO));
+  TextVAOWrapper->vao = TextVAO;
+  TextVAOWrapper->vao->vertexBuffer = vertexBuffer;
+  TextVAOWrapper->startX = startX;
+  TextVAOWrapper->startY = startY;
+  TextVAOWrapper->width = width;
+  TextVAOWrapper->height = height;
+  TextVAOWrapper->charSpacing = charSpacing;
+  TextVAOWrapper->length = textLength;
 
   free(indices);
   free(vertices);
 
-  return textVAOWrapper;
+  return TextVAOWrapper;
 }
 
-struct textVAO *createNumberVAO(const int digits, const int value,
+struct TextVAO *createNumberVAO(const int digits, const int value,
                                 const float startX, const float startY,
                                 const float width, const float height,
                                 const float charSpacing, bool isDynamic) {
@@ -106,7 +106,7 @@ struct textVAO *createNumberVAO(const int digits, const int value,
                        isDynamic);
 }
 
-void updateNumberVAO(struct textVAO *vao, int value) {
+void updateNumberVAO(struct TextVAO *vao, int value) {
   struct BO *vertexBuffer = vao->vao->vertexBuffer;
 
   const unsigned int digits = vao->length;
@@ -194,4 +194,80 @@ float *getTextVertices(const char *text, const float startX, const float startY,
   }
 
   return vertices;
+}
+
+struct StaticTextVAO *createStaticTextVAO(size_t charsAmount) {
+
+  unsigned int *indices = malloc(charsAmount * 6 * sizeof(unsigned int));
+
+  for (int i = 0; i < charsAmount; i++) {
+    // first triangle
+    indices[i * 6 + 0] = i * 4 + 0;
+    indices[i * 6 + 1] = i * 4 + 1;
+    indices[i * 6 + 2] = i * 4 + 3;
+
+    // second triangle
+    indices[i * 6 + 3] = i * 4 + 1;
+    indices[i * 6 + 4] = i * 4 + 2;
+    indices[i * 6 + 5] = i * 4 + 3;
+  }
+
+  const size_t indicesSize = charsAmount * 6 * sizeof(unsigned int);
+  struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
+  initBOData(indexBuffer, indices, indicesSize);
+
+  const size_t verticesSize = charsAmount * 16 * sizeof(float);
+  float *dummyVertices = malloc(verticesSize);
+  struct BO *vertexBuffer = createBO(VERTEX_BUFFER, false);
+  initBOData(vertexBuffer, dummyVertices, verticesSize);
+
+  struct VAO *vao = createVAO();
+
+  initVAO(vao, vertexBuffer, indexBuffer, textAtlas, charsAmount * 6);
+
+  struct StaticTextVAO *staticTextVAO = malloc(sizeof(struct StaticTextVAO));
+
+  staticTextVAO->vao = vao;
+  staticTextVAO->charsAmount = charsAmount;
+  staticTextVAO->charsAdded = 0;
+
+  bindVAO(staticTextVAO->vao);
+
+  glEnableVertexAttribArray(0); // Position attribute
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
+
+  glEnableVertexAttribArray(1); // Texture coordinate attribute
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                        (void *)(2 * sizeof(float)));
+
+  glBindVertexArray(0);
+
+  free(dummyVertices);
+  free(indices);
+
+  return staticTextVAO;
+}
+
+void addTextToStaticVAO(struct StaticTextVAO *staticTextVAO, const char *text,
+                        const float startX, const float startY,
+                        const float width, const float height,
+                        const float charSpacing) {
+
+  bindVAO(staticTextVAO->vao);
+
+  size_t charsToAdd = strlen(text);
+
+  size_t offset = staticTextVAO->charsAdded * 16 * sizeof(float);
+  size_t verticesSize = charsToAdd * 16 * sizeof(float);
+
+  float *textVertices =
+      getTextVertices(text, startX, startY, width, height, charSpacing);
+  updateBODataFromOffset(staticTextVAO->vao->vertexBuffer, textVertices,
+                         verticesSize, offset);
+
+  staticTextVAO->charsAdded += charsToAdd;
+
+  glBindVertexArray(0);
+
+  free(textVertices);
 }

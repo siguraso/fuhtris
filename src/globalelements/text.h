@@ -21,8 +21,9 @@
 #define CHAR_HEIGHT 21.0f / ATLAS_HEIGHT // Height of each character
 
 #include <stdbool.h>
+#include <stdlib.h>
 
-struct textVAO {
+struct TextVAO {
   struct VAO *vao;
 
   float startX;
@@ -34,20 +35,39 @@ struct textVAO {
   unsigned int length;
 };
 
-struct textVAO *createTextVAO(const char *text, const float startX,
+struct StaticTextVAO {
+  struct VAO *vao;
+
+  unsigned int charsAmount;
+  unsigned int charsAdded;
+};
+
+struct TextVAO *createTextVAO(const char *text, const float startX,
                               const float startY, const float width,
                               const float height, const float charSpacing,
                               bool isDynamic);
 
-struct textVAO *createNumberVAO(const int digits, const int value,
+struct TextVAO *createNumberVAO(const int digits, const int value,
                                 const float startX, const float startY,
                                 const float width, const float height,
                                 const float charSpacing, bool isDynamic);
 
-void updateNumberVAO(struct textVAO *vao, int value);
+struct StaticTextVAO *
+createStaticTextVAO(size_t charsAmount); // the amount of characters in the VAO
+
+void addTextToStaticVAO(struct StaticTextVAO *staticTextVAO, const char *text,
+                        const float startX, const float startY,
+                        const float width, const float height,
+                        const float charSpacing);
+
+void updateNumberVAO(struct TextVAO *vao, int value);
 
 void loadTextAtlas();
 
 void destroyTextAtlas();
+
+float *getTextVertices(const char *text, const float startX, const float startY,
+                       const float width, const float height,
+                       const float charSpacing);
 
 #endif // TEXT_H

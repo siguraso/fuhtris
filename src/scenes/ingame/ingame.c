@@ -47,9 +47,9 @@ unsigned int gridBlocksIndex;
 unsigned int fallingBlockIndex;
 unsigned int nextBoxIndex;
 
-struct textVAO *scoreNumberVAO;
-struct textVAO *lineNumberVAO;
-struct textVAO *levelNumberVAO;
+struct TextVAO *scoreNumberVAO;
+struct TextVAO *lineNumberVAO;
+struct TextVAO *levelNumberVAO;
 
 struct Scene *scene;
 
@@ -68,38 +68,37 @@ int initIngameScene() {
 
   struct VAO *backdropVAO = createBackdropVAO();
 
-  // text vaos
+  // static text
+  struct StaticTextVAO *staticTextVAO = createStaticTextVAO(4 + 5 + 5 + 5 + 6);
+
   float width = 0.051f;
   float height = 0.07f;
   float charSpacing = 0.01f;
 
   float nextStartX = 0.505f;
   float nextStartY = 0.13f;
-  struct textVAO *nextVAO = createTextVAO("NEXT", nextStartX, nextStartY, width,
-                                          height, charSpacing, false);
+  addTextToStaticVAO(staticTextVAO, "NEXT", nextStartX, nextStartY, width,
+                     height, charSpacing);
 
   float linesStartX = -0.25f;
   float linesStartY = 0.805f;
-  struct textVAO *linesVAO = createTextVAO("LINES", linesStartX, linesStartY,
-                                           width, height, charSpacing, false);
+  addTextToStaticVAO(staticTextVAO, "LINES", linesStartX, linesStartY, width,
+                     height, charSpacing);
 
   float scoreTextStartX = 0.505f;
   float scoreTextStartY = 0.55f;
-  struct textVAO *scoreTextVAO =
-      createTextVAO("SCORE", scoreTextStartX, scoreTextStartY, width, height,
-                    charSpacing, false);
+  addTextToStaticVAO(staticTextVAO, "SCORE", scoreTextStartX, scoreTextStartY,
+                     width, height, charSpacing);
 
   float levelTextStartX = 0.505f;
   float levelTextStartY = -0.325f;
-  struct textVAO *levelTextVAO =
-      createTextVAO("LEVEL", levelTextStartX, levelTextStartY, width, height,
-                    charSpacing, false);
+  addTextToStaticVAO(staticTextVAO, "LEVEL", levelTextStartX, levelTextStartY,
+                     width, height, charSpacing);
 
   float typeTextStartX = -0.81f;
   float typeTextStartY = 0.737f;
-  struct textVAO *typeTextVAO =
-      createTextVAO("A-TYPE", typeTextStartX, typeTextStartY, width, height,
-                    charSpacing, false);
+  addTextToStaticVAO(staticTextVAO, "A-TYPE", typeTextStartX, typeTextStartY,
+                     width, height, charSpacing);
 
   // dynamics
   struct VAO *fallingBlockVAO = createFallingBlockVAO();
@@ -124,19 +123,15 @@ int initIngameScene() {
   struct VAO *nextBoxVAO = createNextBoxVAO();
   updateNextBoxVAO(getCurrentBlock(), nextBoxVAO);
 
-  scene = createScene(12);
+  scene = createScene(8);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
   // text
-  addVAOToScene(scene, nextVAO->vao);
-  addVAOToScene(scene, linesVAO->vao);
-  addVAOToScene(scene, scoreTextVAO->vao);
-  addVAOToScene(scene, levelTextVAO->vao);
+  addVAOToScene(scene, staticTextVAO->vao);
   addVAOToScene(scene, scoreNumberVAO->vao);
   addVAOToScene(scene, lineNumberVAO->vao);
   addVAOToScene(scene, levelNumberVAO->vao);
-  addVAOToScene(scene, typeTextVAO->vao);
 
   addVAOToScene(scene, fallingBlockVAO);
   fallingBlockIndex = scene->currentVAOIndex - 1;
