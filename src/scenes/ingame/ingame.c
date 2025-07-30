@@ -1,10 +1,10 @@
-#include <glad/glad.h>
+#include "ingame.h"
 
-#include "../../elements/backdrop.h"
-#include "../../elements/text.h"
 #include "../../gfx/renderer.h"
 #include "../../gfx/texture.h"
 #include "../../gfx/vao.h"
+#include "../../globalelements/backdrop.h"
+#include "../../globalelements/text.h"
 #include "../../logic/fuhtramino.h"
 #include "../../logic/grid.h"
 #include "../../logic/level.h"
@@ -14,7 +14,6 @@
 #include "fallingblock.h"
 #include "gridblocks.h"
 #include "nextbox.h"
-#include <GLFW/glfw3.h>
 #include <stdio.h>
 
 #define DAS_BETWEEN (6.0f / 60.0f)
@@ -59,40 +58,10 @@ void placeCurrentBlock();
 void processInput(GLFWwindow *window);
 
 int initIngameScene() {
-  glfwInit();
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-  GLFWwindow *window = glfwCreateWindow(1024, 768, "fuhtris", NULL, NULL);
-
-  if (!window) {
-    glfwTerminate();
-    return -1;
-  }
-
-  glfwMakeContextCurrent(window);
-
-  if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-    printf("did NOT initialize glad");
-    return -1;
-  }
-
-  // fix the framebuffer so that the app does not render in the bottom left
-  // corner
-  int framebufferWidth, framebufferHeight;
-  glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
-  glViewport(0, 0, framebufferWidth, framebufferHeight);
-
-  // initiatizations
-  initRenderer();
   initGridContents();
   createFirstBlock();
   setGameLevel(5);
 
-  // load needed textures
-  loadTextAtlas();
-  loadBackdrop();
   loadBlockTextureAtlas();
 
   // create vaos
@@ -168,14 +137,22 @@ int initIngameScene() {
   addVAOToScene(scene, lineNumberVAO->vao);
   addVAOToScene(scene, levelNumberVAO->vao);
   addVAOToScene(scene, typeTextVAO->vao);
-  //   block
+
   addVAOToScene(scene, fallingBlockVAO);
   fallingBlockIndex = scene->currentVAOIndex - 1;
   addVAOToScene(scene, gridBlocksVAO);
   gridBlocksIndex = scene->currentVAOIndex - 1;
   addVAOToScene(scene, nextBoxVAO);
   nextBoxIndex = scene->currentVAOIndex - 1;
-  // test if this shit works
+
+  if (glGetError() != GL_NO_ERROR) {
+    return -1;
+  }
+
+  return 0;
+}
+
+void ingameRenderLoop(GLFWwindow *window) {
 
   double lastDropTime = glfwGetTime();
 
@@ -201,6 +178,9 @@ int initIngameScene() {
   }
 
   glfwTerminate();
+}
+
+void destroyIngameScene() {
 
   // textures
   destroyBackdrop();
@@ -217,8 +197,6 @@ int initIngameScene() {
   if (getCurrentBlock() != NULL) {
     free(getCurrentBlock());
   }
-
-  return 0;
 }
 
 void placeCurrentBlock() {
