@@ -1,7 +1,7 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
-#include "../gfx/texture.h"
+#include "../../gfx/texture.h"
 
 void loadBlockTextureAtlas();
 

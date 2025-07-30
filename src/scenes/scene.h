@@ -1,8 +1,8 @@
 #ifndef SCENE_H
 #define SCENE_H
 
-#include "texture.h"
-#include "vao.h"
+#include "../gfx/texture.h"
+#include "../gfx/vao.h"
 
 struct Scene {
   // VAOs and corresponding textures for rendering

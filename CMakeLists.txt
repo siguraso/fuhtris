@@ -15,9 +15,8 @@ set(SOURCES
     src/gfx/texture.c
     src/gfx/vao.c
     src/gfx/bo.c
-    src/gfx/scene.c
     src/gfx/renderer.c
-    src/ui/text.c
+    src/elements/text.c
     src/gfx/shaders/shader.c
     src/logic/score.c
     src/logic/grid.c
@@ -25,11 +24,13 @@ set(SOURCES
     src/logic/random.c
     src/gfx/texture.c
     src/logic/fuhtramino.c
-    src/ui/nextbox.c
-    src/ui/backdrop.c
-    src/ui/fallingblock.c
-    src/ui/gridblocks.c
-    src/ui/block.c
+    src/scenes/scene.c
+    src/scenes/ingame/ingame.c
+    src/scenes/ingame/nextbox.c
+    src/elements/backdrop.c
+    src/scenes/ingame/fallingblock.c
+    src/scenes/ingame/gridblocks.c
+    src/scenes/ingame/block.c
 )
 
 add_executable(fuhtris ${SOURCES})

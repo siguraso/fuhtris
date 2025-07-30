@@ -1,7 +1,7 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
-#include "scene.h"
+#include "../scenes/scene.h"
 #include "shaders/shader.h"
 
 void initRenderer();

@@ -1,12 +1,12 @@
 #include "fallingblock.h"
 #include "block.h"
 
-#include "../gfx/bo.h"
-#include "../gfx/texture.h"
-#include "../logic/fuhtramino.h"
-#include "../logic/grid.h"
-#include "../logic/level.h"
-#include "../logic/random.h"
+#include "../../gfx/bo.h"
+#include "../../gfx/texture.h"
+#include "../../logic/fuhtramino.h"
+#include "../../logic/grid.h"
+#include "../../logic/level.h"
+#include "../../logic/random.h"
 #include <glad/glad.h>
 #include <stdio.h>
 #include <stdlib.h>

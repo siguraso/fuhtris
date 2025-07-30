@@ -1,8 +1,8 @@
 #include "block.h"
 
-#include "../logic/fuhtramino.h"
-#include "../logic/grid.h"
-#include "../logic/level.h"
+#include "../../logic/fuhtramino.h"
+#include "../../logic/grid.h"
+#include "../../logic/level.h"
 #include <stdio.h>
 #include <stdlib.h>
 

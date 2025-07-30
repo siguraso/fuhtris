@@ -1,5 +1,4 @@
 #include "scene.h"
-#include "vao.h"
 #include <stdio.h>
 #include <stdlib.h>
 

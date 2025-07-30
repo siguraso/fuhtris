@@ -1,9 +1,9 @@
 #include "gridblocks.h"
-#include "../gfx/bo.h"
-#include "../gfx/texture.h"
-#include "../gfx/vao.h"
-#include "../logic/grid.h"
-#include "../logic/level.h"
+#include "../../gfx/bo.h"
+#include "../../gfx/texture.h"
+#include "../../gfx/vao.h"
+#include "../../logic/grid.h"
+#include "../../logic/level.h"
 #include "block.h"
 #include <glad/glad.h>
 #include <stdio.h>

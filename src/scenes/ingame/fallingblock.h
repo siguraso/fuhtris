@@ -5,7 +5,7 @@
 
 #include <stdlib.h>
 
-#include "../gfx/vao.h"
+#include "../../gfx/vao.h"
 
 struct VAO *createFallingBlockVAO();
 void updateFallingBlockVAO();
