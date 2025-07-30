@@ -327,7 +327,7 @@ void processInput(GLFWwindow *window) {
 
   if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS) {
     // Rotate the block clockwise
-    if (!turnLeftPressed) {
+    if (!turnLeftPressed && canRotateRight(getCurrentBlock())) {
       turnFuhtraminoLeft(getCurrentBlock());
       updateFallingBlockVAO();
       turnLeftPressed = true;
@@ -338,7 +338,7 @@ void processInput(GLFWwindow *window) {
 
   if (glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS) {
     // Rotate the block counter-clockwise
-    if (!turnRightPressed) {
+    if (!turnRightPressed && canRotateLeft(getCurrentBlock())) {
       turnFuhtraminoRight(getCurrentBlock());
       updateFallingBlockVAO();
       turnRightPressed = true;

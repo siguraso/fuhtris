@@ -39,12 +39,16 @@ typedef struct {
 
 } fuhtramino;
 
+#include <stdbool.h>
+
 fuhtramino *getCurrentBlock();
 void createFuhtramino(const int type);
 void createFirstFuhtramino();
 void turnFuhtraminoLeft(fuhtramino *block);
 void turnFuhtraminoRight(fuhtramino *block);
 void moveFuhtramino(fuhtramino *block, const int dx, const int dy);
+bool canRotateLeft(fuhtramino *block);
+bool canRotateRight(fuhtramino *block);
 
 #define SPRITE_HEIGHT 16
 #define SPRITE_WIDTH 16

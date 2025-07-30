@@ -121,3 +121,17 @@ bool isDownClear(const fuhtramino *block) {
 unsigned int *getGridContents() {
   return gridContents;
 }
+
+bool isBlockPositionValid(const fuhtramino *block) {
+  // clearance on the top of the grid
+  return (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) &&
+          block->y1 < (GRID_HEIGHT - 1) && block->x2 >= 0 &&
+          block->x2 < (GRID_WIDTH - 1) && block->y2 < (GRID_HEIGHT - 1) &&
+          block->x3 >= 0 && block->x3 < (GRID_WIDTH - 1) &&
+          block->y3 < (GRID_HEIGHT - 1) && block->x4 >= 0 &&
+          block->x4 < (GRID_WIDTH - 1) && block->y4 < (GRID_HEIGHT - 1) &&
+          gridContents[block->y1 * (GRID_WIDTH - 1) + block->x1] == 0 &&
+          gridContents[block->y2 * (GRID_WIDTH - 1) + block->x2] == 0 &&
+          gridContents[block->y3 * (GRID_WIDTH - 1) + block->x3] == 0 &&
+          gridContents[block->y4 * (GRID_WIDTH - 1) + block->x4] == 0);
+}

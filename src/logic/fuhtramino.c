@@ -1,4 +1,5 @@
 #include "fuhtramino.h"
+#include "grid.h"
 #include "random.h"
 
 #include <stdio.h>
@@ -30,7 +31,7 @@ void createFuhtramino(const int type) {
   newBlock->next = getRandomInt(0, 6);
 
   switch (type) {
-  case 0: // I block
+  case BLOCK_TYPE_I: // I block
     // block positions
     newBlock->x1 = 4;
     newBlock->y1 = 0;
@@ -55,7 +56,7 @@ void createFuhtramino(const int type) {
 
     break;
 
-  case 1: // J block
+  case BLOCK_TYPE_J: // J block
     newBlock->x1 = 4;
     newBlock->y1 = 0;
 
@@ -103,7 +104,7 @@ void createFuhtramino(const int type) {
 
     break;
 
-  case 3: // O block
+  case BLOCK_TYPE_O: // O block
     newBlock->x1 = 4;
     newBlock->y1 = 0;
 
@@ -128,7 +129,7 @@ void createFuhtramino(const int type) {
 
     break;
 
-  case 4: // T block
+  case BLOCK_TYPE_T: // T block
     newBlock->x1 = 4;
     newBlock->y1 = 0;
 
@@ -152,7 +153,7 @@ void createFuhtramino(const int type) {
 
     break;
 
-  case 5: // S block
+  case BLOCK_TYPE_S: // S block
     newBlock->x1 = 5;
     newBlock->y1 = 0;
 
@@ -206,7 +207,7 @@ void createFuhtramino(const int type) {
 }
 
 void createFirstFuhtramino() {
-  const int type = getRandomInt(0, 6);
+  const int type = BLOCK_TYPE_S;
 
   createFuhtramino(type);
 }
@@ -233,14 +234,16 @@ void moveFuhtramino(fuhtramino *block, const int dx, const int dy) {
 
 void turnFuhtraminoLeft(fuhtramino *block);
 void turnFuhtraminoRight(fuhtramino *block);
+bool canRotateLeft(fuhtramino *block);
+bool canRotateRight(fuhtramino *block);
 
 void turnFuhtraminoLeft(fuhtramino *block) {
   // i, s and z blocks only have one rotation, so we need to change
-  if (((block->blockType == 0 || block->blockType == 6) &&
+  if (((block->blockType == BLOCK_TYPE_I || block->blockType == BLOCK_TYPE_Z) &&
        block->rotation == 1) ||
-      (block->blockType == 5 && block->rotation == 0)) {
+      (block->blockType == BLOCK_TYPE_S && block->rotation == 0)) {
     turnFuhtraminoRight(block);
-  } else if (block->blockType != 3) {
+  } else if (block->blockType != BLOCK_TYPE_O) {
     float *coords = malloc(8 * sizeof(unsigned int));
 
     coords[0] = block->x1;
@@ -275,7 +278,7 @@ void turnFuhtraminoLeft(fuhtramino *block) {
     free(coords);
 
     // shift the z and s blocks
-    if (block->blockType == 5 || block->blockType == 6) {
+    if (block->blockType == BLOCK_TYPE_S || block->blockType == BLOCK_TYPE_Z) {
       block->x1--;
       block->x2--;
       block->x3--;
@@ -286,11 +289,11 @@ void turnFuhtraminoLeft(fuhtramino *block) {
 }
 
 void turnFuhtraminoRight(fuhtramino *block) {
-  if (((block->blockType == 0 || block->blockType == 6) &&
+  if (((block->blockType == BLOCK_TYPE_I || block->blockType == BLOCK_TYPE_Z) &&
        block->rotation == 0) ||
-      (block->blockType == 5 && block->rotation == 1)) {
+      (block->blockType == BLOCK_TYPE_S && block->rotation == 3)) {
     turnFuhtraminoLeft(block);
-  } else if (block->blockType != 3) {
+  } else if (block->blockType != BLOCK_TYPE_O) {
     float *coords = malloc(8 * sizeof(unsigned int));
 
     coords[0] = block->x1;
@@ -329,7 +332,7 @@ void turnFuhtraminoRight(fuhtramino *block) {
     free(coords);
 
     // shift the z and s blocks
-    if (block->blockType == 5 || block->blockType == 6) {
+    if (block->blockType == BLOCK_TYPE_Z || block->blockType == BLOCK_TYPE_S) {
       block->x1++;
       block->x2++;
       block->x3++;
@@ -337,4 +340,18 @@ void turnFuhtraminoRight(fuhtramino *block) {
       block->pivotX++;
     }
   }
+}
+
+bool canRotateLeft(fuhtramino *block) {
+  // Check if the block can rotate left
+  fuhtramino tempBlock = *block;
+  turnFuhtraminoLeft(&tempBlock);
+  return isBlockPositionValid(&tempBlock);
+}
+
+bool canRotateRight(fuhtramino *block) {
+  // Check if the block can rotate right
+  fuhtramino tempBlock = *block;
+  turnFuhtraminoRight(&tempBlock);
+  return isBlockPositionValid(&tempBlock);
 }
