@@ -1,24 +1,18 @@
 #ifndef TEXT_H
 #define TEXT_H
 
-#define ATLAS_HEIGHT 273.0f // Height of the texture atlas
-#define ATLAS_WIDTH 117.0f  // Width of the texture atlas
-
-// all characters start at x = 0
+#define ATLAS_HEIGHT 273.0f
+#define ATLAS_WIDTH 117.0f
 #define CHAR_START_X 0.0f
-
-// letters start at y = 0
 #define CHAR_START_Y 0.0f
-
-// row and column positions in the texture atlas
-// Height of each row in the texture atlas
 #define TEXT_ROW_HEIGHT 28.0f / ATLAS_HEIGHT
-// Width of each column in the texture atlas
 #define TEXT_COL_WIDTH 24.0f / ATLAS_WIDTH
+#define CHAR_WIDTH 21.0f / ATLAS_WIDTH
+#define CHAR_HEIGHT 21.0f / ATLAS_HEIGHT
 
-// the width and height of each character in the texture atlas
-#define CHAR_WIDTH 21.0f / ATLAS_WIDTH   // Width of each character
-#define CHAR_HEIGHT 21.0f / ATLAS_HEIGHT // Height of each character
+#define DEFAULT_CHAR_HEIGHT 0.07f
+#define DEFAULT_CHAR_WIDTH 0.051f
+#define DEFAULT_CHAR_SPACING 0.01f
 
 #include <stdbool.h>
 #include <stdlib.h>
@@ -69,5 +63,7 @@ void destroyTextAtlas();
 float *getTextVertices(const char *text, const float startX, const float startY,
                        const float width, const float height,
                        const float charSpacing);
+
+struct TextureAtlas *getTextAtlas();
 
 #endif // TEXT_H

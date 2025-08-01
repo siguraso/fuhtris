@@ -1,0 +1,26 @@
+#ifndef STATISTICS_H
+#define STATISTICS_H
+
+#include "../../gfx/vao.h"
+#include "../../globalelements/text.h"
+#include "../../logic/fuhtramino.h"
+
+#define STATISTICS_HEADER_SIZE 10 * 16 * sizeof(float)
+#define PIECE_NUMBER_STRIDE 3 * 16 * sizeof(float)
+
+#define TOTAL_CHARS 7 * 3 + 10
+
+// onscreen positions
+#define X_STATS_START -0.8f
+#define Y_STATS_START 0.37f
+#define STATS_HEADER_HEIGHT DEFAULT_CHAR_HEIGHT / 2.0f
+#define STATS_HEADER_WIDTH DEFAULT_CHAR_WIDTH / 1.5f
+
+#define NUMBER_X_START -0.6f
+#define NUMBER_Y_START 0.25f
+#define Y_STRIDE DEFAULT_CHAR_HEIGHT * 2.0f
+
+struct VAO *createStatisticsNumberVAO();
+void incrementStatistic(struct VAO *vao, FuhType type);
+
+#endif // STATISTICS_H

@@ -31,6 +31,7 @@ set(SOURCES
     src/scenes/ingame/fallingblock.c
     src/scenes/ingame/gridblocks.c
     src/scenes/ingame/block.c
+    src/scenes/ingame/statistics.c
 )
 
 add_executable(fuhtris ${SOURCES})

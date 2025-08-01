@@ -79,7 +79,7 @@ void createFuhtramino(const int type) {
 
     break;
 
-  case 2: // L block
+  case BLOCK_TYPE_L: // L block
     // block positions
     newBlock->x1 = 4;
     newBlock->y1 = 0;

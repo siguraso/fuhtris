@@ -14,6 +14,7 @@
 #include "fallingblock.h"
 #include "gridblocks.h"
 #include "nextbox.h"
+#include "statistics.h"
 #include <stdio.h>
 
 #define DAS_BETWEEN (6.0f / 60.0f)
@@ -46,6 +47,7 @@ unsigned int pushdownPointCount = 0;
 unsigned int gridBlocksIndex;
 unsigned int fallingBlockIndex;
 unsigned int nextBoxIndex;
+unsigned int statisticsNumbersIndex;
 
 struct TextVAO *scoreNumberVAO;
 struct TextVAO *lineNumberVAO;
@@ -69,61 +71,71 @@ int initIngameScene() {
   struct VAO *backdropVAO = createBackdropVAO();
 
   // static text
-  struct StaticTextVAO *staticTextVAO = createStaticTextVAO(4 + 5 + 5 + 5 + 6);
+  struct StaticTextVAO *staticTextVAO =
+      createStaticTextVAO(4 + 5 + 5 + 5 + 6 + 1);
 
-  float width = 0.051f;
-  float height = 0.07f;
-  float charSpacing = 0.01f;
+  const float nextStartX = 0.505f;
+  const float nextStartY = 0.13f;
+  addTextToStaticVAO(staticTextVAO, "NEXT", nextStartX, nextStartY,
+                     DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+                     DEFAULT_CHAR_SPACING);
 
-  float nextStartX = 0.505f;
-  float nextStartY = 0.13f;
-  addTextToStaticVAO(staticTextVAO, "NEXT", nextStartX, nextStartY, width,
-                     height, charSpacing);
+  const float linesStartX = -0.25f;
+  const float linesStartY = 0.805f;
+  addTextToStaticVAO(staticTextVAO, "LINES", linesStartX, linesStartY,
+                     DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+                     DEFAULT_CHAR_SPACING);
 
-  float linesStartX = -0.25f;
-  float linesStartY = 0.805f;
-  addTextToStaticVAO(staticTextVAO, "LINES", linesStartX, linesStartY, width,
-                     height, charSpacing);
-
-  float scoreTextStartX = 0.505f;
-  float scoreTextStartY = 0.55f;
+  const float scoreTextStartX = 0.505f;
+  const float scoreTextStartY = 0.55f;
   addTextToStaticVAO(staticTextVAO, "SCORE", scoreTextStartX, scoreTextStartY,
-                     width, height, charSpacing);
+                     DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+                     DEFAULT_CHAR_SPACING);
 
-  float levelTextStartX = 0.505f;
-  float levelTextStartY = -0.325f;
+  const float levelTextStartX = 0.505f;
+  const float levelTextStartY = -0.325f;
   addTextToStaticVAO(staticTextVAO, "LEVEL", levelTextStartX, levelTextStartY,
-                     width, height, charSpacing);
+                     DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+                     DEFAULT_CHAR_SPACING);
 
-  float typeTextStartX = -0.81f;
-  float typeTextStartY = 0.737f;
+  const float typeTextStartX = -0.81f;
+  const float typeTextStartY = 0.737f;
   addTextToStaticVAO(staticTextVAO, "A-TYPE", typeTextStartX, typeTextStartY,
-                     width, height, charSpacing);
+                     DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+                     DEFAULT_CHAR_SPACING);
+
+  addTextToStaticVAO(staticTextVAO, "-", 0.1f, linesStartY, DEFAULT_CHAR_WIDTH,
+                     DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING);
 
   // dynamics
   struct VAO *fallingBlockVAO = createFallingBlockVAO();
 
   // dynamic text
-  float scoreNumberStartY = scoreTextStartY - height - 0.025f;
+  float scoreNumberStartY = scoreTextStartY - DEFAULT_CHAR_HEIGHT - 0.025f;
   scoreNumberVAO = createNumberVAO(6, score, scoreTextStartX, scoreNumberStartY,
-                                   width, height, charSpacing, true);
+                                   DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+                                   DEFAULT_CHAR_SPACING, true);
 
   float lineCountStartX = linesStartX + 0.45f;
   lineNumberVAO = createNumberVAO(3, lineCount, lineCountStartX, linesStartY,
-                                  width, height, charSpacing, true);
+                                  DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+                                  DEFAULT_CHAR_SPACING, true);
 
-  float levelNumberStartY = levelTextStartY - height - 0.01f;
-  float levelNumberStartX = levelTextStartX + 2 * width + 2 * charSpacing;
-  levelNumberVAO =
-      createNumberVAO(2, getCurrentLevel(), levelNumberStartX,
-                      levelNumberStartY, width, height, charSpacing, true);
+  float levelNumberStartY = levelTextStartY - DEFAULT_CHAR_HEIGHT - 0.01f;
+  float levelNumberStartX =
+      levelTextStartX + 2 * DEFAULT_CHAR_WIDTH + 2 * DEFAULT_CHAR_SPACING;
+  levelNumberVAO = createNumberVAO(
+      2, getCurrentLevel(), levelNumberStartX, levelNumberStartY,
+      DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING, true);
 
   struct VAO *gridBlocksVAO = createGridBlocksVAO();
 
   struct VAO *nextBoxVAO = createNextBoxVAO();
   updateNextBoxVAO(getCurrentBlock(), nextBoxVAO);
 
-  scene = createScene(8);
+  struct VAO *statisticsNumbersVAO = createStatisticsNumberVAO();
+
+  scene = createScene(9);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
@@ -139,6 +151,8 @@ int initIngameScene() {
   gridBlocksIndex = scene->currentVAOIndex - 1;
   addVAOToScene(scene, nextBoxVAO);
   nextBoxIndex = scene->currentVAOIndex - 1;
+  addVAOToScene(scene, statisticsNumbersVAO);
+  statisticsNumbersIndex = scene->currentVAOIndex - 1;
 
   if (glGetError() != GL_NO_ERROR) {
     return -1;
@@ -195,6 +209,9 @@ void destroyIngameScene() {
 }
 
 void placeCurrentBlock() {
+  incrementStatistic(&scene->vao[statisticsNumbersIndex],
+                     getCurrentBlock()->blockType);
+
   addBlockPositionsToGrid(getCurrentBlock());
 
   // gridblockvao is the sixth one

@@ -271,3 +271,11 @@ void addTextToStaticVAO(struct StaticTextVAO *staticTextVAO, const char *text,
 
   free(textVertices);
 }
+
+struct TextureAtlas *getTextAtlas() {
+  if (!textAtlas) {
+    fprintf(stderr, "Text atlas not loaded. Call loadTextAtlas() first.\n");
+    return NULL;
+  }
+  return textAtlas;
+}

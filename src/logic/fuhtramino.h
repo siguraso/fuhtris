@@ -2,20 +2,20 @@
 #define FUHTRAMINO_H
 
 typedef enum {
-  BLOCK_TYPE_I = 0,
+  BLOCK_TYPE_I = 6,
   BLOCK_TYPE_J = 1,
-  BLOCK_TYPE_L = 2,
+  BLOCK_TYPE_L = 5,
   BLOCK_TYPE_O = 3,
-  BLOCK_TYPE_T = 4,
-  BLOCK_TYPE_S = 5,
-  BLOCK_TYPE_Z = 6
-} fuhtype;
+  BLOCK_TYPE_T = 0,
+  BLOCK_TYPE_S = 4,
+  BLOCK_TYPE_Z = 2
+} FuhType;
 
 typedef enum {
   TEXTURE_T_O_I = 1, // T, O, I
   TEXTURE_Z_L = 2,   // Z, L
   TEXTURE_S_J = 3    // S, J
-} blockTextureType;
+} BlockTextureType;
 
 typedef struct {
   // pos of all blocks
@@ -30,12 +30,12 @@ typedef struct {
   // the pivot point of the block, used for rotation
   int pivotX, pivotY;
 
-  fuhtype blockType;
+  FuhType blockType;
 
-  blockTextureType textureType;
+  BlockTextureType textureType;
 
   // defines the next type of block that is to be spawned
-  fuhtype next;
+  FuhType next;
 
 } fuhtramino;
 
