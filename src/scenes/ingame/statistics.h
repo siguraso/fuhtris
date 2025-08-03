@@ -20,7 +20,16 @@
 #define NUMBER_Y_START 0.25f
 #define Y_STRIDE DEFAULT_CHAR_HEIGHT * 2.0f
 
+#define STATS_BLOCK_START_X -0.83f
+#define STATS_BLOCK_START_Y 0.25f
+#define STATS_BLOCK_WIDTH 23.0f / 126.0f
+#define STATS_BLOCK_HEIGHT 108.0f / 120.0f
+
 struct VAO *createStatisticsNumberVAO();
 void incrementStatistic(struct VAO *vao, FuhType type);
+
+struct VAO *createStatisticsBlockVAO();
+void updateStatisticsBlockVAO(struct VAO *vao, unsigned int level);
+void loadStatisticsBlockTextureAtlas();
 
 #endif // STATISTICS_H

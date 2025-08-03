@@ -65,6 +65,7 @@ int initIngameScene() {
   setGameLevel(5);
 
   loadBlockTextureAtlas();
+  loadStatisticsBlockTextureAtlas();
 
   // create vaos
 
@@ -135,10 +136,14 @@ int initIngameScene() {
 
   struct VAO *statisticsNumbersVAO = createStatisticsNumberVAO();
 
-  scene = createScene(9);
+  struct VAO *statisticsBlockVAO = createStatisticsBlockVAO();
+  updateStatisticsBlockVAO(statisticsBlockVAO, getCurrentLevel());
+
+  scene = createScene(10);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
+  addVAOToScene(scene, statisticsBlockVAO);
   // text
   addVAOToScene(scene, staticTextVAO->vao);
   addVAOToScene(scene, scoreNumberVAO->vao);

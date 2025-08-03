@@ -1,5 +1,6 @@
 #include "statistics.h"
 
+#include "../../gfx/texture.h"
 #include <glad/glad.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,8 @@ int oCount = 0;
 int sCount = 0;
 int lCount = 0;
 int iCount = 0;
+
+struct TextureAtlas *statisticsBlockTexture = NULL;
 
 struct VAO *createStatisticsNumberVAO() {
   struct VAO *vao = createVAO();
@@ -130,6 +133,83 @@ void incrementStatistic(struct VAO *vao, FuhType type) {
 
   updateBODataFromOffset(vao->vertexBuffer, vertices, PIECE_NUMBER_STRIDE,
                          offset);
+
+  free(vertices);
+}
+
+void loadStatisticsBlockTextureAtlas() {
+  if (statisticsBlockTexture == NULL) {
+    int rows = 1;
+    int cols = 10;
+    int spriteWidth = 23;
+    int spriteHeight = 104;
+
+    statisticsBlockTexture =
+        createTextureAtlas("src/resources/textures/statistics.png", rows, cols,
+                           spriteWidth, spriteHeight, 0, 0);
+  }
+}
+
+float *getStatisticsBlockVertices(unsigned int level) {
+  float *vertices = malloc(16 * sizeof(float));
+
+  float *textureCoords =
+      calculateTextureCoords(statisticsBlockTexture, level % 10);
+
+  vertices[0] = STATS_BLOCK_START_X;
+  vertices[1] = STATS_BLOCK_START_Y;
+  vertices[2] = textureCoords[0];
+  vertices[3] = textureCoords[1];
+
+  vertices[4] = STATS_BLOCK_START_X + STATS_BLOCK_WIDTH;
+  vertices[5] = STATS_BLOCK_START_Y;
+  vertices[6] = textureCoords[2];
+  vertices[7] = textureCoords[1];
+
+  vertices[8] = STATS_BLOCK_START_X + STATS_BLOCK_WIDTH;
+  vertices[9] = STATS_BLOCK_START_Y - STATS_BLOCK_HEIGHT;
+  vertices[10] = textureCoords[2];
+  vertices[11] = textureCoords[3];
+
+  vertices[12] = STATS_BLOCK_START_X;
+  vertices[13] = STATS_BLOCK_START_Y - STATS_BLOCK_HEIGHT;
+  vertices[14] = textureCoords[0];
+  vertices[15] = textureCoords[3];
+
+  free(textureCoords);
+
+  return vertices;
+}
+
+struct VAO *createStatisticsBlockVAO() {
+  struct VAO *vao = createVAO();
+  struct BO *vertexBuffer = createBO(VERTEX_BUFFER, true);
+  initBOData(vertexBuffer, NULL, 16 * sizeof(float));
+
+  struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
+  unsigned int indices[] = {0, 1, 2, 0, 2, 3};
+  initBOData(indexBuffer, indices, sizeof(indices));
+
+  initVAO(vao, vertexBuffer, indexBuffer, statisticsBlockTexture, 6);
+
+  bindVAO(vao);
+
+  glEnableVertexAttribArray(0); // Position attribute
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
+
+  glEnableVertexAttribArray(1); // Texture coordinate attribute
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                        (void *)(2 * sizeof(float)));
+
+  glBindVertexArray(0);
+
+  return vao;
+}
+
+void updateStatisticsBlockVAO(struct VAO *vao, unsigned int level) {
+  float *vertices = getStatisticsBlockVertices(level);
+
+  updateBOData(vao->vertexBuffer, vertices, 16 * sizeof(float));
 
   free(vertices);
 }
