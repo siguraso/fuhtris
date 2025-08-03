@@ -64,6 +64,12 @@ float *getTextVertices(const char *text, const float startX, const float startY,
                        const float width, const float height,
                        const float charSpacing);
 
+float *getColoredTextVertices(const char *text, const float startX,
+                              const float startY, const float width,
+                              const float height, const float charSpacing,
+                              const float red, const float green,
+                              const float blue);
+
 struct TextureAtlas *getTextAtlas();
 
 #endif // TEXT_H

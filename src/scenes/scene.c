@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Scene *createScene(int vaoCount) {
+struct Scene *createScene(int vaoCount, int coloredVAOCount) {
   struct Scene *scene = malloc(sizeof(struct Scene));
   if (scene == NULL) {
     printf("Error: Failed to allocate memory for scene\n");
@@ -10,13 +10,10 @@ struct Scene *createScene(int vaoCount) {
   }
 
   scene->vao = malloc(sizeof(struct VAO) * vaoCount);
-  if (scene->vao == NULL) {
-    printf("Error: Failed to allocate memory for VAO array\n");
-    free(scene);
-    return NULL;
-  }
+  scene->coloredVAO = malloc(sizeof(struct VAO) * coloredVAOCount);
 
   scene->vaoCount = vaoCount;
+  scene->coloredVAOCount = coloredVAOCount;
   scene->currentVAOIndex = 0;
 
   return scene;
@@ -31,6 +28,16 @@ void addVAOToScene(struct Scene *scene, struct VAO *vao) {
   // Add the VAO and texture to the scene
   scene->vao[scene->currentVAOIndex] = *vao;
   scene->currentVAOIndex++;
+}
+
+void addColoredVAOToScene(struct Scene *scene, struct VAO *coloredVAO) {
+  if (scene->currentColoredVAOIndex >= scene->coloredVAOCount) {
+    printf("Error: Scene colored VAO array is full\n");
+    return;
+  }
+
+  scene->coloredVAO[scene->currentColoredVAOIndex] = *coloredVAO;
+  scene->currentColoredVAOIndex++;
 }
 
 void destroyScene(struct Scene *scene) {

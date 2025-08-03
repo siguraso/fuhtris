@@ -139,7 +139,7 @@ int initIngameScene() {
   struct VAO *statisticsBlockVAO = createStatisticsBlockVAO();
   updateStatisticsBlockVAO(statisticsBlockVAO, getCurrentLevel());
 
-  scene = createScene(10);
+  scene = createScene(9, 1);
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, backdropVAO);
@@ -156,8 +156,8 @@ int initIngameScene() {
   gridBlocksIndex = scene->currentVAOIndex - 1;
   addVAOToScene(scene, nextBoxVAO);
   nextBoxIndex = scene->currentVAOIndex - 1;
-  addVAOToScene(scene, statisticsNumbersVAO);
-  statisticsNumbersIndex = scene->currentVAOIndex - 1;
+  addColoredVAOToScene(scene, statisticsNumbersVAO);
+  statisticsNumbersIndex = scene->currentColoredVAOIndex - 1;
 
   if (glGetError() != GL_NO_ERROR) {
     return -1;
@@ -185,7 +185,8 @@ void ingameRenderLoop(GLFWwindow *window) {
 
     processInput(window);
 
-    renderScene(scene);
+    renderNormalSceneVAOs(scene);
+    renderColoredSceneVAOs(scene);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -214,7 +215,7 @@ void destroyIngameScene() {
 }
 
 void placeCurrentBlock() {
-  incrementStatistic(&scene->vao[statisticsNumbersIndex],
+  incrementStatistic(&scene->coloredVAO[statisticsNumbersIndex],
                      getCurrentBlock()->blockType);
 
   addBlockPositionsToGrid(getCurrentBlock());

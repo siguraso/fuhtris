@@ -196,6 +196,73 @@ float *getTextVertices(const char *text, const float startX, const float startY,
   return vertices;
 }
 
+float *getColoredTextVertices(const char *text, const float startX,
+                              const float startY, const float width,
+                              const float height, const float charSpacing,
+                              const float red, const float green,
+                              const float blue) {
+  const size_t textLength = strlen(text);
+
+  float *vertices = malloc(textLength * 28 * sizeof(float));
+  int vertexIndex = 0;
+
+  for (int i = 0; i < textLength; i++) {
+    const int charID = text[i] - '-';
+
+    float *charCoords = calculateTextureCoords(textAtlas, charID);
+
+    const unsigned int y = charID / 5;
+    const unsigned int x = charID % 5;
+
+    const float charPosX = (i * width);
+
+    const float spacing =
+        charSpacing * i; // No spacing before the first character
+
+    // top right
+    // positions of the vertices onscreen
+    vertices[vertexIndex++] = startX + width + charPosX + spacing;
+    vertices[vertexIndex++] = startY;
+    // texture coords
+    vertices[vertexIndex++] = charCoords[2];
+    vertices[vertexIndex++] = charCoords[1];
+    vertices[vertexIndex++] = red;
+    vertices[vertexIndex++] = green;
+    vertices[vertexIndex++] = blue;
+
+    // bottom right
+    vertices[vertexIndex++] = startX + width + charPosX + spacing;
+    vertices[vertexIndex++] = startY - height;
+    vertices[vertexIndex++] = charCoords[2];
+    vertices[vertexIndex++] = charCoords[3];
+    vertices[vertexIndex++] = red;
+    vertices[vertexIndex++] = green;
+    vertices[vertexIndex++] = blue;
+
+    // bottom left
+    vertices[vertexIndex++] = startX + charPosX + spacing;
+    vertices[vertexIndex++] = startY - height;
+    vertices[vertexIndex++] = charCoords[0];
+    vertices[vertexIndex++] = charCoords[3];
+    vertices[vertexIndex++] = red;
+    vertices[vertexIndex++] = green;
+    vertices[vertexIndex++] = blue;
+
+    // top left
+    vertices[vertexIndex++] = startX + charPosX + spacing;
+    vertices[vertexIndex++] = startY;
+    vertices[vertexIndex++] = charCoords[0];
+    vertices[vertexIndex++] = charCoords[1];
+    vertices[vertexIndex++] = red;
+    vertices[vertexIndex++] = green;
+    vertices[vertexIndex++] = blue;
+
+    free(charCoords);
+  }
+
+  return vertices;
+}
+
 struct StaticTextVAO *createStaticTextVAO(size_t charsAmount) {
 
   unsigned int *indices = malloc(charsAmount * 6 * sizeof(unsigned int));

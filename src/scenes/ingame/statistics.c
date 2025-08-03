@@ -15,6 +15,9 @@ int iCount = 0;
 
 struct TextureAtlas *statisticsBlockTexture = NULL;
 
+// the red color of the stat numbers
+float redCharColor[] = {181.0f / 255.0f, 48.0f / 255.0f, 32.0f / 255.0f};
+
 struct VAO *createStatisticsNumberVAO() {
   struct VAO *vao = createVAO();
 
@@ -54,9 +57,10 @@ struct VAO *createStatisticsNumberVAO() {
     char text[4];
     snprintf(text, sizeof(text), "%0*d", 3, 0);
 
-    float *vertices =
-        getTextVertices(text, startX, startY, DEFAULT_CHAR_WIDTH,
-                        DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING);
+    float *vertices = getColoredTextVertices(
+        text, startX, startY, DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+        DEFAULT_CHAR_SPACING, redCharColor[0], redCharColor[1],
+        redCharColor[2]);
 
     updateBODataFromOffset(vao->vertexBuffer, vertices, PIECE_NUMBER_STRIDE,
                            offset);
@@ -65,21 +69,25 @@ struct VAO *createStatisticsNumberVAO() {
   }
 
   // add header
-  const float *headerVertices =
-      getTextVertices("STATISTICS", X_STATS_START, Y_STATS_START,
-                      STATS_HEADER_WIDTH, STATS_HEADER_HEIGHT, 0.0015f);
+  const float *headerVertices = getColoredTextVertices(
+      "STATISTICS", X_STATS_START, Y_STATS_START, STATS_HEADER_WIDTH,
+      STATS_HEADER_HEIGHT, 0.0015f, 1.0f, 1.0f, 1.0f);
 
   updateBODataFromOffset(vao->vertexBuffer, headerVertices,
                          STATISTICS_HEADER_SIZE, 7 * (PIECE_NUMBER_STRIDE));
 
   bindVAO(vao);
 
-  glEnableVertexAttribArray(0); // Position attribute
-  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
+  glEnableVertexAttribArray(0);
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float), (void *)0);
 
-  glEnableVertexAttribArray(1); // Texture coordinate attribute
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+  glEnableVertexAttribArray(1);
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
                         (void *)(2 * sizeof(float)));
+
+  glEnableVertexAttribArray(2);
+  glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                        (void *)(4 * sizeof(float)));
 
   glBindVertexArray(0);
 
@@ -126,8 +134,9 @@ void incrementStatistic(struct VAO *vao, FuhType type) {
   const float startX = NUMBER_X_START;
   const float startY = NUMBER_Y_START - type * Y_STRIDE;
 
-  float *vertices = getTextVertices(text, startX, startY, DEFAULT_CHAR_WIDTH,
-                                    DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING);
+  float *vertices = getColoredTextVertices(
+      text, startX, startY, DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
+      DEFAULT_CHAR_SPACING, redCharColor[0], redCharColor[1], redCharColor[2]);
 
   const size_t offset = type * (PIECE_NUMBER_STRIDE);
 

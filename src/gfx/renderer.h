@@ -6,6 +6,7 @@
 
 void initRenderer();
 void destroyRenderer();
-void renderScene(struct Scene *scene);
+void renderNormalSceneVAOs(struct Scene *scene);
+void renderColoredSceneVAOs(struct Scene *scene);
 
 #endif // RENDERER_H

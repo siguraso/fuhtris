@@ -5,8 +5,8 @@
 #include "../../globalelements/text.h"
 #include "../../logic/fuhtramino.h"
 
-#define STATISTICS_HEADER_SIZE 10 * 16 * sizeof(float)
-#define PIECE_NUMBER_STRIDE 3 * 16 * sizeof(float)
+#define STATISTICS_HEADER_SIZE 10 * 28 * sizeof(float)
+#define PIECE_NUMBER_STRIDE 3 * 28 * sizeof(float)
 
 #define TOTAL_CHARS 7 * 3 + 10
 
