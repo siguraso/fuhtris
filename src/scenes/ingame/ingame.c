@@ -17,6 +17,8 @@
 #include "statistics.h"
 #include <stdio.h>
 
+GLFWwindow *ingameWindow;
+
 bool polygonMode = false;
 
 double leftPressTime;
@@ -60,9 +62,11 @@ struct Scene *scene;
 void placeCurrentBlock();
 void moveCurrentBlock(int dx, int dy);
 
-void processInput(GLFWwindow *window);
+void processInput();
 
-int initIngameScene() {
+int initIngameScene(GLFWwindow *window) {
+  ingameWindow = window;
+
   initGridContents();
   createFirstBlock();
   setGameLevel(18);
@@ -170,11 +174,11 @@ int initIngameScene() {
   return 0;
 }
 
-void ingameRenderLoop(GLFWwindow *window) {
+void ingameRenderLoop() {
 
   double lastDropTime = glfwGetTime();
 
-  while (!glfwWindowShouldClose(window)) {
+  while (!glfwWindowShouldClose(ingameWindow)) {
 
     if (glfwGetTime() - lastDropTime >= getDropTime()) {
       if (!isDownClear(getCurrentBlock()) && !placeBlockNext &&
@@ -201,7 +205,39 @@ void ingameRenderLoop(GLFWwindow *window) {
       updateFallingBlock = false;
     }
 
-    processInput(window);
+    processInput();
+
+    renderNormalSceneVAOs(scene);
+    renderColoredSceneVAOs(scene);
+
+    glfwSwapBuffers(ingameWindow);
+    glfwPollEvents();
+  }
+
+  glfwTerminate();
+}
+
+void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
+                              GLFWwindow *window) {
+  bool isFinished = false;
+
+  double currentStepTime = glfwGetTime();
+
+  unsigned int animationStep = 0;
+
+  while (!isFinished) {
+    // 5th step is the block on the edge of the screen
+    if (animationStep == 5) {
+      isFinished = true;
+    } else if (glfwGetTime() - currentStepTime >=
+               LINE_CLEAR_ANIMATION_TIME_STEP) {
+      currentStepTime = glfwGetTime();
+
+      updateGridLineClear(lineIndices, count, animationStep);
+      animationStep++;
+
+      refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+    }
 
     renderNormalSceneVAOs(scene);
     renderColoredSceneVAOs(scene);
@@ -210,7 +246,7 @@ void ingameRenderLoop(GLFWwindow *window) {
     glfwPollEvents();
   }
 
-  glfwTerminate();
+  free(lineIndices);
 }
 
 void destroyIngameScene() {
@@ -241,18 +277,43 @@ void placeCurrentBlock() {
   addCurrentBlockToGridVAO(&scene->vao[gridBlocksIndex]);
   createFuhtramino(getCurrentBlock()->next);
   updateNextBoxVAO(getCurrentBlock(), &scene->vao[nextBoxIndex]);
-  int linesCleared = checkLines();
+  int *linesCleared = checkLines();
 
-  score += calculateScore(linesCleared, getCurrentLevel()) + pushdownPointCount;
-  updateNumberVAO(scoreNumberVAO, score);
+  score += pushdownPointCount;
   pushdownPointCount = 0;
 
-  if (linesCleared > 0) {
-    lineCount += linesCleared;
+  if (linesCleared != NULL) {
+    unsigned int moreLinesCleared = 0;
+    for (int i = 0; i < 4; i++) {
+      if (linesCleared[i] != -1) {
+        moreLinesCleared++;
+      }
+    }
+
+    unsigned int *lineIndices = malloc(moreLinesCleared * sizeof(unsigned int));
+    unsigned int index = 0;
+    for (int i = 0; i < 4; i++) {
+      if (linesCleared[i] != -1) {
+        lineIndices[index++] = linesCleared[i];
+      }
+    }
+
+    free(linesCleared);
+
+    score += calculateScore(moreLinesCleared, getCurrentLevel());
+
+    lineCount += moreLinesCleared;
+
     updateNumberVAO(lineNumberVAO, lineCount);
     disableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
     refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+
+    renderLineClearAnimation(lineIndices, moreLinesCleared, ingameWindow);
+  } else {
+    free(linesCleared);
   }
+
+  updateNumberVAO(scoreNumberVAO, score);
 }
 
 void moveCurrentBlock(int dx, int dy) {
@@ -260,12 +321,12 @@ void moveCurrentBlock(int dx, int dy) {
   updateFallingBlock = true;
 }
 
-void processInput(GLFWwindow *window) {
-  if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-    glfwSetWindowShouldClose(window, 1);
+void processInput() {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+    glfwSetWindowShouldClose(ingameWindow, 1);
   }
 
-  if (glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS) {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_ENTER) == GLFW_PRESS) {
     polygonMode = !polygonMode;
 
     if (polygonMode) {
@@ -275,7 +336,7 @@ void processInput(GLFWwindow *window) {
     }
   }
 
-  if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
     if (!leftPressed && !entryDelayActive) {
       if (isLeftClear(getCurrentBlock())) {
         moveCurrentBlock(-1, 0);
@@ -302,7 +363,7 @@ void processInput(GLFWwindow *window) {
     leftDasActive = false;
   }
 
-  if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_RIGHT) == GLFW_PRESS) {
     if (!rightPressed && !entryDelayActive) {
       if (isRightClear(getCurrentBlock())) {
         moveCurrentBlock(1, 0);
@@ -329,7 +390,7 @@ void processInput(GLFWwindow *window) {
     rightDasActive = false;
   }
 
-  if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_DOWN) == GLFW_PRESS) {
     if (!softDropActive && !disableSoftDrop && isDownClear(getCurrentBlock())) {
       moveCurrentBlock(0, 1);
       softDropActive = true;
@@ -353,7 +414,7 @@ void processInput(GLFWwindow *window) {
     disableSoftDrop = false;
   }
 
-  if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS) {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_X) == GLFW_PRESS) {
     // Rotate the block clockwise
     if (!turnLeftPressed && canRotateRight(getCurrentBlock())) {
       turnFuhtraminoLeft(getCurrentBlock());
@@ -364,7 +425,7 @@ void processInput(GLFWwindow *window) {
     turnLeftPressed = false;
   }
 
-  if (glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS) {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_Z) == GLFW_PRESS) {
     // Rotate the block counter-clockwise
     if (!turnRightPressed && canRotateLeft(getCurrentBlock())) {
       turnFuhtraminoRight(getCurrentBlock());

@@ -19,6 +19,20 @@ void destroyGridContents() {
   gridContents = NULL;
 }
 
+void updateGridLineClear(unsigned int *lineIndices, unsigned int count,
+                         unsigned int animationStep) {
+
+  for (int i = 0; i < count; i++) {
+    unsigned int blockToRemove1 =
+        lineIndices[i] * (GRID_WIDTH - 1) - 1 + 5 - animationStep;
+    unsigned int blockToRemove2 =
+        lineIndices[i] * (GRID_WIDTH - 1) - 1 + 6 + animationStep;
+
+    gridContents[blockToRemove1] = 0;
+    gridContents[blockToRemove2] = 0;
+  }
+}
+
 void addBlockPositionsToGrid(const fuhtramino *block) {
   if (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) && block->y1 >= 0 &&
       block->y1 < (GRID_HEIGHT - 1) && block->x2 >= 0 &&
@@ -43,8 +57,14 @@ void addBlockPositionsToGrid(const fuhtramino *block) {
 
 // This function checks for completed lines in the grid, removes them, and
 // returns the number of lines removed.
-int checkLines() {
+int *checkLines() {
   int rowCount = 0;
+  int *rows = malloc(4 * sizeof(int));
+
+  for (int i = 0; i < 4; i++) {
+    rows[i] = -1;
+  }
+
   for (int y = 0; y < GRID_HEIGHT - 1; y++) {
     // counts the amount of blocks in the row
     int blockCount = 0;
@@ -57,6 +77,8 @@ int checkLines() {
     // if the row is full, remove it
     if (blockCount == GRID_WIDTH - 1) {
       rowCount++;
+      rows[rowCount - 1] = y;
+      /*
       printf("line innyt\n");
       // shift all rows above this row down
       for (int shiftY = y; shiftY > 0; shiftY--) {
@@ -65,14 +87,20 @@ int checkLines() {
               gridContents[(shiftY - 1) * (GRID_WIDTH - 1) + x];
         }
       }
+
       // clear the top row
       for (int x = 0; x < GRID_WIDTH - 1; x++) {
         gridContents[x] = 0;
       }
+        */
     }
   }
 
-  return rowCount;
+  if (rowCount == 0) {
+    return NULL;
+  }
+
+  return rows;
 }
 
 bool isLeftClear(const fuhtramino *block) {
@@ -88,8 +116,8 @@ bool isLeftClear(const fuhtramino *block) {
 }
 
 bool isRightClear(const fuhtramino *block) {
-  // grid width - 2 because the gridContents array is (GRID_WIDTH - 1) wide, and
-  // when a block is at the edge its at position (GRID_WIDTH - 2)
+  // grid width - 2 because the gridContents array is (GRID_WIDTH - 1) wide,
+  // and when a block is at the edge its at position (GRID_WIDTH - 2)
   return (block->x1 < GRID_WIDTH - 2 &&
           gridContents[block->y1 * (GRID_WIDTH - 1) + (block->x1 + 1)] == 0) &&
          (block->x2 < GRID_WIDTH - 2 &&

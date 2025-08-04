@@ -10,9 +10,10 @@
 #define DAS_BETWEEN (6.0f / 60.0f)
 #define DAS_DELAY (16.0f / 60.0f)
 #define SOFT_DROP_DELAY (2.0f / 60.0f)
+#define LINE_CLEAR_ANIMATION_TIME_STEP (1.0f / 60.0f)
 
-int initIngameScene();
-void ingameRenderLoop(GLFWwindow *window);
+int initIngameScene(GLFWwindow *window);
+void ingameRenderLoop();
 void destroyIngameScene();
 
 #endif // INGAMESCENE_H

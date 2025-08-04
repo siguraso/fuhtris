@@ -16,12 +16,14 @@
 
 void initGridContents();
 void addBlockPositionsToGrid(const fuhtramino *block);
-int checkLines();
+int *checkLines();
 bool isDownClear(const fuhtramino *block);
 bool isLeftClear(const fuhtramino *block);
 bool isRightClear(const fuhtramino *block);
 bool isBlockPositionValid(const fuhtramino *block);
 unsigned int *getGridContents();
 void destroyGridContents();
+void updateGridLineClear(unsigned int *lineIndices, unsigned int count,
+                         unsigned int animationStep);
 
 #endif // GRID_H

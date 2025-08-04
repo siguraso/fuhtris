@@ -18,8 +18,8 @@ int main() {
     return -1;
   }
 
-  initIngameScene();
-  ingameRenderLoop(window);
+  initIngameScene(window);
+  ingameRenderLoop();
   destroyIngameScene();
 
   quitProgram();
