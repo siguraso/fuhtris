@@ -433,7 +433,8 @@ void processInput() {
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_X) == GLFW_PRESS) {
     // Rotate the block clockwise
-    if (!turnLeftPressed && canRotateRight(getCurrentBlock())) {
+    if (!turnLeftPressed && canRotateRight(getCurrentBlock()) &&
+        !entryDelayActive) {
       turnFuhtraminoLeft(getCurrentBlock());
       updateFallingBlock = true;
       turnLeftPressed = true;
@@ -444,7 +445,8 @@ void processInput() {
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_Z) == GLFW_PRESS) {
     // Rotate the block counter-clockwise
-    if (!turnRightPressed && canRotateLeft(getCurrentBlock())) {
+    if (!turnRightPressed && canRotateLeft(getCurrentBlock()) &&
+        !entryDelayActive) {
       turnFuhtraminoRight(getCurrentBlock());
       updateFallingBlock = true;
       turnRightPressed = true;
