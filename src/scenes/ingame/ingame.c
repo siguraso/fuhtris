@@ -226,17 +226,34 @@ void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
   unsigned int animationStep = 0;
 
   while (!isFinished) {
-    // 5th step is the block on the edge of the screen
-    if (animationStep == 5) {
-      isFinished = true;
-    } else if (glfwGetTime() - currentStepTime >=
-               LINE_CLEAR_ANIMATION_TIME_STEP) {
-      currentStepTime = glfwGetTime();
 
-      updateGridLineClear(lineIndices, count, animationStep);
-      animationStep++;
+    if (glfwGetTime() - currentStepTime >= LINE_CLEAR_ANIMATION_TIME_STEP) {
+      if (animationStep == 5) {
+        isFinished = true;
 
-      refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+        shiftGridDown(lineIndices, count);
+        refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+      } else {
+        currentStepTime = glfwGetTime();
+
+        updateGridLineClear(lineIndices, count, animationStep);
+        animationStep++;
+
+        refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+      }
+    }
+
+    // make sure das can be enabled during the animation
+    if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
+      leftDasActive = true;
+    } else {
+      leftDasActive = false;
+    }
+
+    if (glfwGetKey(ingameWindow, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+      rightDasActive = true;
+    } else {
+      rightDasActive = false;
     }
 
     renderNormalSceneVAOs(scene);

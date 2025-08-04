@@ -25,5 +25,6 @@ unsigned int *getGridContents();
 void destroyGridContents();
 void updateGridLineClear(unsigned int *lineIndices, unsigned int count,
                          unsigned int animationStep);
+void shiftGridDown(unsigned int *lineIndices, unsigned int count);
 
 #endif // GRID_H

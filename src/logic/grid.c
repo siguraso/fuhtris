@@ -33,6 +33,21 @@ void updateGridLineClear(unsigned int *lineIndices, unsigned int count,
   }
 }
 
+void shiftGridDown(unsigned int *lineIndices, unsigned int count) {
+  for (int i = 0; i < count; i++) {
+    unsigned int lineIndex = lineIndices[i];
+    for (int shiftY = lineIndex; shiftY > 0; shiftY--) {
+      for (int x = 0; x < GRID_WIDTH - 1; x++) {
+        gridContents[shiftY * (GRID_WIDTH - 1) + x] =
+            gridContents[(shiftY - 1) * (GRID_WIDTH - 1) + x];
+      }
+    }
+    for (int x = 0; x < GRID_WIDTH - 1; x++) {
+      gridContents[x] = 0;
+    }
+  }
+}
+
 void addBlockPositionsToGrid(const fuhtramino *block) {
   if (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) && block->y1 >= 0 &&
       block->y1 < (GRID_HEIGHT - 1) && block->x2 >= 0 &&
@@ -74,25 +89,9 @@ int *checkLines() {
         blockCount++;
       }
     }
-    // if the row is full, remove it
     if (blockCount == GRID_WIDTH - 1) {
       rowCount++;
       rows[rowCount - 1] = y;
-      /*
-      printf("line innyt\n");
-      // shift all rows above this row down
-      for (int shiftY = y; shiftY > 0; shiftY--) {
-        for (int x = 0; x < GRID_WIDTH - 1; x++) {
-          gridContents[shiftY * (GRID_WIDTH - 1) + x] =
-              gridContents[(shiftY - 1) * (GRID_WIDTH - 1) + x];
-        }
-      }
-
-      // clear the top row
-      for (int x = 0; x < GRID_WIDTH - 1; x++) {
-        gridContents[x] = 0;
-      }
-        */
     }
   }
 
