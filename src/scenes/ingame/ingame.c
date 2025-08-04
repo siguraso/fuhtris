@@ -17,10 +17,6 @@
 #include "statistics.h"
 #include <stdio.h>
 
-#define DAS_BETWEEN (6.0f / 60.0f)
-#define DAS_DELAY (16.0f / 60.0f)
-#define SOFT_DROP_DELAY (2.0f / 60.0f)
-
 bool polygonMode = false;
 
 double leftPressTime;
@@ -37,6 +33,12 @@ bool disableSoftDrop = false;
 
 bool turnLeftPressed = false;
 bool turnRightPressed = false;
+
+double entryDelayActivationTime;
+bool entryDelayActive = false;
+
+bool updateFallingBlock = false;
+bool placeBlockNext = false;
 
 unsigned int lineCount = 0;
 unsigned int score = 0;
@@ -56,13 +58,14 @@ struct TextVAO *levelNumberVAO;
 struct Scene *scene;
 
 void placeCurrentBlock();
+void moveCurrentBlock(int dx, int dy);
 
 void processInput(GLFWwindow *window);
 
 int initIngameScene() {
   initGridContents();
   createFirstBlock();
-  setGameLevel(5);
+  setGameLevel(18);
 
   loadBlockTextureAtlas();
   loadStatisticsBlockTextureAtlas();
@@ -134,7 +137,8 @@ int initIngameScene() {
   struct VAO *nextBoxVAO = createNextBoxVAO();
   updateNextBoxVAO(getCurrentBlock(), nextBoxVAO);
 
-  struct VAO *statisticsNumbersVAO = createStatisticsNumberVAO();
+  struct VAO *statisticsNumbersVAO =
+      createStatisticsNumberVAO(getCurrentBlock()->blockType);
 
   struct VAO *statisticsBlockVAO = createStatisticsBlockVAO();
   updateStatisticsBlockVAO(statisticsBlockVAO, getCurrentLevel());
@@ -171,16 +175,30 @@ void ingameRenderLoop(GLFWwindow *window) {
   double lastDropTime = glfwGetTime();
 
   while (!glfwWindowShouldClose(window)) {
-    updateFallingBlockVAO();
 
     if (glfwGetTime() - lastDropTime >= getDropTime()) {
-      if (!isDownClear(getCurrentBlock())) {
+      if (!isDownClear(getCurrentBlock()) && !placeBlockNext &&
+          !entryDelayActive) {
+        placeBlockNext = true;
+        entryDelayActivationTime = glfwGetTime();
+        entryDelayActive = true;
+        updateFallingBlock = true;
+      } else if (placeBlockNext && glfwGetTime() - entryDelayActivationTime >=
+                                       ENTRY_DELAY_DURATION) {
         placeCurrentBlock();
-      } else {
+        placeBlockNext = false;
+        entryDelayActive = false;
+        updateFallingBlock = true;
+      } else if (!entryDelayActive) {
         enableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
-        moveFuhtramino(getCurrentBlock(), 0, 1);
+        moveCurrentBlock(0, 1);
+        lastDropTime = glfwGetTime();
       }
-      lastDropTime = glfwGetTime();
+    }
+
+    if (updateFallingBlock) {
+      updateFallingBlockVAO();
+      updateFallingBlock = false;
     }
 
     processInput(window);
@@ -216,15 +234,13 @@ void destroyIngameScene() {
 
 void placeCurrentBlock() {
   incrementStatistic(&scene->coloredVAO[statisticsNumbersIndex],
-                     getCurrentBlock()->blockType);
+                     getCurrentBlock()->next);
 
   addBlockPositionsToGrid(getCurrentBlock());
 
-  // gridblockvao is the sixth one
   addCurrentBlockToGridVAO(&scene->vao[gridBlocksIndex]);
   createFuhtramino(getCurrentBlock()->next);
   updateNextBoxVAO(getCurrentBlock(), &scene->vao[nextBoxIndex]);
-
   int linesCleared = checkLines();
 
   score += calculateScore(linesCleared, getCurrentLevel()) + pushdownPointCount;
@@ -234,7 +250,6 @@ void placeCurrentBlock() {
   if (linesCleared > 0) {
     lineCount += linesCleared;
     updateNumberVAO(lineNumberVAO, lineCount);
-    // falling block vao is the fifth one
     disableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
     refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
   }
@@ -242,7 +257,7 @@ void placeCurrentBlock() {
 
 void moveCurrentBlock(int dx, int dy) {
   moveFuhtramino(getCurrentBlock(), dx, dy);
-  updateFallingBlockVAO();
+  updateFallingBlock = true;
 }
 
 void processInput(GLFWwindow *window) {
@@ -261,27 +276,25 @@ void processInput(GLFWwindow *window) {
   }
 
   if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
-    if (!leftPressed) {
+    if (!leftPressed && !entryDelayActive) {
       if (isLeftClear(getCurrentBlock())) {
-        // Only move left if the left position is clear
         moveCurrentBlock(-1, 0);
       }
       leftPressed = true;
       leftPressTime = glfwGetTime();
     } else if (!leftDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - leftPressTime >= DAS_DELAY) {
-        // 200 ms delay to activate the delayed auto shift
+      if (currentTime - leftPressTime >= DAS_DELAY || entryDelayActive) {
         leftDasActive = true;
         leftPressTime = currentTime;
       }
     }
 
-    if (leftDasActive) {
+    if (leftDasActive && !entryDelayActive) {
       if ((glfwGetTime() - leftPressTime >= DAS_BETWEEN) &&
           isLeftClear(getCurrentBlock())) {
         moveCurrentBlock(-1, 0);
-        leftPressTime = glfwGetTime(); // reset the time for the next shift
+        leftPressTime = glfwGetTime();
       }
     }
   } else {
@@ -290,23 +303,21 @@ void processInput(GLFWwindow *window) {
   }
 
   if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
-    if (!rightPressed) {
+    if (!rightPressed && !entryDelayActive) {
       if (isRightClear(getCurrentBlock())) {
-        // Only move right if the right position is clear
         moveCurrentBlock(1, 0);
       }
       rightPressed = true;
       rightPressTime = glfwGetTime();
     } else if (!rightDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - rightPressTime >= DAS_DELAY) {
-        // 200 ms delay to activate the delayed auto shift
+      if (currentTime - rightPressTime >= DAS_DELAY || entryDelayActive) {
         rightDasActive = true;
         rightPressTime = currentTime;
       }
     }
 
-    if (rightDasActive) {
+    if (rightDasActive && !entryDelayActive) {
       if ((glfwGetTime() - rightPressTime >= DAS_BETWEEN) &&
           isRightClear(getCurrentBlock())) {
         moveCurrentBlock(1, 0);
@@ -330,24 +341,23 @@ void processInput(GLFWwindow *window) {
       moveCurrentBlock(0, 1);
       softDropPressTime = glfwGetTime();
       pushdownPointCount++;
-    } else if (!isDownClear(getCurrentBlock())) {
-      disableSoftDrop = true;
-      placeCurrentBlock();
+    } else if (!isDownClear(getCurrentBlock()) && !entryDelayActive) {
+      placeBlockNext = true;
+      entryDelayActivationTime = glfwGetTime();
+      entryDelayActive = true;
+      updateFallingBlock = true;
+      disableSoftDrop = true; // disable soft drop until the block is placed
     }
   } else {
     softDropActive = false;
-    disableSoftDrop = false; // Reset the disable soft drop flag
-  }
-
-  if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
-    moveCurrentBlock(0, -1);
+    disableSoftDrop = false;
   }
 
   if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS) {
     // Rotate the block clockwise
     if (!turnLeftPressed && canRotateRight(getCurrentBlock())) {
       turnFuhtraminoLeft(getCurrentBlock());
-      updateFallingBlockVAO();
+      updateFallingBlock = true;
       turnLeftPressed = true;
     }
   } else {
@@ -358,7 +368,7 @@ void processInput(GLFWwindow *window) {
     // Rotate the block counter-clockwise
     if (!turnRightPressed && canRotateLeft(getCurrentBlock())) {
       turnFuhtraminoRight(getCurrentBlock());
-      updateFallingBlockVAO();
+      updateFallingBlock = true;
       turnRightPressed = true;
     }
   } else {

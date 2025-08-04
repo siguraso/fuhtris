@@ -5,21 +5,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int tCount = 0;
-int jCount = 0;
-int zCount = 0;
-int oCount = 0;
-int sCount = 0;
-int lCount = 0;
-int iCount = 0;
+int counts[7] = {0, 0, 0, 0, 0, 0, 0}; // corresponding to their enum values
 
 struct TextureAtlas *statisticsBlockTexture = NULL;
 
 // the red color of the stat numbers
 float redCharColor[] = {181.0f / 255.0f, 48.0f / 255.0f, 32.0f / 255.0f};
 
-struct VAO *createStatisticsNumberVAO() {
+struct VAO *createStatisticsNumberVAO(unsigned int firstBlockType) {
   struct VAO *vao = createVAO();
+
+  counts[firstBlockType]++;
 
   float *dummyVertices = calloc(
       (PIECE_NUMBER_STRIDE) * 7 + (STATISTICS_HEADER_SIZE), sizeof(float));
@@ -55,7 +51,7 @@ struct VAO *createStatisticsNumberVAO() {
     const float startY = NUMBER_Y_START - i * Y_STRIDE;
 
     char text[4];
-    snprintf(text, sizeof(text), "%0*d", 3, 0);
+    snprintf(text, sizeof(text), "%0*d", 3, counts[i]);
 
     float *vertices = getColoredTextVertices(
         text, startX, startY, DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
@@ -99,32 +95,32 @@ void incrementStatistic(struct VAO *vao, FuhType type) {
 
   switch (type) {
   case BLOCK_TYPE_T:
-    tCount++;
-    currentType = tCount;
+    counts[BLOCK_TYPE_T]++;
+    currentType = counts[BLOCK_TYPE_T];
     break;
   case BLOCK_TYPE_J:
-    jCount++;
-    currentType = jCount;
+    counts[BLOCK_TYPE_J]++;
+    currentType = counts[BLOCK_TYPE_J];
     break;
   case BLOCK_TYPE_Z:
-    zCount++;
-    currentType = zCount;
+    counts[BLOCK_TYPE_Z]++;
+    currentType = counts[BLOCK_TYPE_Z];
     break;
   case BLOCK_TYPE_O:
-    oCount++;
-    currentType = oCount;
+    counts[BLOCK_TYPE_O]++;
+    currentType = counts[BLOCK_TYPE_O];
     break;
   case BLOCK_TYPE_S:
-    sCount++;
-    currentType = sCount;
+    counts[BLOCK_TYPE_S]++;
+    currentType = counts[BLOCK_TYPE_S];
     break;
   case BLOCK_TYPE_L:
-    lCount++;
-    currentType = lCount;
+    counts[BLOCK_TYPE_L]++;
+    currentType = counts[BLOCK_TYPE_L];
     break;
   case BLOCK_TYPE_I:
-    iCount++;
-    currentType = iCount;
+    counts[BLOCK_TYPE_I]++;
+    currentType = counts[BLOCK_TYPE_I];
     break;
   }
 
@@ -221,4 +217,8 @@ void updateStatisticsBlockVAO(struct VAO *vao, unsigned int level) {
   updateBOData(vao->vertexBuffer, vertices, 16 * sizeof(float));
 
   free(vertices);
+}
+
+void destroyStatisticsBlockTextureAtlas() {
+  destroyTextureAtlas(statisticsBlockTexture);
 }

@@ -6,6 +6,11 @@
 #include "../scene.h"
 #include <GLFW/glfw3.h>
 
+#define ENTRY_DELAY_DURATION (10.0f / 60.0f)
+#define DAS_BETWEEN (6.0f / 60.0f)
+#define DAS_DELAY (16.0f / 60.0f)
+#define SOFT_DROP_DELAY (2.0f / 60.0f)
+
 int initIngameScene();
 void ingameRenderLoop(GLFWwindow *window);
 void destroyIngameScene();

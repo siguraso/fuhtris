@@ -6,15 +6,10 @@
 unsigned int *gridContents;
 
 void initGridContents() {
-  // Initialize the grid contents to 0 (empty)
-  gridContents = malloc(GRID_BYTE_SIZE);
+  gridContents = calloc(GRID_BYTE_SIZE, 1);
   if (gridContents == NULL) {
     printf("Error: Failed to allocate memory for grid contents\n");
     return;
-  }
-
-  for (int i = 0; i < (GRID_WIDTH - 1) * (GRID_HEIGHT - 1); i++) {
-    gridContents[i] = 0;
   }
 }
 
@@ -25,8 +20,6 @@ void destroyGridContents() {
 }
 
 void addBlockPositionsToGrid(const fuhtramino *block) {
-  // This function will add a block to the grid at the specified position
-  // The block is represented by a 1 in the gridContents array
   if (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) && block->y1 >= 0 &&
       block->y1 < (GRID_HEIGHT - 1) && block->x2 >= 0 &&
       block->x2 < (GRID_WIDTH - 1) && block->y2 >= 0 &&
@@ -124,12 +117,12 @@ unsigned int *getGridContents() {
 
 bool isBlockPositionValid(const fuhtramino *block) {
   // clearance on the top of the grid
-  return (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) &&
-          block->y1 < (GRID_HEIGHT - 1) && block->x2 >= 0 &&
-          block->x2 < (GRID_WIDTH - 1) && block->y2 < (GRID_HEIGHT - 1) &&
-          block->x3 >= 0 && block->x3 < (GRID_WIDTH - 1) &&
-          block->y3 < (GRID_HEIGHT - 1) && block->x4 >= 0 &&
-          block->x4 < (GRID_WIDTH - 1) && block->y4 < (GRID_HEIGHT - 1) &&
+  return (block->x1 >= 0 && block->x1 < (GRID_WIDTH - 1) && block->x2 >= 0 &&
+          block->x2 < (GRID_WIDTH - 1) && block->x3 >= 0 &&
+          block->x3 < (GRID_WIDTH - 1) && block->x4 >= 0 &&
+          block->x4 < (GRID_WIDTH - 1) && block->y1 < (GRID_HEIGHT - 1) &&
+          block->y2 < (GRID_HEIGHT - 1) && block->y3 < (GRID_HEIGHT - 1) &&
+          block->y4 < (GRID_HEIGHT - 1) &&
           gridContents[block->y1 * (GRID_WIDTH - 1) + block->x1] == 0 &&
           gridContents[block->y2 * (GRID_WIDTH - 1) + block->x2] == 0 &&
           gridContents[block->y3 * (GRID_WIDTH - 1) + block->x3] == 0 &&

@@ -33,16 +33,16 @@ void createFuhtramino(const int type) {
   switch (type) {
   case BLOCK_TYPE_I: // I block
     // block positions
-    newBlock->x1 = 4;
+    newBlock->x1 = 3;
     newBlock->y1 = 0;
 
-    newBlock->x2 = 5;
+    newBlock->x2 = 4;
     newBlock->y2 = 0;
 
-    newBlock->x3 = 6;
+    newBlock->x3 = 5;
     newBlock->y3 = 0;
 
-    newBlock->x4 = 7;
+    newBlock->x4 = 6;
     newBlock->y4 = 0;
 
     // rotation
@@ -154,16 +154,16 @@ void createFuhtramino(const int type) {
     break;
 
   case BLOCK_TYPE_S: // S block
-    newBlock->x1 = 5;
+    newBlock->x1 = 6;
     newBlock->y1 = 0;
 
-    newBlock->x2 = 4;
+    newBlock->x2 = 5;
     newBlock->y2 = 0;
 
-    newBlock->x3 = 4;
+    newBlock->x3 = 5;
     newBlock->y3 = 1;
 
-    newBlock->x4 = 3;
+    newBlock->x4 = 4;
     newBlock->y4 = 1;
 
     // block rotation
@@ -207,7 +207,7 @@ void createFuhtramino(const int type) {
 }
 
 void createFirstFuhtramino() {
-  const int type = BLOCK_TYPE_S;
+  const int type = getRandomInt(0, 6);
 
   createFuhtramino(type);
 }
