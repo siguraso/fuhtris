@@ -4,6 +4,7 @@
 #include "globalelements/backdrop.h"
 #include "globalelements/text.h"
 #include "scenes/ingame/ingame.h"
+#include "sfx/sound.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
 
@@ -56,6 +57,7 @@ int init() {
   // intiate global elements
   loadTextAtlas();
   loadBackdrop();
+  initAudio();
 
   return 0;
 }
@@ -63,5 +65,8 @@ int init() {
 int quitProgram() {
   glfwDestroyWindow(window);
   glfwTerminate();
+  destroyBackdrop();
+  destroyTextAtlas();
+  destroyAudio();
   return 0;
 }

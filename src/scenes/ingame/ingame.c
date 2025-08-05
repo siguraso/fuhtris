@@ -9,6 +9,7 @@
 #include "../../logic/grid.h"
 #include "../../logic/level.h"
 #include "../../logic/score.h"
+#include "../../sfx/sound.h"
 #include "../scene.h"
 #include "block.h"
 #include "fallingblock.h"
@@ -60,7 +61,8 @@ struct TextVAO *levelNumberVAO;
 struct Scene *scene;
 
 void placeCurrentBlock();
-void moveCurrentBlock(int dx, int dy);
+void moveX(int dx);
+void moveY(int dy);
 
 void processInput();
 
@@ -195,7 +197,7 @@ void ingameRenderLoop() {
         updateFallingBlock = true;
       } else if (!entryDelayActive) {
         enableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
-        moveCurrentBlock(0, 1);
+        moveY(1);
         lastDropTime = glfwGetTime();
       }
     }
@@ -269,8 +271,6 @@ void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
 void destroyIngameScene() {
 
   // textures
-  destroyBackdrop();
-  destroyTextAtlas();
   destroyBlockTextureAtlas();
 
   destroyScene(scene);
@@ -321,6 +321,9 @@ void placeCurrentBlock() {
 
     lineCount += moreLinesCleared;
 
+    playSfx(moreLinesCleared == 1 ? SOUND_EFFECT_CLEAR_LINE
+                                  : SOUND_EFFECT_FUHTRIS);
+
     updateNumberVAO(lineNumberVAO, lineCount);
     disableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
     refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
@@ -328,13 +331,19 @@ void placeCurrentBlock() {
     renderLineClearAnimation(lineIndices, moreLinesCleared, ingameWindow);
   } else {
     free(linesCleared);
+    playSfx(SOUND_EFFECT_PLACE);
   }
 
   updateNumberVAO(scoreNumberVAO, score);
 }
+void moveX(int dx) {
+  moveFuhtramino(getCurrentBlock(), dx, 0);
+  playSfx(SOUND_EFFECT_MOVE);
+  updateFallingBlock = true;
+}
 
-void moveCurrentBlock(int dx, int dy) {
-  moveFuhtramino(getCurrentBlock(), dx, dy);
+void moveY(int dy) {
+  moveFuhtramino(getCurrentBlock(), 0, dy);
   updateFallingBlock = true;
 }
 
@@ -356,13 +365,14 @@ void processInput() {
   if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
     if (!leftPressed && !entryDelayActive) {
       if (isLeftClear(getCurrentBlock())) {
-        moveCurrentBlock(-1, 0);
+        moveX(-1);
       }
       leftPressed = true;
       leftPressTime = glfwGetTime();
     } else if (!leftDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - leftPressTime >= DAS_DELAY || entryDelayActive) {
+      if (currentTime - leftPressTime >= DAS_DELAY || entryDelayActive ||
+          !isLeftClear(getCurrentBlock())) {
         leftDasActive = true;
         leftPressTime = currentTime;
       }
@@ -371,7 +381,7 @@ void processInput() {
     if (leftDasActive && !entryDelayActive) {
       if ((glfwGetTime() - leftPressTime >= DAS_BETWEEN) &&
           isLeftClear(getCurrentBlock())) {
-        moveCurrentBlock(-1, 0);
+        moveX(-1);
         leftPressTime = glfwGetTime();
       }
     }
@@ -383,13 +393,14 @@ void processInput() {
   if (glfwGetKey(ingameWindow, GLFW_KEY_RIGHT) == GLFW_PRESS) {
     if (!rightPressed && !entryDelayActive) {
       if (isRightClear(getCurrentBlock())) {
-        moveCurrentBlock(1, 0);
+        moveX(1);
       }
       rightPressed = true;
       rightPressTime = glfwGetTime();
     } else if (!rightDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - rightPressTime >= DAS_DELAY || entryDelayActive) {
+      if (currentTime - rightPressTime >= DAS_DELAY || entryDelayActive ||
+          !isRightClear(getCurrentBlock())) {
         rightDasActive = true;
         rightPressTime = currentTime;
       }
@@ -398,7 +409,7 @@ void processInput() {
     if (rightDasActive && !entryDelayActive) {
       if ((glfwGetTime() - rightPressTime >= DAS_BETWEEN) &&
           isRightClear(getCurrentBlock())) {
-        moveCurrentBlock(1, 0);
+        moveX(1);
         rightPressTime = glfwGetTime(); // reset the time for the next shift
       }
     }
@@ -409,14 +420,14 @@ void processInput() {
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_DOWN) == GLFW_PRESS) {
     if (!softDropActive && !disableSoftDrop && isDownClear(getCurrentBlock())) {
-      moveCurrentBlock(0, 1);
+      moveY(1);
       softDropActive = true;
       softDropPressTime = glfwGetTime();
       pushdownPointCount++;
 
     } else if (glfwGetTime() - softDropPressTime >= SOFT_DROP_DELAY &&
                isDownClear(getCurrentBlock()) && !disableSoftDrop) {
-      moveCurrentBlock(0, 1);
+      moveY(1);
       softDropPressTime = glfwGetTime();
       pushdownPointCount++;
     } else if (!isDownClear(getCurrentBlock()) && !entryDelayActive) {
@@ -438,6 +449,7 @@ void processInput() {
       turnFuhtraminoLeft(getCurrentBlock());
       updateFallingBlock = true;
       turnLeftPressed = true;
+      playSfx(SOUND_EFFECT_ROTATE);
     }
   } else {
     turnLeftPressed = false;
@@ -450,6 +462,7 @@ void processInput() {
       turnFuhtraminoRight(getCurrentBlock());
       updateFallingBlock = true;
       turnRightPressed = true;
+      playSfx(SOUND_EFFECT_ROTATE);
     }
   } else {
     turnRightPressed = false;

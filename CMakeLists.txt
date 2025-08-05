@@ -9,6 +9,7 @@ add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 
 include_directories("external/stb_image/include")
+include_directories("external/miniaudio/include")
 
 set(SOURCES
     src/main.c
@@ -23,6 +24,7 @@ set(SOURCES
     src/logic/level.c
     src/logic/random.c
     src/gfx/texture.c
+    src/sfx/sound.c
     src/logic/fuhtramino.c
     src/scenes/scene.c
     src/scenes/ingame/ingame.c
