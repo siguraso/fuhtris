@@ -180,6 +180,8 @@ void ingameRenderLoop() {
 
   double lastDropTime = glfwGetTime();
 
+  int *linesCleared = NULL;
+
   while (!glfwWindowShouldClose(ingameWindow)) {
 
     if (glfwGetTime() - lastDropTime >= getDropTime()) {
@@ -189,9 +191,15 @@ void ingameRenderLoop() {
         entryDelayActivationTime = glfwGetTime();
         entryDelayActive = true;
         updateFallingBlock = true;
+
+        linesCleared = checkLines();
+
+        if (linesCleared != NULL) {
+          playSfx(SOUND_EFFECT_PLACE);
+        }
       } else if (placeBlockNext && glfwGetTime() - entryDelayActivationTime >=
                                        ENTRY_DELAY_DURATION) {
-        placeCurrentBlock();
+        placeCurrentBlock(linesCleared);
         placeBlockNext = false;
         entryDelayActive = false;
         updateFallingBlock = true;
@@ -285,7 +293,7 @@ void destroyIngameScene() {
   }
 }
 
-void placeCurrentBlock() {
+void placeCurrentBlock(int *linesCleared) {
   incrementStatistic(&scene->coloredVAO[statisticsNumbersIndex],
                      getCurrentBlock()->next);
 
@@ -294,7 +302,6 @@ void placeCurrentBlock() {
   addCurrentBlockToGridVAO(&scene->vao[gridBlocksIndex]);
   createFuhtramino(getCurrentBlock()->next);
   updateNextBoxVAO(getCurrentBlock(), &scene->vao[nextBoxIndex]);
-  int *linesCleared = checkLines();
 
   score += pushdownPointCount;
   pushdownPointCount = 0;
@@ -331,7 +338,6 @@ void placeCurrentBlock() {
     renderLineClearAnimation(lineIndices, moreLinesCleared, ingameWindow);
   } else {
     free(linesCleared);
-    playSfx(SOUND_EFFECT_PLACE);
   }
 
   updateNumberVAO(scoreNumberVAO, score);
