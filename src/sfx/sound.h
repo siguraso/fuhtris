@@ -24,5 +24,6 @@ void playSfx(enum SoundEffect effect);
 void playBgm(enum BackgroundMusic music);
 void stopSound();
 void destroyAudio();
+float getSoundDuration(enum SoundEffect sound);
 
 #endif // SOUND_H

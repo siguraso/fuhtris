@@ -286,8 +286,13 @@ void renderGameOverAnimation() {
 
   unsigned int animationStep = 0;
 
+  float currentTimeStep = getSoundDuration(SOUND_EFFECT_GAME_OVER);
+
+  playSfx(SOUND_EFFECT_GAME_OVER);
+
   while (!isFinished) {
-    if (glfwGetTime() - currentStepTime >= GAME_OVER_ANIMATION_TIME_STEP) {
+    if (glfwGetTime() - currentStepTime >= currentTimeStep) {
+      currentTimeStep = GAME_OVER_ANIMATION_TIME_STEP;
       if (animationStep == GRID_HEIGHT - 1) {
         isFinished = true;
       } else {

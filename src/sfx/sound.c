@@ -21,6 +21,8 @@ int initAudio() {
                           NULL, NULL, &sfx[SOUND_EFFECT_CLEAR_LINE]);
   ma_sound_init_from_file(&engine, "src/resources/sounds/fuhtris.wav", 0, NULL,
                           NULL, &sfx[SOUND_EFFECT_FUHTRIS]);
+  ma_sound_init_from_file(&engine, "src/resources/sounds/game_over.wav", 0,
+                          NULL, NULL, &sfx[SOUND_EFFECT_GAME_OVER]);
 
   return 0;
 }
@@ -38,4 +40,12 @@ void destroyAudio() {
   }
   free(sfx);
   ma_engine_uninit(&engine);
+}
+
+float getSoundDuration(enum SoundEffect sound) {
+  float length = 0;
+
+  ma_sound_get_length_in_seconds(&sfx[sound], &length);
+
+  return length;
 }
