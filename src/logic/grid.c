@@ -71,7 +71,7 @@ void addBlockPositionsToGrid(const fuhtramino *block) {
 }
 
 // This function checks for completed lines in the grid, removes them, and
-// returns the number of lines removed.
+// returns the index of the cleared lines
 int *checkLines() {
   int rowCount = 0;
   int *rows = malloc(4 * sizeof(int));
@@ -96,10 +96,17 @@ int *checkLines() {
   }
 
   if (rowCount == 0) {
+    free(rows);
     return NULL;
   }
 
   return rows;
+}
+
+void coverGridLine(unsigned int lineIndex, unsigned int value) {
+  for (int x = 0; x < GRID_WIDTH - 1; x++) {
+    gridContents[lineIndex * (GRID_WIDTH - 1) + x] = value;
+  }
 }
 
 bool isLeftClear(const fuhtramino *block) {

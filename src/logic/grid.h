@@ -26,5 +26,6 @@ void destroyGridContents();
 void updateGridLineClear(unsigned int *lineIndices, unsigned int count,
                          unsigned int animationStep);
 void shiftGridDown(unsigned int *lineIndices, unsigned int count);
+void coverGridLine(unsigned int lineIndex, unsigned int value);
 
 #endif // GRID_H

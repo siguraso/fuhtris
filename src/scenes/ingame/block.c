@@ -10,7 +10,7 @@ struct TextureAtlas *textureAtlas;
 
 void loadBlockTextureAtlas() {
   int rows = 10;
-  int cols = 3;
+  int cols = 4;
   int spriteWidth = 16;
   int spriteHeight = 16;
 
@@ -48,7 +48,7 @@ float *getCurrentBlockVertices() {
   fallingBlockPositions[6] = currentBlock->x4;
   fallingBlockPositions[7] = currentBlock->y4;
 
-  int textureStartPos = (getCurrentLevel() % 10) * 3;
+  int textureStartPos = (getCurrentLevel() % 10) * 4;
 
   float *textureCoords = calculateTextureCoords(
       getBlockTextureAtlas(), currentBlock->textureType - 1 + textureStartPos);

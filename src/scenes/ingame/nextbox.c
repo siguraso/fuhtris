@@ -124,7 +124,7 @@ void updateNextBoxVAO(const fuhtramino *block, struct VAO *vao) {
 
   float *quadVertices = malloc(16 * 4 * sizeof(float));
 
-  int textureStartPos = (getCurrentLevel() % 10) * 3;
+  int textureStartPos = (getCurrentLevel() % 10) * 4;
 
   float *textureCoords = calculateTextureCoords(
       getBlockTextureAtlas(), blockPositions[4] - 1 + textureStartPos);

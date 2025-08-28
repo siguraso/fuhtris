@@ -43,6 +43,8 @@ bool entryDelayActive = false;
 bool updateFallingBlock = false;
 bool placeBlockNext = false;
 
+bool gameOver = false;
+
 unsigned int lineCount = 0;
 unsigned int score = 0;
 
@@ -65,6 +67,8 @@ void moveX(int dx);
 void moveY(int dy);
 
 void processInput();
+
+void renderGameOverAnimation();
 
 int initIngameScene(GLFWwindow *window) {
   ingameWindow = window;
@@ -180,8 +184,6 @@ void ingameRenderLoop() {
 
   double lastDropTime = glfwGetTime();
 
-  int *linesCleared = NULL;
-
   while (!glfwWindowShouldClose(ingameWindow)) {
 
     if (glfwGetTime() - lastDropTime >= getDropTime()) {
@@ -192,14 +194,10 @@ void ingameRenderLoop() {
         entryDelayActive = true;
         updateFallingBlock = true;
 
-        linesCleared = checkLines();
-
-        if (linesCleared != NULL) {
-          playSfx(SOUND_EFFECT_PLACE);
-        }
       } else if (placeBlockNext && glfwGetTime() - entryDelayActivationTime >=
                                        ENTRY_DELAY_DURATION) {
-        placeCurrentBlock(linesCleared);
+        addBlockPositionsToGrid(getCurrentBlock());
+        placeCurrentBlock();
         placeBlockNext = false;
         entryDelayActive = false;
         updateFallingBlock = true;
@@ -222,6 +220,11 @@ void ingameRenderLoop() {
 
     glfwSwapBuffers(ingameWindow);
     glfwPollEvents();
+
+    if (gameOver) {
+      renderGameOverAnimation();
+      glfwSetWindowShouldClose(ingameWindow, 1);
+    }
   }
 
   glfwTerminate();
@@ -276,6 +279,36 @@ void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
   free(lineIndices);
 }
 
+void renderGameOverAnimation() {
+  bool isFinished = false;
+
+  double currentStepTime = glfwGetTime();
+
+  unsigned int animationStep = 0;
+
+  while (!isFinished) {
+    if (glfwGetTime() - currentStepTime >= GAME_OVER_ANIMATION_TIME_STEP) {
+      if (animationStep == GRID_HEIGHT - 1) {
+        isFinished = true;
+      } else {
+        coverGridLine(animationStep, 4);
+
+        currentStepTime = glfwGetTime();
+
+        animationStep++;
+
+        refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+      }
+    }
+
+    renderNormalSceneVAOs(scene);
+    renderColoredSceneVAOs(scene);
+
+    glfwSwapBuffers(ingameWindow);
+    glfwPollEvents();
+  }
+}
+
 void destroyIngameScene() {
 
   // textures
@@ -293,15 +326,19 @@ void destroyIngameScene() {
   }
 }
 
-void placeCurrentBlock(int *linesCleared) {
+void placeCurrentBlock() {
   incrementStatistic(&scene->coloredVAO[statisticsNumbersIndex],
                      getCurrentBlock()->next);
-
-  addBlockPositionsToGrid(getCurrentBlock());
-
   addCurrentBlockToGridVAO(&scene->vao[gridBlocksIndex]);
+  int *linesCleared = checkLines();
+
   createFuhtramino(getCurrentBlock()->next);
   updateNextBoxVAO(getCurrentBlock(), &scene->vao[nextBoxIndex]);
+
+  if (!isBlockPositionValid(getCurrentBlock())) {
+    // Game Over
+    gameOver = true;
+  }
 
   score += pushdownPointCount;
   pushdownPointCount = 0;
@@ -328,8 +365,8 @@ void placeCurrentBlock(int *linesCleared) {
 
     lineCount += moreLinesCleared;
 
-    playSfx(moreLinesCleared == 1 ? SOUND_EFFECT_CLEAR_LINE
-                                  : SOUND_EFFECT_FUHTRIS);
+    playSfx(moreLinesCleared < 4 ? SOUND_EFFECT_CLEAR_LINE
+                                 : SOUND_EFFECT_FUHTRIS);
 
     updateNumberVAO(lineNumberVAO, lineCount);
     disableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
@@ -337,6 +374,7 @@ void placeCurrentBlock(int *linesCleared) {
 
     renderLineClearAnimation(lineIndices, moreLinesCleared, ingameWindow);
   } else {
+    playSfx(SOUND_EFFECT_PLACE);
     free(linesCleared);
   }
 
@@ -439,6 +477,7 @@ void processInput() {
     } else if (!isDownClear(getCurrentBlock()) && !entryDelayActive) {
       placeBlockNext = true;
       entryDelayActivationTime = glfwGetTime();
+
       entryDelayActive = true;
       updateFallingBlock = true;
       disableSoftDrop = true; // disable soft drop until the block is placed

@@ -138,7 +138,7 @@ void refreshGridBlocksVAO(struct VAO *vao) {
     const float blockXPos = GRID_START_X + blockX * TILE_WIDTH;
     const float blockYPos = GRID_START_Y - blockY * TILE_HEIGHT;
 
-    int textureStartPos = (getCurrentLevel() % 10) * 3;
+    int textureStartPos = (getCurrentLevel() % 10) * 4;
 
     float *textureCoords = calculateTextureCoords(getBlockTextureAtlas(),
                                                   gridContents[blockPosition] -

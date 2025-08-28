@@ -11,6 +11,7 @@
 #define DAS_DELAY (16.0f / 60.0f)
 #define SOFT_DROP_DELAY (2.0f / 60.0f)
 #define LINE_CLEAR_ANIMATION_TIME_STEP (3.0f / 60.0f)
+#define GAME_OVER_ANIMATION_TIME_STEP (4.0f / 60.0f)
 
 int initIngameScene(GLFWwindow *window);
 void ingameRenderLoop();
