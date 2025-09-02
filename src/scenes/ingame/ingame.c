@@ -20,35 +20,8 @@
 
 GLFWwindow *ingameWindow;
 
-bool polygonMode = false;
-
-double leftPressTime;
-bool leftPressed = false;
-bool leftDasActive = false;
-
-double rightPressTime;
-bool rightPressed = false;
-bool rightDasActive = false;
-
-double softDropPressTime;
-bool softDropActive = false;
-bool disableSoftDrop = false;
-
-bool turnLeftPressed = false;
-bool turnRightPressed = false;
-
-double entryDelayActivationTime;
-bool entryDelayActive = false;
-
-bool updateFallingBlock = false;
-bool placeBlockNext = false;
-
-bool gameOver = false;
-
-unsigned int lineCount = 0;
-unsigned int score = 0;
-
-unsigned int pushdownPointCount = 0;
+struct GameState *gameState;
+struct MovementState *movementState;
 
 // define vaos that are to be updated
 unsigned int gridBlocksIndex;
@@ -71,11 +44,42 @@ void processInput();
 void renderGameOverAnimation();
 
 int initIngameScene(GLFWwindow *window) {
+  // initialize game/movement states
+
+  gameState = malloc(sizeof(struct GameState));
+
+  gameState->updateFallingBlock = false;
+  gameState->placeBlockNext = false;
+
+  gameState->gameOver = false;
+  gameState->polygonMode = false;
+
+  gameState->lineCount = 0;
+  gameState->score = 0;
+
+  gameState->pushdownPointCount = 0;
+
+  movementState = malloc(sizeof(struct MovementState));
+
+  movementState->leftPressed = false;
+  movementState->leftDasActive = false;
+
+  movementState->rightPressed = false;
+  movementState->rightDasActive = false;
+
+  movementState->softDropActive = false;
+  movementState->disableSoftDrop = false;
+
+  movementState->turnLeftPressed = false;
+  movementState->turnRightPressed = false;
+
+  movementState->entryDelayActive = false;
+
   ingameWindow = window;
 
   initGridContents();
   createFirstBlock();
-  setGameLevel(18);
+  setGameLevel(15);
 
   loadBlockTextureAtlas();
   loadStatisticsBlockTextureAtlas();
@@ -126,14 +130,14 @@ int initIngameScene(GLFWwindow *window) {
 
   // dynamic text
   float scoreNumberStartY = scoreTextStartY - DEFAULT_CHAR_HEIGHT - 0.025f;
-  scoreNumberVAO = createNumberVAO(6, score, scoreTextStartX, scoreNumberStartY,
-                                   DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
-                                   DEFAULT_CHAR_SPACING, true);
+  scoreNumberVAO = createNumberVAO(
+      6, gameState->score, scoreTextStartX, scoreNumberStartY,
+      DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING, true);
 
   float lineCountStartX = linesStartX + 0.45f;
-  lineNumberVAO = createNumberVAO(3, lineCount, lineCountStartX, linesStartY,
-                                  DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
-                                  DEFAULT_CHAR_SPACING, true);
+  lineNumberVAO = createNumberVAO(
+      3, gameState->lineCount, lineCountStartX, linesStartY, DEFAULT_CHAR_WIDTH,
+      DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING, true);
 
   float levelNumberStartY = levelTextStartY - DEFAULT_CHAR_HEIGHT - 0.01f;
   float levelNumberStartX =
@@ -187,30 +191,31 @@ void ingameRenderLoop() {
   while (!glfwWindowShouldClose(ingameWindow)) {
 
     if (glfwGetTime() - lastDropTime >= getDropTime()) {
-      if (!isDownClear(getCurrentBlock()) && !placeBlockNext &&
-          !entryDelayActive) {
-        placeBlockNext = true;
-        entryDelayActivationTime = glfwGetTime();
-        entryDelayActive = true;
-        updateFallingBlock = true;
+      if (!isDownClear(getCurrentBlock()) && !gameState->placeBlockNext &&
+          !movementState->entryDelayActive) {
+        gameState->placeBlockNext = true;
+        movementState->entryDelayActivationTime = glfwGetTime();
+        movementState->entryDelayActive = true;
+        gameState->updateFallingBlock = true;
 
-      } else if (placeBlockNext && glfwGetTime() - entryDelayActivationTime >=
-                                       ENTRY_DELAY_DURATION) {
+      } else if (gameState->placeBlockNext &&
+                 glfwGetTime() - movementState->entryDelayActivationTime >=
+                     ENTRY_DELAY_DURATION) {
         addBlockPositionsToGrid(getCurrentBlock());
         placeCurrentBlock();
-        placeBlockNext = false;
-        entryDelayActive = false;
-        updateFallingBlock = true;
-      } else if (!entryDelayActive) {
+        gameState->placeBlockNext = false;
+        movementState->entryDelayActive = false;
+        gameState->updateFallingBlock = true;
+      } else if (!movementState->entryDelayActive) {
         enableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
         moveY(1);
         lastDropTime = glfwGetTime();
       }
     }
 
-    if (updateFallingBlock) {
+    if (gameState->updateFallingBlock) {
       updateFallingBlockVAO();
-      updateFallingBlock = false;
+      gameState->updateFallingBlock = false;
     }
 
     processInput();
@@ -221,7 +226,7 @@ void ingameRenderLoop() {
     glfwSwapBuffers(ingameWindow);
     glfwPollEvents();
 
-    if (gameOver) {
+    if (gameState->gameOver) {
       renderGameOverAnimation();
       glfwSetWindowShouldClose(ingameWindow, 1);
     }
@@ -258,15 +263,15 @@ void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
 
     // make sure das can be enabled during the animation
     if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
-      leftDasActive = true;
+      movementState->leftDasActive = true;
     } else {
-      leftDasActive = false;
+      movementState->leftDasActive = false;
     }
 
     if (glfwGetKey(ingameWindow, GLFW_KEY_RIGHT) == GLFW_PRESS) {
-      rightDasActive = true;
+      movementState->rightDasActive = true;
     } else {
-      rightDasActive = false;
+      movementState->rightDasActive = false;
     }
 
     renderNormalSceneVAOs(scene);
@@ -329,6 +334,9 @@ void destroyIngameScene() {
   if (getCurrentBlock() != NULL) {
     free(getCurrentBlock());
   }
+
+  free(gameState);
+  free(movementState);
 }
 
 void placeCurrentBlock() {
@@ -342,11 +350,11 @@ void placeCurrentBlock() {
 
   if (!isBlockPositionValid(getCurrentBlock())) {
     // Game Over
-    gameOver = true;
+    gameState->gameOver = true;
   }
 
-  score += pushdownPointCount;
-  pushdownPointCount = 0;
+  gameState->score += gameState->pushdownPointCount;
+  gameState->pushdownPointCount = 0;
 
   if (linesCleared != NULL) {
     unsigned int moreLinesCleared = 0;
@@ -366,14 +374,14 @@ void placeCurrentBlock() {
 
     free(linesCleared);
 
-    score += calculateScore(moreLinesCleared, getCurrentLevel());
+    gameState->score += calculateScore(moreLinesCleared, getCurrentLevel());
 
-    lineCount += moreLinesCleared;
+    gameState->lineCount += moreLinesCleared;
 
     playSfx(moreLinesCleared < 4 ? SOUND_EFFECT_CLEAR_LINE
                                  : SOUND_EFFECT_FUHTRIS);
 
-    updateNumberVAO(lineNumberVAO, lineCount);
+    updateNumberVAO(lineNumberVAO, gameState->lineCount);
     disableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
     refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
 
@@ -383,17 +391,17 @@ void placeCurrentBlock() {
     free(linesCleared);
   }
 
-  updateNumberVAO(scoreNumberVAO, score);
+  updateNumberVAO(scoreNumberVAO, gameState->score);
 }
 void moveX(int dx) {
   moveFuhtramino(getCurrentBlock(), dx, 0);
   playSfx(SOUND_EFFECT_MOVE);
-  updateFallingBlock = true;
+  gameState->updateFallingBlock = true;
 }
 
 void moveY(int dy) {
   moveFuhtramino(getCurrentBlock(), 0, dy);
-  updateFallingBlock = true;
+  gameState->updateFallingBlock = true;
 }
 
 void processInput() {
@@ -402,9 +410,9 @@ void processInput() {
   }
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_ENTER) == GLFW_PRESS) {
-    polygonMode = !polygonMode;
+    gameState->polygonMode = !gameState->polygonMode;
 
-    if (polygonMode) {
+    if (gameState->polygonMode) {
       glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     } else {
       glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
@@ -412,109 +420,115 @@ void processInput() {
   }
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
-    if (!leftPressed && !entryDelayActive) {
+    if (!movementState->leftPressed && !movementState->entryDelayActive) {
       if (isLeftClear(getCurrentBlock())) {
         moveX(-1);
       }
-      leftPressed = true;
-      leftPressTime = glfwGetTime();
-    } else if (!leftDasActive) {
+      movementState->leftPressed = true;
+      movementState->leftPressTime = glfwGetTime();
+    } else if (!movementState->leftDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - leftPressTime >= DAS_DELAY || entryDelayActive ||
-          !isLeftClear(getCurrentBlock())) {
-        leftDasActive = true;
-        leftPressTime = currentTime;
+      if (currentTime - movementState->leftPressTime >= DAS_DELAY ||
+          movementState->entryDelayActive || !isLeftClear(getCurrentBlock())) {
+        movementState->leftDasActive = true;
+        movementState->leftPressTime = currentTime;
       }
     }
 
-    if (leftDasActive && !entryDelayActive) {
-      if ((glfwGetTime() - leftPressTime >= DAS_BETWEEN) &&
+    if (movementState->leftDasActive && !movementState->entryDelayActive) {
+      if ((glfwGetTime() - movementState->leftPressTime >= DAS_BETWEEN) &&
           isLeftClear(getCurrentBlock())) {
         moveX(-1);
-        leftPressTime = glfwGetTime();
+        movementState->leftPressTime = glfwGetTime();
       }
     }
   } else {
-    leftPressed = false;
-    leftDasActive = false;
+    movementState->leftPressed = false;
+    movementState->leftDasActive = false;
   }
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_RIGHT) == GLFW_PRESS) {
-    if (!rightPressed && !entryDelayActive) {
+    if (!movementState->rightPressed && !movementState->entryDelayActive) {
       if (isRightClear(getCurrentBlock())) {
         moveX(1);
       }
-      rightPressed = true;
-      rightPressTime = glfwGetTime();
-    } else if (!rightDasActive) {
+      movementState->rightPressed = true;
+      movementState->rightPressTime = glfwGetTime();
+    } else if (!movementState->rightDasActive) {
       const double currentTime = glfwGetTime();
-      if (currentTime - rightPressTime >= DAS_DELAY || entryDelayActive ||
-          !isRightClear(getCurrentBlock())) {
-        rightDasActive = true;
-        rightPressTime = currentTime;
+      if (currentTime - movementState->rightPressTime >= DAS_DELAY ||
+          movementState->entryDelayActive || !isRightClear(getCurrentBlock())) {
+        movementState->rightDasActive = true;
+        movementState->rightPressTime = currentTime;
       }
     }
 
-    if (rightDasActive && !entryDelayActive) {
-      if ((glfwGetTime() - rightPressTime >= DAS_BETWEEN) &&
+    if (movementState->rightDasActive && !movementState->entryDelayActive) {
+      if ((glfwGetTime() - movementState->rightPressTime >= DAS_BETWEEN) &&
           isRightClear(getCurrentBlock())) {
         moveX(1);
-        rightPressTime = glfwGetTime(); // reset the time for the next shift
+        movementState->rightPressTime =
+            glfwGetTime(); // reset the time for the next shift
       }
     }
   } else {
-    rightPressed = false;
-    rightDasActive = false;
+    movementState->rightPressed = false;
+    movementState->rightDasActive = false;
   }
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_DOWN) == GLFW_PRESS) {
-    if (!softDropActive && !disableSoftDrop && isDownClear(getCurrentBlock())) {
+    if (!movementState->softDropActive && !movementState->disableSoftDrop &&
+        isDownClear(getCurrentBlock())) {
       moveY(1);
-      softDropActive = true;
-      softDropPressTime = glfwGetTime();
-      pushdownPointCount++;
+      movementState->softDropActive = true;
+      movementState->softDropPressTime = glfwGetTime();
+      gameState->pushdownPointCount++;
 
-    } else if (glfwGetTime() - softDropPressTime >= SOFT_DROP_DELAY &&
-               isDownClear(getCurrentBlock()) && !disableSoftDrop) {
+    } else if (glfwGetTime() - movementState->softDropPressTime >=
+                   SOFT_DROP_DELAY &&
+               isDownClear(getCurrentBlock()) &&
+               !movementState->disableSoftDrop) {
       moveY(1);
-      softDropPressTime = glfwGetTime();
-      pushdownPointCount++;
-    } else if (!isDownClear(getCurrentBlock()) && !entryDelayActive) {
-      placeBlockNext = true;
-      entryDelayActivationTime = glfwGetTime();
+      movementState->softDropPressTime = glfwGetTime();
+      gameState->pushdownPointCount++;
+    } else if (!isDownClear(getCurrentBlock()) &&
+               !movementState->entryDelayActive) {
+      gameState->placeBlockNext = true;
+      movementState->entryDelayActivationTime = glfwGetTime();
 
-      entryDelayActive = true;
-      updateFallingBlock = true;
-      disableSoftDrop = true; // disable soft drop until the block is placed
+      movementState->entryDelayActive = true;
+      gameState->updateFallingBlock = true;
+      movementState->disableSoftDrop =
+          true; // disable soft drop until the block is placed
     }
   } else {
-    softDropActive = false;
-    disableSoftDrop = false;
+    movementState->softDropActive = false;
+    movementState->disableSoftDrop = false;
   }
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_X) == GLFW_PRESS) {
     // Rotate the block clockwise
-    if (!turnLeftPressed && canRotateRight(getCurrentBlock()) &&
-        !entryDelayActive) {
+    if (!movementState->turnLeftPressed && canRotateRight(getCurrentBlock()) &&
+        !movementState->entryDelayActive) {
       turnFuhtraminoLeft(getCurrentBlock());
-      updateFallingBlock = true;
-      turnLeftPressed = true;
+      gameState->updateFallingBlock = true;
+      movementState->turnLeftPressed = true;
       playSfx(SOUND_EFFECT_ROTATE);
     }
   } else {
-    turnLeftPressed = false;
+    movementState->turnLeftPressed = false;
   }
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_Z) == GLFW_PRESS) {
     // Rotate the block counter-clockwise
-    if (!turnRightPressed && canRotateLeft(getCurrentBlock()) &&
-        !entryDelayActive) {
+    if (!movementState->turnRightPressed && canRotateLeft(getCurrentBlock()) &&
+        !movementState->entryDelayActive) {
       turnFuhtraminoRight(getCurrentBlock());
-      updateFallingBlock = true;
-      turnRightPressed = true;
+      gameState->updateFallingBlock = true;
+      movementState->turnRightPressed = true;
       playSfx(SOUND_EFFECT_ROTATE);
     }
   } else {
-    turnRightPressed = false;
+    movementState->turnRightPressed = false;
   }
 }

@@ -5,6 +5,7 @@
 
 #include "../scene.h"
 #include <GLFW/glfw3.h>
+#include <stdbool.h>
 
 #define ENTRY_DELAY_DURATION (10.0f / 60.0f)
 #define DAS_BETWEEN (6.0f / 60.0f)
@@ -12,6 +13,43 @@
 #define SOFT_DROP_DELAY (2.0f / 60.0f)
 #define LINE_CLEAR_ANIMATION_TIME_STEP (3.0f / 60.0f)
 #define GAME_OVER_ANIMATION_TIME_STEP (4.0f / 60.0f)
+
+struct GameState {
+  unsigned int score;
+  unsigned int level;
+  unsigned int lineCount;
+  unsigned int pushdownPointCount;
+
+  double lastDropTime;
+
+  bool gameOver;
+  bool paused;
+
+  bool updateFallingBlock;
+  bool placeBlockNext;
+
+  bool polygonMode;
+};
+
+struct MovementState {
+  double leftPressTime;
+  bool leftPressed;
+  bool leftDasActive;
+
+  double rightPressTime;
+  bool rightPressed;
+  bool rightDasActive;
+
+  double softDropPressTime;
+  bool softDropActive;
+  bool disableSoftDrop;
+
+  double entryDelayActivationTime;
+  bool entryDelayActive;
+
+  bool turnLeftPressed;
+  bool turnRightPressed;
+};
 
 int initIngameScene(GLFWwindow *window);
 void ingameRenderLoop();
