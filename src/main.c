@@ -9,6 +9,7 @@
 #include <stdio.h>
 
 GLFWwindow *window;
+struct VAO *backdropVAO;
 
 int init();
 
@@ -19,7 +20,7 @@ int main() {
     return -1;
   }
 
-  initIngameScene(window);
+  initIngameScene(window, backdropVAO);
   ingameRenderLoop();
   destroyIngameScene();
 
@@ -56,8 +57,11 @@ int init() {
 
   // intiate global elements
   loadTextAtlas();
-  loadBackdrop();
   initAudio();
+  loadBackdrop();
+
+  backdropVAO = createBackdropVAO();
+  selectBackdropSprite(BACKDROP_INGAME, backdropVAO);
 
   return 0;
 }
@@ -66,6 +70,7 @@ int quitProgram() {
   glfwDestroyWindow(window);
   glfwTerminate();
   destroyBackdrop();
+  destroyVAO(backdropVAO);
   destroyTextAtlas();
   destroyAudio();
   return 0;

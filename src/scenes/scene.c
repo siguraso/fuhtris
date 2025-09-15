@@ -40,6 +40,20 @@ void addColoredVAOToScene(struct Scene *scene, struct VAO *coloredVAO) {
   scene->currentColoredVAOIndex++;
 }
 
+void removeVAOFromScene(struct Scene *scene, int index) {
+  // Check if index is valid
+  if (index < 0 || index >= scene->currentVAOIndex) {
+    return;
+  }
+
+  // Shift VAOs to fill the gap
+  for (int i = index; i < scene->vaoCount - 1; i++) {
+    scene->vao[i] = scene->vao[i + 1];
+  }
+
+  scene->vaoCount--;
+}
+
 void destroyScene(struct Scene *scene) {
   if (scene == NULL) {
     printf("Warning: Attempted to destroy NULL scene\n");

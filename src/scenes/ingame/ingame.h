@@ -51,7 +51,7 @@ struct MovementState {
   bool turnRightPressed;
 };
 
-int initIngameScene(GLFWwindow *window);
+int initIngameScene(GLFWwindow *window, struct VAO *backdropVAO);
 void ingameRenderLoop();
 void destroyIngameScene();
 

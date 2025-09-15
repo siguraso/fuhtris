@@ -43,7 +43,7 @@ void processInput();
 
 void renderGameOverAnimation();
 
-int initIngameScene(GLFWwindow *window) {
+int initIngameScene(GLFWwindow *window, struct VAO *backdropVAO) {
   // initialize game/movement states
 
   gameState = malloc(sizeof(struct GameState));
@@ -85,8 +85,6 @@ int initIngameScene(GLFWwindow *window) {
   loadStatisticsBlockTextureAtlas();
 
   // create vaos
-
-  struct VAO *backdropVAO = createBackdropVAO();
 
   // static text
   struct StaticTextVAO *staticTextVAO =
@@ -323,6 +321,8 @@ void destroyIngameScene() {
 
   // textures
   destroyBlockTextureAtlas();
+
+  removeVAOFromScene(scene, 0); // remove backdrop vao from scene
 
   destroyScene(scene);
   destroyRenderer();

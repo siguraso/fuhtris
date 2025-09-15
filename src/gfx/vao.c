@@ -53,7 +53,7 @@ void initVAO(struct VAO *vao, struct BO *vertexBuffer, struct BO *indexBuffer,
 
   // Set vertex attributes here (e.g., position, normals, texture coords)
 
-  // Bind index buffer
+  // Bind index buff
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer->id);
 
   vao->indexCount = indexCount;     // Set the index count for the VAO

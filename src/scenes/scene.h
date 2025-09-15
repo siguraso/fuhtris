@@ -18,6 +18,8 @@ struct Scene {
 
 struct Scene *createScene(int vaoCount, int coloredVAOCount);
 void addVAOToScene(struct Scene *scene, struct VAO *vao);
+void removeVAOFromScene(struct Scene *scene,
+                        int index); // remove from vao array, wont free it
 void addColoredVAOToScene(struct Scene *scene, struct VAO *coloredVAO);
 void destroyScene(struct Scene *scene);
 

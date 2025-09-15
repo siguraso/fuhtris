@@ -55,7 +55,6 @@ struct BO *createBO(enum BufferObjectType type, bool isDynamic) {
 
   bo->type = type;
   bo->isDynamic = isDynamic;
-  bo->size = 0;
 
   return bo;
 }

@@ -5,28 +5,67 @@
 #include <glad/glad.h>
 #include <stdlib.h>
 
-// remove
-#include <stdio.h>
-
 struct TextureAtlas *backdropTextureAtlas;
+
+struct BO *vbo;
 
 void loadBackdrop() {
   int rows = 1;
-  int cols = 1;
+  int cols = 2;
   int spriteWidth = 256;
   int spriteHeight = 240;
 
   backdropTextureAtlas =
-      createTextureAtlas("src/resources/textures/ingame_backdrop.jpg", rows,
-                         cols, spriteWidth, spriteHeight, 0, 0);
+      createTextureAtlas("src/resources/textures/backdrop.jpg", rows, cols,
+                         spriteWidth, spriteHeight, 0, 0);
 }
 
 struct VAO *createBackdropVAO() {
 
-  float *vertices = malloc(4 * 4 * sizeof(float));
-  unsigned int *indices = malloc(6 * sizeof(unsigned int));
+  float *indices = malloc(sizeof(float) * 6);
 
   float *textureCoords = calculateTextureCoords(backdropTextureAtlas, 0);
+
+  // indices
+  indices[0] = 0;
+  indices[1] = 1;
+  indices[2] = 3;
+
+  indices[3] = 1;
+  indices[4] = 2;
+  indices[5] = 3;
+
+  struct VAO *vao = createVAO();
+
+  struct BO *indexBuffer = createBO(INDEX_BUFFER, true);
+  initBOData(indexBuffer, indices, sizeof(unsigned int) * 6);
+
+  vbo = createBO(VERTEX_BUFFER, true);
+  initBOData(vbo, NULL, sizeof(float) * 16);
+
+  bindVAO(vao);
+
+  // attribute pointers
+  glEnableVertexAttribArray(0); // position
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
+
+  glEnableVertexAttribArray(1); // texture coords
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                        (void *)(2 * sizeof(float)));
+
+  initVAO(vao, vbo, indexBuffer, backdropTextureAtlas, 6);
+
+  glBindVertexArray(0);
+
+  free(indexBuffer);
+
+  return vao;
+}
+
+void selectBackdropSprite(BACKDROP_SPRITE sprite, struct VAO *backdropVAO) {
+  float *textureCoords = calculateTextureCoords(backdropTextureAtlas, sprite);
+
+  float *vertices = malloc(sizeof(float) * 16);
 
   vertices[0] = -1.0f;
   vertices[1] = 1.0f;
@@ -48,46 +87,11 @@ struct VAO *createBackdropVAO() {
   vertices[14] = textureCoords[0];
   vertices[15] = textureCoords[3];
 
-  // indices
-  indices[0] = 0;
-  indices[1] = 1;
-  indices[2] = 3;
+  bindVAO(backdropVAO);
 
-  indices[3] = 1;
-  indices[4] = 2;
-  indices[5] = 3;
+  updateBOData(vbo, vertices, sizeof(float) * 16);
 
-  struct VAO *vao;
-
-  struct BO *bo = createBO(VERTEX_BUFFER, false);
-  initBOData(bo, vertices, sizeof(float) * 4 * 4);
-
-  struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
-  initBOData(indexBuffer, indices, sizeof(unsigned int) * 6);
-
-  vao = createVAO();
-
-  bindVAO(vao);
-
-  // attribute pointers
-  glEnableVertexAttribArray(0); // position
-  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
-
-  glEnableVertexAttribArray(1); // texture coords
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
-                        (void *)(2 * sizeof(float)));
-
-  initVAO(vao, bo, indexBuffer, backdropTextureAtlas, 6);
-
-  glBindVertexArray(0);
-
-  free(vertices);
-  free(indices);
   free(textureCoords);
-  free(bo);
-  free(indexBuffer);
-
-  return vao;
 }
 
 void destroyBackdrop() {
