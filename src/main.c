@@ -4,6 +4,7 @@
 #include "globalelements/backdrop.h"
 #include "globalelements/text.h"
 #include "scenes/ingame/ingame.h"
+#include "scenes/levelselect/levelselect.h"
 #include "sfx/sound.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
@@ -20,8 +21,12 @@ int main() {
     return -1;
   }
 
-  initIngameScene(window, backdropVAO);
-  ingameRenderLoop();
+  // initIngameScene(window, backdropVAO);
+  // ingameRenderLoop();
+
+  initLevelSelectScene(window, backdropVAO);
+  levelSelectRenderLoop();
+
   destroyIngameScene();
 
   quitProgram();
