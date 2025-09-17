@@ -15,6 +15,7 @@ struct Scene *createScene(int vaoCount, int coloredVAOCount) {
   scene->vaoCount = vaoCount;
   scene->coloredVAOCount = coloredVAOCount;
   scene->currentVAOIndex = 0;
+  scene->currentColoredVAOIndex = 0;
 
   return scene;
 }
@@ -51,7 +52,9 @@ void removeVAOFromScene(struct Scene *scene, int index) {
     scene->vao[i] = scene->vao[i + 1];
   }
 
-  scene->vaoCount--;
+  scene->vao[scene->currentVAOIndex - 1] = (struct VAO){0};
+
+  scene->currentVAOIndex--;
 }
 
 void destroyScene(struct Scene *scene) {

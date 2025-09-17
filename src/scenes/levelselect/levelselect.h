@@ -8,13 +8,16 @@
 #include <GLFW/glfw3.h>
 
 #define LEVEL_LABEL_START_X (57.0f - 128.0f) / 128.0f
-#define LEVEL_LABEL_START_Y 0.1f
+#define LEVEL_LABEL_START_Y 0.273f
+
+#define LEVEL_LABEL_SPACING_X 0.125f
+#define LEVEL_LABEL_SPACING_Y 0.14f
 
 struct LevelSelectState {
   int currentSelected;
 };
 
-int initLevelSelectScene(GLFWwindow *window, struct VAO *backdropVAO);
+int initLevelSelectScene(GLFWwindow *window);
 
 void levelSelectRenderLoop();
 void destroyLevelSelectScene();

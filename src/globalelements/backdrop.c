@@ -7,7 +7,7 @@
 
 struct TextureAtlas *backdropTextureAtlas;
 
-struct BO *vbo;
+struct VAO *backdropVAO;
 
 void loadBackdrop() {
   int rows = 1;
@@ -20,11 +20,9 @@ void loadBackdrop() {
                          spriteWidth, spriteHeight, 0, 0);
 }
 
-struct VAO *createBackdropVAO() {
+void createBackdropVAO() {
 
-  float *indices = malloc(sizeof(float) * 6);
-
-  float *textureCoords = calculateTextureCoords(backdropTextureAtlas, 0);
+  unsigned int *indices = malloc(sizeof(float) * 6);
 
   // indices
   indices[0] = 0;
@@ -35,15 +33,15 @@ struct VAO *createBackdropVAO() {
   indices[4] = 2;
   indices[5] = 3;
 
-  struct VAO *vao = createVAO();
+  backdropVAO = createVAO();
 
   struct BO *indexBuffer = createBO(INDEX_BUFFER, true);
   initBOData(indexBuffer, indices, sizeof(unsigned int) * 6);
 
-  vbo = createBO(VERTEX_BUFFER, true);
+  struct BO *vbo = createBO(VERTEX_BUFFER, true);
   initBOData(vbo, NULL, sizeof(float) * 16);
 
-  bindVAO(vao);
+  bindVAO(backdropVAO);
 
   // attribute pointers
   glEnableVertexAttribArray(0); // position
@@ -53,16 +51,12 @@ struct VAO *createBackdropVAO() {
   glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
                         (void *)(2 * sizeof(float)));
 
-  initVAO(vao, vbo, indexBuffer, backdropTextureAtlas, 6);
+  initVAO(backdropVAO, vbo, indexBuffer, backdropTextureAtlas, 6);
 
   glBindVertexArray(0);
-
-  free(indexBuffer);
-
-  return vao;
 }
 
-void selectBackdropSprite(BACKDROP_SPRITE sprite, struct VAO *backdropVAO) {
+void selectBackdropSprite(BACKDROP_SPRITE sprite) {
   float *textureCoords = calculateTextureCoords(backdropTextureAtlas, sprite);
 
   float *vertices = malloc(sizeof(float) * 16);
@@ -89,12 +83,19 @@ void selectBackdropSprite(BACKDROP_SPRITE sprite, struct VAO *backdropVAO) {
 
   bindVAO(backdropVAO);
 
-  updateBOData(vbo, vertices, sizeof(float) * 16);
+  updateBOData(backdropVAO->vertexBuffer, vertices, sizeof(float) * 16);
 
   free(textureCoords);
 }
 
 void destroyBackdrop() {
+  destroyVAO(backdropVAO);
+  backdropVAO = NULL;
+
   destroyTextureAtlas(backdropTextureAtlas);
   backdropTextureAtlas = NULL;
+}
+
+struct VAO *getBackdropVAO() {
+  return backdropVAO;
 }

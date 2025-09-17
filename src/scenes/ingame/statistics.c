@@ -9,9 +9,6 @@ int counts[7] = {0, 0, 0, 0, 0, 0, 0}; // corresponding to their enum values
 
 struct TextureAtlas *statisticsBlockTexture = NULL;
 
-// the red color of the stat numbers
-float redCharColor[] = {181.0f / 255.0f, 48.0f / 255.0f, 32.0f / 255.0f};
-
 struct VAO *createStatisticsNumberVAO(unsigned int firstBlockType) {
   struct VAO *vao = createVAO();
 
@@ -55,8 +52,7 @@ struct VAO *createStatisticsNumberVAO(unsigned int firstBlockType) {
 
     float *vertices = getColoredTextVertices(
         text, startX, startY, DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
-        DEFAULT_CHAR_SPACING, redCharColor[0], redCharColor[1],
-        redCharColor[2]);
+        DEFAULT_CHAR_SPACING, DEFAULT_RED_R, DEFAULT_RED_G, DEFAULT_RED_B);
 
     updateBODataFromOffset(vao->vertexBuffer, vertices, PIECE_NUMBER_STRIDE,
                            offset);
@@ -132,7 +128,7 @@ void incrementStatistic(struct VAO *vao, FuhType type) {
 
   float *vertices = getColoredTextVertices(
       text, startX, startY, DEFAULT_CHAR_WIDTH, DEFAULT_CHAR_HEIGHT,
-      DEFAULT_CHAR_SPACING, redCharColor[0], redCharColor[1], redCharColor[2]);
+      DEFAULT_CHAR_SPACING, DEFAULT_RED_R, DEFAULT_RED_G, DEFAULT_RED_B);
 
   const size_t offset = type * (PIECE_NUMBER_STRIDE);
 

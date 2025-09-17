@@ -43,7 +43,7 @@ void processInput();
 
 void renderGameOverAnimation();
 
-int initIngameScene(GLFWwindow *window, struct VAO *backdropVAO) {
+int initIngameScene(GLFWwindow *window) {
   // initialize game/movement states
 
   gameState = malloc(sizeof(struct GameState));
@@ -88,7 +88,7 @@ int initIngameScene(GLFWwindow *window, struct VAO *backdropVAO) {
 
   // static text
   struct StaticTextVAO *staticTextVAO =
-      createStaticTextVAO(4 + 5 + 5 + 5 + 6 + 1);
+      createStaticTextVAO(4 + 5 + 5 + 5 + 6 + 1, false);
 
   const float nextStartX = 0.505f;
   const float nextStartY = 0.13f;
@@ -158,7 +158,7 @@ int initIngameScene(GLFWwindow *window, struct VAO *backdropVAO) {
   scene = createScene(9, 1);
   // in the correct order so that the backdrop is rendered first
 
-  addVAOToScene(scene, backdropVAO);
+  addVAOToScene(scene, getBackdropVAO());
   addVAOToScene(scene, statisticsBlockVAO);
   // text
   addVAOToScene(scene, staticTextVAO->vao);

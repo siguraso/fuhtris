@@ -14,6 +14,10 @@
 #define DEFAULT_CHAR_WIDTH 0.051f
 #define DEFAULT_CHAR_SPACING 0.01f
 
+#define DEFAULT_RED_R 181.0f / 255.0f
+#define DEFAULT_RED_G 48.0f / 255.0f
+#define DEFAULT_RED_B 32.0f / 255.0f
+
 #include <stdbool.h>
 #include <stdlib.h>
 
@@ -47,12 +51,20 @@ struct TextVAO *createNumberVAO(const int digits, const int value,
                                 const float charSpacing, bool isDynamic);
 
 struct StaticTextVAO *
-createStaticTextVAO(size_t charsAmount); // the amount of characters in the VAO
+createStaticTextVAO(size_t charsAmount,
+                    bool isColored); // the amount of characters in the VAO
 
 void addTextToStaticVAO(struct StaticTextVAO *staticTextVAO, const char *text,
                         const float startX, const float startY,
                         const float width, const float height,
                         const float charSpacing);
+
+void addColoredTextToStaticVAO(struct StaticTextVAO *staticTextVAO,
+                               const char *text, const float startX,
+                               const float startY, const float width,
+                               const float height, const float charSpacing,
+                               const float red, const float green,
+                               const float blue);
 
 void updateNumberVAO(struct TextVAO *vao, int value);
 

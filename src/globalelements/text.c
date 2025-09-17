@@ -263,7 +263,7 @@ float *getColoredTextVertices(const char *text, const float startX,
   return vertices;
 }
 
-struct StaticTextVAO *createStaticTextVAO(size_t charsAmount) {
+struct StaticTextVAO *createStaticTextVAO(size_t charsAmount, bool isColored) {
 
   unsigned int *indices = malloc(charsAmount * 6 * sizeof(unsigned int));
 
@@ -283,7 +283,9 @@ struct StaticTextVAO *createStaticTextVAO(size_t charsAmount) {
   struct BO *indexBuffer = createBO(INDEX_BUFFER, false);
   initBOData(indexBuffer, indices, indicesSize);
 
-  const size_t verticesSize = charsAmount * 16 * sizeof(float);
+  int verticesPerChar = isColored ? 28 : 16;
+
+  const size_t verticesSize = charsAmount * verticesPerChar * sizeof(float);
   float *dummyVertices = malloc(verticesSize);
   struct BO *vertexBuffer = createBO(VERTEX_BUFFER, false);
   initBOData(vertexBuffer, dummyVertices, verticesSize);
@@ -300,12 +302,29 @@ struct StaticTextVAO *createStaticTextVAO(size_t charsAmount) {
 
   bindVAO(staticTextVAO->vao);
 
-  glEnableVertexAttribArray(0); // Position attribute
-  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
+  if (!isColored) {
 
-  glEnableVertexAttribArray(1); // Texture coordinate attribute
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
-                        (void *)(2 * sizeof(float)));
+    glEnableVertexAttribArray(0); // Position attribute
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                          (void *)0);
+
+    glEnableVertexAttribArray(1); // Texture coordinate attribute
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                          (void *)(2 * sizeof(float)));
+  } else {
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                          (void *)0);
+
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                          (void *)(2 * sizeof(float)));
+
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                          (void *)(4 * sizeof(float)));
+  }
 
   glBindVertexArray(0);
 
@@ -329,6 +348,33 @@ void addTextToStaticVAO(struct StaticTextVAO *staticTextVAO, const char *text,
 
   float *textVertices =
       getTextVertices(text, startX, startY, width, height, charSpacing);
+  updateBODataFromOffset(staticTextVAO->vao->vertexBuffer, textVertices,
+                         verticesSize, offset);
+
+  staticTextVAO->charsAdded += charsToAdd;
+
+  glBindVertexArray(0);
+
+  free(textVertices);
+}
+
+void addColoredTextToStaticVAO(struct StaticTextVAO *staticTextVAO,
+                               const char *text, const float startX,
+                               const float startY, const float width,
+                               const float height, const float charSpacing,
+                               const float red, const float green,
+                               const float blue) {
+
+  bindVAO(staticTextVAO->vao);
+
+  size_t charsToAdd = strlen(text);
+
+  size_t offset = staticTextVAO->charsAdded * 28 * sizeof(float);
+  size_t verticesSize = charsToAdd * 28 * sizeof(float);
+
+  float *textVertices = getColoredTextVertices(
+      text, startX, startY, width, height, charSpacing, red, green, blue);
+
   updateBODataFromOffset(staticTextVAO->vao->vertexBuffer, textVertices,
                          verticesSize, offset);
 
