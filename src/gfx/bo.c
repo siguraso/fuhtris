@@ -28,6 +28,7 @@ void destroyBO(struct BO *bo) {
   if (bo->id != 0) {
     glDeleteBuffers(1, &bo->id);
   }
+
   free(bo);
 }
 

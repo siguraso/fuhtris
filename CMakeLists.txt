@@ -35,6 +35,7 @@ set(SOURCES
     src/scenes/ingame/block.c
     src/scenes/ingame/statistics.c
     src/scenes/levelselect/levelselect.c
+    src/scenes/levelselect/cursor.c
 )
 
 add_executable(fuhtris ${SOURCES})

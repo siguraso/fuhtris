@@ -3,6 +3,7 @@
 #include "../../globalelements/backdrop.h"
 #include "../../globalelements/text.h"
 #include "../scene.h"
+#include "cursor.h"
 #include <stdio.h>
 
 struct LevelSelectState *state;
@@ -12,7 +13,7 @@ GLFWwindow *ingameWindow;
 struct Scene *scene;
 
 int initLevelSelectScene(GLFWwindow *window) {
-  scene = createScene(1, 1);
+  scene = createScene(1, 2);
   state = malloc(sizeof(struct LevelSelectState));
   state->currentSelected = 0;
 
@@ -33,9 +34,12 @@ int initLevelSelectScene(GLFWwindow *window) {
         DEFAULT_RED_G, DEFAULT_RED_B);
   }
 
+  struct VAO *cursorVAO = createCursorVAO();
+
   addVAOToScene(scene, getBackdropVAO());
 
   addColoredVAOToScene(scene, levelNums->vao);
+  addColoredVAOToScene(scene, cursorVAO);
 
   if (glGetError() != GL_NO_ERROR) {
     return -1;
