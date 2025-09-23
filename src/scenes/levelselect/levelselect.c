@@ -7,15 +7,27 @@
 #include <stdio.h>
 
 struct LevelSelectState *state;
+struct InputState *inputState;
 
 GLFWwindow *ingameWindow;
 
 struct Scene *scene;
 
+void processLevelSelectInput();
+
 int initLevelSelectScene(GLFWwindow *window) {
   scene = createScene(1, 2);
+
   state = malloc(sizeof(struct LevelSelectState));
   state->currentSelected = 0;
+
+  inputState = malloc(sizeof(struct InputState));
+  inputState->upPressed = false;
+  inputState->downPressed = false;
+  inputState->leftPressed = false;
+  inputState->rightPressed = false;
+  inputState->enterPressed = false;
+  inputState->xPressed = false;
 
   ingameWindow = window;
 
@@ -38,8 +50,8 @@ int initLevelSelectScene(GLFWwindow *window) {
 
   addVAOToScene(scene, getBackdropVAO());
 
-  addColoredVAOToScene(scene, levelNums->vao);
   addColoredVAOToScene(scene, cursorVAO);
+  addColoredVAOToScene(scene, levelNums->vao);
 
   if (glGetError() != GL_NO_ERROR) {
     return -1;
@@ -51,11 +63,55 @@ int initLevelSelectScene(GLFWwindow *window) {
 void levelSelectRenderLoop() {
   while (!glfwWindowShouldClose(ingameWindow)) {
 
+    processLevelSelectInput();
+
     renderNormalSceneVAOs(scene);
     renderColoredSceneVAOs(scene);
 
     glfwSwapBuffers(ingameWindow);
     glfwPollEvents();
+  }
+}
+
+void processLevelSelectInput() {
+  if (glfwGetKey(ingameWindow, GLFW_KEY_UP) == GLFW_PRESS) {
+    if (state->currentSelected > 4 && !inputState->upPressed) {
+      state->currentSelected -= 5;
+      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      inputState->upPressed = true;
+    }
+  } else {
+    inputState->upPressed = false;
+  }
+
+  if (glfwGetKey(ingameWindow, GLFW_KEY_DOWN)) {
+    if (state->currentSelected < 5 && !inputState->downPressed) {
+      state->currentSelected += 5;
+      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      inputState->downPressed = true;
+    }
+  } else {
+    inputState->downPressed = false;
+  }
+
+  if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
+    if (state->currentSelected % 5 != 0 && !inputState->leftPressed) {
+      state->currentSelected -= 1;
+      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      inputState->leftPressed = true;
+    }
+  } else {
+    inputState->leftPressed = false;
+  }
+
+  if (glfwGetKey(ingameWindow, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+    if (state->currentSelected % 5 != 4 && !inputState->rightPressed) {
+      state->currentSelected += 1;
+      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      inputState->rightPressed = true;
+    }
+  } else {
+    inputState->rightPressed = false;
   }
 }
 

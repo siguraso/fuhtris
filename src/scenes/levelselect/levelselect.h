@@ -2,8 +2,8 @@
 #define LEVELSELECT_H
 
 #include "../../gfx/vao.h"
-
 #include <glad/glad.h>
+#include <stdbool.h>
 
 #include <GLFW/glfw3.h>
 
@@ -15,6 +15,15 @@
 
 struct LevelSelectState {
   int currentSelected;
+};
+
+struct InputState {
+  bool upPressed;
+  bool downPressed;
+  bool leftPressed;
+  bool rightPressed;
+  bool enterPressed;
+  bool xPressed;
 };
 
 int initLevelSelectScene(GLFWwindow *window);
