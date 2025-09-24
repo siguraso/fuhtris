@@ -43,7 +43,7 @@ void processInput();
 
 void renderGameOverAnimation();
 
-int initIngameScene(GLFWwindow *window) {
+int initIngameScene(GLFWwindow *window, int gameLevel) {
   // initialize game/movement states
 
   gameState = malloc(sizeof(struct GameState));
@@ -53,6 +53,8 @@ int initIngameScene(GLFWwindow *window) {
 
   gameState->gameOver = false;
   gameState->polygonMode = false;
+
+  gameState->returnToLevelSelect = false;
 
   gameState->lineCount = 0;
   gameState->score = 0;
@@ -79,7 +81,9 @@ int initIngameScene(GLFWwindow *window) {
 
   initGridContents();
   createFirstBlock();
-  setGameLevel(15);
+  setGameLevel(gameLevel);
+
+  selectBackdropSprite(BACKDROP_INGAME);
 
   loadBlockTextureAtlas();
   loadStatisticsBlockTextureAtlas();
@@ -186,7 +190,8 @@ void ingameRenderLoop() {
 
   double lastDropTime = glfwGetTime();
 
-  while (!glfwWindowShouldClose(ingameWindow)) {
+  while (!gameState->returnToLevelSelect &&
+         !glfwWindowShouldClose(ingameWindow)) {
 
     if (glfwGetTime() - lastDropTime >= getDropTime()) {
       if (!isDownClear(getCurrentBlock()) && !gameState->placeBlockNext &&
@@ -226,11 +231,9 @@ void ingameRenderLoop() {
 
     if (gameState->gameOver) {
       renderGameOverAnimation();
-      glfwSetWindowShouldClose(ingameWindow, 1);
+      gameState->returnToLevelSelect = true;
     }
   }
-
-  glfwTerminate();
 }
 
 void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
@@ -325,7 +328,6 @@ void destroyIngameScene() {
   removeVAOFromScene(scene, 0); // remove backdrop vao from scene
 
   destroyScene(scene);
-  destroyRenderer();
   destroyFallingBlockBuffer();
   destroyGridBlocksVAO();
   destroyGridContents();
@@ -333,6 +335,7 @@ void destroyIngameScene() {
   // Free the current block
   if (getCurrentBlock() != NULL) {
     free(getCurrentBlock());
+    setCurrentBlock(NULL);
   }
 
   free(gameState);
@@ -405,20 +408,6 @@ void moveY(int dy) {
 }
 
 void processInput() {
-  if (glfwGetKey(ingameWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-    glfwSetWindowShouldClose(ingameWindow, 1);
-  }
-
-  if (glfwGetKey(ingameWindow, GLFW_KEY_ENTER) == GLFW_PRESS) {
-    gameState->polygonMode = !gameState->polygonMode;
-
-    if (gameState->polygonMode) {
-      glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-    } else {
-      glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    }
-  }
-
   if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
     if (!movementState->leftPressed && !movementState->entryDelayActive) {
       if (isLeftClear(getCurrentBlock())) {

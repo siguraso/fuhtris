@@ -42,6 +42,7 @@ typedef struct {
 #include <stdbool.h>
 
 fuhtramino *getCurrentBlock();
+void setCurrentBlock(fuhtramino *block);
 void createFuhtramino(const int type);
 void createFirstFuhtramino();
 void turnFuhtraminoLeft(fuhtramino *block);

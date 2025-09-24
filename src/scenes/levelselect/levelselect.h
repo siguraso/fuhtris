@@ -28,7 +28,7 @@ struct InputState {
 
 int initLevelSelectScene(GLFWwindow *window);
 
-void levelSelectRenderLoop();
+int levelSelectRenderLoop();
 void destroyLevelSelectScene();
 
 #endif

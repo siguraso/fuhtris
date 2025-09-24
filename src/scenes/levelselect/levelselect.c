@@ -8,10 +8,11 @@
 
 struct LevelSelectState *state;
 struct InputState *inputState;
+struct Scene *scene;
 
 GLFWwindow *ingameWindow;
 
-struct Scene *scene;
+bool startGame = false;
 
 void processLevelSelectInput();
 
@@ -60,8 +61,8 @@ int initLevelSelectScene(GLFWwindow *window) {
   return 0;
 }
 
-void levelSelectRenderLoop() {
-  while (!glfwWindowShouldClose(ingameWindow)) {
+int levelSelectRenderLoop() {
+  while (!startGame && !glfwWindowShouldClose(ingameWindow)) {
 
     processLevelSelectInput();
 
@@ -71,6 +72,8 @@ void levelSelectRenderLoop() {
     glfwSwapBuffers(ingameWindow);
     glfwPollEvents();
   }
+
+  return state->currentSelected;
 }
 
 void processLevelSelectInput() {
@@ -112,6 +115,15 @@ void processLevelSelectInput() {
     }
   } else {
     inputState->rightPressed = false;
+  }
+
+  if (glfwGetKey(ingameWindow, GLFW_KEY_ENTER) == GLFW_PRESS) {
+    if (glfwGetKey(ingameWindow, GLFW_KEY_X) == GLFW_PRESS) {
+      startGame = true;
+      state->currentSelected += 10;
+    } else {
+      startGame = true;
+    }
   }
 }
 

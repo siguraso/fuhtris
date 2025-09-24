@@ -29,6 +29,8 @@ struct GameState {
   bool placeBlockNext;
 
   bool polygonMode;
+
+  bool returnToLevelSelect;
 };
 
 struct MovementState {
@@ -51,7 +53,7 @@ struct MovementState {
   bool turnRightPressed;
 };
 
-int initIngameScene(GLFWwindow *window);
+int initIngameScene(GLFWwindow *window, int gameLevel);
 void ingameRenderLoop();
 void destroyIngameScene();
 

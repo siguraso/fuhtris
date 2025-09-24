@@ -11,6 +11,10 @@ fuhtramino *getCurrentBlock() {
   return currentBlock;
 }
 
+void setCurrentBlock(fuhtramino *block) {
+  currentBlock = block;
+}
+
 void createFuhtramino(const int type) {
   // Free the previous block if it exists
   if (currentBlock != NULL) {

@@ -20,13 +20,19 @@ int main() {
     return -1;
   }
 
-  // initIngameScene(window);
-  // ingameRenderLoop();
-  // destroyIngameScene();
+  while (!glfwWindowShouldClose(window)) {
+    initLevelSelectScene(window);
+    int level = levelSelectRenderLoop();
+    destroyLevelSelectScene();
 
-  initLevelSelectScene(window);
-  levelSelectRenderLoop();
-  destroyLevelSelectScene();
+    if (glfwWindowShouldClose(window)) {
+      break;
+    }
+
+    initIngameScene(window, level);
+    ingameRenderLoop();
+    destroyIngameScene();
+  }
 
   quitProgram();
 
