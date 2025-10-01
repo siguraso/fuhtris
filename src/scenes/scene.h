@@ -6,8 +6,8 @@
 
 struct Scene {
   // VAOs and corresponding textures for rendering
-  struct VAO *vao;
-  struct VAO *coloredVAO;
+  struct VAO **vao;
+  struct VAO **coloredVAO;
 
   int vaoCount;
   int currentVAOIndex;

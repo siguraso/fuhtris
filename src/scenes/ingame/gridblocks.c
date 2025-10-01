@@ -9,14 +9,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-size_t vertexMemoryInUse = 0;
-size_t indexMemoryInUse = 0;
-size_t blocksPlaced = 0;
+size_t vertexMemoryInUse;
+size_t indexMemoryInUse;
+size_t blocksPlaced;
 
 struct BO *gridVertexBuffer;
 struct BO *gridIndexBuffer;
 
 struct VAO *createGridBlocksVAO() {
+
+  vertexMemoryInUse = 0;
+  indexMemoryInUse = 0;
+  blocksPlaced = 0;
 
   struct VAO *vao = createVAO();
 
@@ -50,7 +54,10 @@ struct VAO *createGridBlocksVAO() {
 
 void destroyGridBlocksVAO() {
   destroyBO(gridVertexBuffer);
+  gridVertexBuffer = NULL;
+
   destroyBO(gridIndexBuffer);
+  gridIndexBuffer = NULL;
 }
 
 void addCurrentBlockToGridVAO(struct VAO *vao) {

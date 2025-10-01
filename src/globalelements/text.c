@@ -392,3 +392,23 @@ struct TextureAtlas *getTextAtlas() {
   }
   return textAtlas;
 }
+
+void destroyTextVAO(struct TextVAO *textVAO) {
+  if (textVAO != NULL) {
+    if (textVAO->vao != NULL) {
+      destroyVAO(textVAO->vao);
+      textVAO->vao = NULL;
+    }
+    free(textVAO);
+  }
+}
+
+void destroyStaticTextVAO(struct StaticTextVAO *staticTextVAO) {
+  if (staticTextVAO != NULL) {
+    if (staticTextVAO->vao != NULL) {
+      destroyVAO(staticTextVAO->vao);
+      staticTextVAO->vao = NULL;
+    }
+    free(staticTextVAO);
+  }
+}

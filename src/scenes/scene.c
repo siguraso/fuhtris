@@ -27,7 +27,7 @@ void addVAOToScene(struct Scene *scene, struct VAO *vao) {
   }
 
   // Add the VAO and texture to the scene
-  scene->vao[scene->currentVAOIndex] = *vao;
+  scene->vao[scene->currentVAOIndex] = vao;
   scene->currentVAOIndex++;
 }
 
@@ -37,7 +37,7 @@ void addColoredVAOToScene(struct Scene *scene, struct VAO *coloredVAO) {
     return;
   }
 
-  scene->coloredVAO[scene->currentColoredVAOIndex] = *coloredVAO;
+  scene->coloredVAO[scene->currentColoredVAOIndex] = coloredVAO;
   scene->currentColoredVAOIndex++;
 }
 
@@ -52,7 +52,7 @@ void removeVAOFromScene(struct Scene *scene, int index) {
     scene->vao[i] = scene->vao[i + 1];
   }
 
-  scene->vao[scene->currentVAOIndex - 1] = (struct VAO){0};
+  scene->vao[scene->currentVAOIndex - 1] = (struct VAO *){0};
 
   scene->currentVAOIndex--;
 }
@@ -65,7 +65,7 @@ void destroyScene(struct Scene *scene) {
 
   for (int i = 0; i < scene->currentVAOIndex; i++) {
     printf("Destroying VAO with ID: %d\n", i);
-    destroyVAO(&scene->vao[i]);
+    destroyVAO(scene->vao[i]);
   }
 
   free(scene);

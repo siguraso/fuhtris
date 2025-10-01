@@ -64,9 +64,11 @@ void destroyVAO(struct VAO *vao) {
 
   if (vao->vertexBuffer != NULL) {
     destroyBO(vao->vertexBuffer);
+    vao->vertexBuffer = NULL;
   }
   if (vao->indexBuffer != NULL) {
     destroyBO(vao->indexBuffer);
+    vao->indexBuffer = NULL;
   }
 
   glDeleteVertexArrays(1, &vao->id);

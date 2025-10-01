@@ -12,15 +12,14 @@ struct Scene *scene;
 
 GLFWwindow *ingameWindow;
 
-bool startGame = false;
-
 void processLevelSelectInput();
 
 int initLevelSelectScene(GLFWwindow *window) {
-  scene = createScene(1, 2);
+  scene = createScene(2, 2);
 
   state = malloc(sizeof(struct LevelSelectState));
   state->currentSelected = 0;
+  state->startGame = false;
 
   inputState = malloc(sizeof(struct InputState));
   inputState->upPressed = false;
@@ -47,9 +46,18 @@ int initLevelSelectScene(GLFWwindow *window) {
         DEFAULT_RED_G, DEFAULT_RED_B);
   }
 
+  struct StaticTextVAO *staticText = createStaticTextVAO(11, false);
+
+  addTextToStaticVAO(staticText, "A-TYPE", -0.173f, 0.805f, DEFAULT_CHAR_WIDTH,
+                     DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING);
+
+  addTextToStaticVAO(staticText, "LEVEL", -0.43f, 0.47f, DEFAULT_CHAR_WIDTH,
+                     DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING);
+
   struct VAO *cursorVAO = createCursorVAO();
 
   addVAOToScene(scene, getBackdropVAO());
+  addVAOToScene(scene, staticText->vao);
 
   addColoredVAOToScene(scene, cursorVAO);
   addColoredVAOToScene(scene, levelNums->vao);
@@ -62,7 +70,7 @@ int initLevelSelectScene(GLFWwindow *window) {
 }
 
 int levelSelectRenderLoop() {
-  while (!startGame && !glfwWindowShouldClose(ingameWindow)) {
+  while (!state->startGame && !glfwWindowShouldClose(ingameWindow)) {
 
     processLevelSelectInput();
 
@@ -80,7 +88,7 @@ void processLevelSelectInput() {
   if (glfwGetKey(ingameWindow, GLFW_KEY_UP) == GLFW_PRESS) {
     if (state->currentSelected > 4 && !inputState->upPressed) {
       state->currentSelected -= 5;
-      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->upPressed = true;
     }
   } else {
@@ -90,7 +98,7 @@ void processLevelSelectInput() {
   if (glfwGetKey(ingameWindow, GLFW_KEY_DOWN)) {
     if (state->currentSelected < 5 && !inputState->downPressed) {
       state->currentSelected += 5;
-      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->downPressed = true;
     }
   } else {
@@ -100,7 +108,7 @@ void processLevelSelectInput() {
   if (glfwGetKey(ingameWindow, GLFW_KEY_LEFT) == GLFW_PRESS) {
     if (state->currentSelected % 5 != 0 && !inputState->leftPressed) {
       state->currentSelected -= 1;
-      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->leftPressed = true;
     }
   } else {
@@ -110,7 +118,7 @@ void processLevelSelectInput() {
   if (glfwGetKey(ingameWindow, GLFW_KEY_RIGHT) == GLFW_PRESS) {
     if (state->currentSelected % 5 != 4 && !inputState->rightPressed) {
       state->currentSelected += 1;
-      updateCursorVAO(&scene->coloredVAO[0], state->currentSelected);
+      updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->rightPressed = true;
     }
   } else {
@@ -119,10 +127,10 @@ void processLevelSelectInput() {
 
   if (glfwGetKey(ingameWindow, GLFW_KEY_ENTER) == GLFW_PRESS) {
     if (glfwGetKey(ingameWindow, GLFW_KEY_X) == GLFW_PRESS) {
-      startGame = true;
+      state->startGame = true;
       state->currentSelected += 10;
     } else {
-      startGame = true;
+      state->startGame = true;
     }
   }
 }

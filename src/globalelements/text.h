@@ -52,6 +52,9 @@ struct StaticTextVAO *
 createStaticTextVAO(size_t charsAmount,
                     bool isColored); // the amount of characters in the VAO
 
+void destroyTextVAO(struct TextVAO *textVAO);
+void destroyStaticTextVAO(struct StaticTextVAO *staticTextVAO);
+
 void addTextToStaticVAO(struct StaticTextVAO *staticTextVAO, const char *text,
                         const float startX, const float startY,
                         const float width, const float height,

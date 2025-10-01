@@ -97,8 +97,10 @@ void updateFallingBlockVAO() {
 }
 
 void destroyFallingBlockBuffer() {
-  destroyBO(vertexBuffer);
-  vertexBuffer = NULL;
+  if (vertexBuffer != NULL) {
+    destroyBO(vertexBuffer);
+    vertexBuffer = NULL;
+  }
 }
 
 void disableFallingBlockVAO(struct VAO *vao) {

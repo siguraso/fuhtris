@@ -33,7 +33,7 @@ void renderNormalSceneVAOs(struct Scene *scene) {
   glUseProgram(defaultShader->id);
 
   for (int i = 0; i < scene->currentVAOIndex; i++) {
-    struct VAO *vao = &scene->vao[i];
+    struct VAO *vao = scene->vao[i];
 
     bindVAO(vao);
     glActiveTexture(GL_TEXTURE0);
@@ -53,7 +53,7 @@ void renderColoredSceneVAOs(struct Scene *scene) {
   glUseProgram(coloredShader->id);
 
   for (int i = 0; i < scene->currentColoredVAOIndex; i++) {
-    struct VAO *vao = &scene->coloredVAO[i];
+    struct VAO *vao = scene->coloredVAO[i];
 
     bindVAO(vao);
     glActiveTexture(GL_TEXTURE0);

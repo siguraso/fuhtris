@@ -5,11 +5,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int counts[7] = {0, 0, 0, 0, 0, 0, 0}; // corresponding to their enum values
+int counts[7]; // corresponding to their enum values
 
 struct TextureAtlas *statisticsBlockTexture = NULL;
 
 struct VAO *createStatisticsNumberVAO(unsigned int firstBlockType) {
+  for (int i = 0; i < 7; i++) {
+    counts[i] = 0;
+  }
+
   struct VAO *vao = createVAO();
 
   counts[firstBlockType]++;

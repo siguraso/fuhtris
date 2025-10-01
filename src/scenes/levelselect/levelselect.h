@@ -15,6 +15,7 @@
 
 struct LevelSelectState {
   int currentSelected;
+  bool startGame;
 };
 
 struct InputState {

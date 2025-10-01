@@ -210,7 +210,7 @@ void ingameRenderLoop() {
         movementState->entryDelayActive = false;
         gameState->updateFallingBlock = true;
       } else if (!movementState->entryDelayActive) {
-        enableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
+        enableFallingBlockVAO(scene->vao[fallingBlockIndex]);
         moveY(1);
         lastDropTime = glfwGetTime();
       }
@@ -251,14 +251,14 @@ void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
         isFinished = true;
 
         shiftGridDown(lineIndices, count);
-        refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+        refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
       } else {
         currentStepTime = glfwGetTime();
 
         updateGridLineClear(lineIndices, count, animationStep);
         animationStep++;
 
-        refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+        refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
       }
     }
 
@@ -308,7 +308,7 @@ void renderGameOverAnimation() {
 
         animationStep++;
 
-        refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+        refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
       }
     }
 
@@ -328,8 +328,6 @@ void destroyIngameScene() {
   removeVAOFromScene(scene, 0); // remove backdrop vao from scene
 
   destroyScene(scene);
-  destroyFallingBlockBuffer();
-  destroyGridBlocksVAO();
   destroyGridContents();
 
   // Free the current block
@@ -343,13 +341,13 @@ void destroyIngameScene() {
 }
 
 void placeCurrentBlock() {
-  incrementStatistic(&scene->coloredVAO[statisticsNumbersIndex],
+  incrementStatistic(scene->coloredVAO[statisticsNumbersIndex],
                      getCurrentBlock()->next);
-  addCurrentBlockToGridVAO(&scene->vao[gridBlocksIndex]);
+  addCurrentBlockToGridVAO(scene->vao[gridBlocksIndex]);
   int *linesCleared = checkLines();
 
   createFuhtramino(getCurrentBlock()->next);
-  updateNextBoxVAO(getCurrentBlock(), &scene->vao[nextBoxIndex]);
+  updateNextBoxVAO(getCurrentBlock(), scene->vao[nextBoxIndex]);
 
   if (!isBlockPositionValid(getCurrentBlock())) {
     // Game Over
@@ -385,8 +383,8 @@ void placeCurrentBlock() {
                                  : SOUND_EFFECT_FUHTRIS);
 
     updateNumberVAO(lineNumberVAO, gameState->lineCount);
-    disableFallingBlockVAO(&scene->vao[fallingBlockIndex]);
-    refreshGridBlocksVAO(&scene->vao[gridBlocksIndex]);
+    disableFallingBlockVAO(scene->vao[fallingBlockIndex]);
+    refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
 
     renderLineClearAnimation(lineIndices, moreLinesCleared, ingameWindow);
   } else {
