@@ -12,8 +12,12 @@ typedef enum {
   SCORE_SCREEN_CHURCH
 } ScoreScreenType;
 
-int initScoreScreenScene(GLFWwindow *window, int finalScore,
-                         ScoreScreenType type);
+struct ScoreScreenState {
+  bool animationActive;
+  ScoreScreenType type;
+};
+
+int initScoreScreenScene(GLFWwindow *window, int finalScore);
 void scoreScreenRenderLoop();
 void destroyScoreScreenScene();
 

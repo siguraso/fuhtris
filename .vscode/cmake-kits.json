@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Clang",
+    "compilers": {
+      "C": "/usr/bin/gcc"
+    },
+    "preferredGenerator": {
+      "name": "Ninja"
+    }
+  }
+]

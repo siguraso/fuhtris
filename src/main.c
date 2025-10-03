@@ -35,9 +35,10 @@ int main() {
   //   destroyIngameScene();
   // }
 
-  initScoreScreenScene(window, 123456, SCORE_SCREEN_HUGE_SHIP);
-  scoreScreenRenderLoop();
-  destroyScoreScreenScene();
+  if (initScoreScreenScene(window, 123456) == 0) {
+    scoreScreenRenderLoop();
+    destroyScoreScreenScene();
+  }
 
   quitProgram();
 
