@@ -10,7 +10,7 @@ struct TextureAtlas *backdropTextureAtlas;
 struct VAO *backdropVAO;
 
 void loadBackdrop() {
-  int rows = 1;
+  int rows = 2;
   int cols = 2;
   int spriteWidth = 256;
   int spriteHeight = 240;
@@ -56,7 +56,7 @@ void createBackdropVAO() {
   glBindVertexArray(0);
 }
 
-void selectBackdropSprite(BACKDROP_SPRITE sprite) {
+void selectBackdropSprite(BackdropSprite sprite) {
   float *textureCoords = calculateTextureCoords(backdropTextureAtlas, sprite);
 
   float *vertices = malloc(sizeof(float) * 16);

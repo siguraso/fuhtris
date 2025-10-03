@@ -57,7 +57,7 @@ struct MovementState {
 };
 
 int initIngameScene(GLFWwindow *window, int gameLevel);
-void ingameRenderLoop();
+int ingameRenderLoop();
 void destroyIngameScene();
 
 #endif // INGAMESCENE_H

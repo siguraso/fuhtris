@@ -5,6 +5,7 @@
 #include "globalelements/text.h"
 #include "scenes/ingame/ingame.h"
 #include "scenes/levelselect/levelselect.h"
+#include "scenes/scorescreen/scorescreen.h"
 #include "sfx/sound.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
@@ -20,19 +21,23 @@ int main() {
     return -1;
   }
 
-  while (!glfwWindowShouldClose(window)) {
-    initLevelSelectScene(window);
-    int level = levelSelectRenderLoop();
-    destroyLevelSelectScene();
+  // while (!glfwWindowShouldClose(window)) {
+  //   initLevelSelectScene(window);
+  //   int level = levelSelectRenderLoop();
+  //   destroyLevelSelectScene();
 
-    if (glfwWindowShouldClose(window)) {
-      break;
-    }
+  //   if (glfwWindowShouldClose(window)) {
+  //     break;
+  //   }
 
-    initIngameScene(window, level);
-    ingameRenderLoop();
-    destroyIngameScene();
-  }
+  //   initIngameScene(window, level);
+  //   ingameRenderLoop();
+  //   destroyIngameScene();
+  // }
+
+  initScoreScreenScene(window, 123456, SCORE_SCREEN_HUGE_SHIP);
+  scoreScreenRenderLoop();
+  destroyScoreScreenScene();
 
   quitProgram();
 

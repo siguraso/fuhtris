@@ -34,7 +34,7 @@ struct TextVAO *scoreNumberVAO;
 struct TextVAO *lineNumberVAO;
 struct TextVAO *levelNumberVAO;
 
-struct Scene *scene;
+struct Scene *ingameScene;
 
 void placeCurrentBlock();
 void moveX(int dx);
@@ -164,26 +164,26 @@ int initIngameScene(GLFWwindow *window, int gameLevel) {
   struct VAO *statisticsBlockVAO = createStatisticsBlockVAO();
   updateStatisticsBlockVAO(statisticsBlockVAO, getCurrentLevel());
 
-  scene = createScene(9, 1);
+  ingameScene = createScene(9, 1);
   // in the correct order so that the backdrop is rendered first
 
-  addVAOToScene(scene, getBackdropVAO());
+  addVAOToScene(ingameScene, getBackdropVAO());
   // text
-  addVAOToScene(scene, staticTextVAO->vao);
-  addVAOToScene(scene, scoreNumberVAO->vao);
-  addVAOToScene(scene, lineNumberVAO->vao);
-  addVAOToScene(scene, levelNumberVAO->vao);
+  addVAOToScene(ingameScene, staticTextVAO->vao);
+  addVAOToScene(ingameScene, scoreNumberVAO->vao);
+  addVAOToScene(ingameScene, lineNumberVAO->vao);
+  addVAOToScene(ingameScene, levelNumberVAO->vao);
 
-  addVAOToScene(scene, fallingBlockVAO);
-  fallingBlockIndex = scene->currentVAOIndex - 1;
-  addVAOToScene(scene, gridBlocksVAO);
-  gridBlocksIndex = scene->currentVAOIndex - 1;
-  addVAOToScene(scene, nextBoxVAO);
-  nextBoxIndex = scene->currentVAOIndex - 1;
-  addColoredVAOToScene(scene, statisticsNumbersVAO);
-  statisticsNumbersIndex = scene->currentColoredVAOIndex - 1;
-  addVAOToScene(scene, statisticsBlockVAO);
-  statisticsBlockIndex = scene->currentVAOIndex - 1;
+  addVAOToScene(ingameScene, fallingBlockVAO);
+  fallingBlockIndex = ingameScene->currentVAOIndex - 1;
+  addVAOToScene(ingameScene, gridBlocksVAO);
+  gridBlocksIndex = ingameScene->currentVAOIndex - 1;
+  addVAOToScene(ingameScene, nextBoxVAO);
+  nextBoxIndex = ingameScene->currentVAOIndex - 1;
+  addColoredVAOToScene(ingameScene, statisticsNumbersVAO);
+  statisticsNumbersIndex = ingameScene->currentColoredVAOIndex - 1;
+  addVAOToScene(ingameScene, statisticsBlockVAO);
+  statisticsBlockIndex = ingameScene->currentVAOIndex - 1;
 
   if (glGetError() != GL_NO_ERROR) {
     return -1;
@@ -192,7 +192,7 @@ int initIngameScene(GLFWwindow *window, int gameLevel) {
   return 0;
 }
 
-void ingameRenderLoop() {
+int ingameRenderLoop() {
 
   double lastDropTime = glfwGetTime();
 
@@ -216,7 +216,7 @@ void ingameRenderLoop() {
         movementState->entryDelayActive = false;
         gameState->updateFallingBlock = true;
       } else if (!movementState->entryDelayActive) {
-        enableFallingBlockVAO(scene->vao[fallingBlockIndex]);
+        enableFallingBlockVAO(ingameScene->vao[fallingBlockIndex]);
         moveY(1);
         lastDropTime = glfwGetTime();
       }
@@ -231,8 +231,8 @@ void ingameRenderLoop() {
 
     processInput();
 
-    renderNormalSceneVAOs(scene);
-    renderColoredSceneVAOs(scene);
+    renderNormalSceneVAOs(ingameScene);
+    renderColoredSceneVAOs(ingameScene);
 
     glfwSwapBuffers(ingameWindow);
     glfwPollEvents();
@@ -242,6 +242,8 @@ void ingameRenderLoop() {
       gameState->returnToLevelSelect = true;
     }
   }
+
+  return gameState->score;
 }
 
 void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
@@ -259,14 +261,14 @@ void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
         isFinished = true;
 
         shiftGridDown(lineIndices, count);
-        refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
+        refreshGridBlocksVAO(ingameScene->vao[gridBlocksIndex]);
       } else {
         currentStepTime = glfwGetTime();
 
         updateGridLineClear(lineIndices, count, animationStep);
         animationStep++;
 
-        refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
+        refreshGridBlocksVAO(ingameScene->vao[gridBlocksIndex]);
       }
     }
 
@@ -283,8 +285,8 @@ void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
       movementState->rightDasActive = false;
     }
 
-    renderNormalSceneVAOs(scene);
-    renderColoredSceneVAOs(scene);
+    renderNormalSceneVAOs(ingameScene);
+    renderColoredSceneVAOs(ingameScene);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -316,12 +318,12 @@ void renderGameOverAnimation() {
 
         animationStep++;
 
-        refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
+        refreshGridBlocksVAO(ingameScene->vao[gridBlocksIndex]);
       }
     }
 
-    renderNormalSceneVAOs(scene);
-    renderColoredSceneVAOs(scene);
+    renderNormalSceneVAOs(ingameScene);
+    renderColoredSceneVAOs(ingameScene);
 
     glfwSwapBuffers(ingameWindow);
     glfwPollEvents();
@@ -333,9 +335,9 @@ void destroyIngameScene() {
   // textures
   destroyBlockTextureAtlas();
 
-  removeVAOFromScene(scene, 0); // remove backdrop vao from scene
+  removeVAOFromScene(ingameScene, 0); // remove backdrop vao from ingameScene
 
-  destroyScene(scene);
+  destroyScene(ingameScene);
   destroyGridContents();
 
   // Free the current block
@@ -360,22 +362,23 @@ void levelUp() {
   updateNumberVAO(levelNumberVAO, gameState->level);
 
   // update all sprite VAOS to match the new level color
-  updateStatisticsBlockVAO(scene->vao[statisticsBlockIndex], getCurrentLevel());
-  updateNextBoxVAO(getCurrentBlock(), scene->vao[nextBoxIndex]);
-  refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
+  updateStatisticsBlockVAO(ingameScene->vao[statisticsBlockIndex],
+                           getCurrentLevel());
+  updateNextBoxVAO(getCurrentBlock(), ingameScene->vao[nextBoxIndex]);
+  refreshGridBlocksVAO(ingameScene->vao[gridBlocksIndex]);
 
   // (play the sound)
   playSfx(SOUND_EFFECT_LEVEL_UP);
 }
 
 void placeCurrentBlock() {
-  incrementStatistic(scene->coloredVAO[statisticsNumbersIndex],
+  incrementStatistic(ingameScene->coloredVAO[statisticsNumbersIndex],
                      getCurrentBlock()->next);
-  addCurrentBlockToGridVAO(scene->vao[gridBlocksIndex]);
+  addCurrentBlockToGridVAO(ingameScene->vao[gridBlocksIndex]);
   int *linesCleared = checkLines();
 
   createFuhtramino(getCurrentBlock()->next);
-  updateNextBoxVAO(getCurrentBlock(), scene->vao[nextBoxIndex]);
+  updateNextBoxVAO(getCurrentBlock(), ingameScene->vao[nextBoxIndex]);
 
   if (!isBlockPositionValid(getCurrentBlock())) {
     // Game Over
@@ -411,8 +414,8 @@ void placeCurrentBlock() {
                                  : SOUND_EFFECT_FUHTRIS);
 
     updateNumberVAO(lineNumberVAO, gameState->lineCount);
-    disableFallingBlockVAO(scene->vao[fallingBlockIndex]);
-    refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
+    disableFallingBlockVAO(ingameScene->vao[fallingBlockIndex]);
+    refreshGridBlocksVAO(ingameScene->vao[gridBlocksIndex]);
 
     renderLineClearAnimation(lineIndices, moreLinesCleared, ingameWindow);
 
