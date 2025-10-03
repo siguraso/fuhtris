@@ -85,7 +85,7 @@ int initIngameScene(GLFWwindow *window, int gameLevel) {
   createFirstBlock();
   setGameLevel(gameLevel);
 
-  movementState->currentDropTime = getDropTime();
+  movementState->currentDropTime = 1.5f;
   gameState->nextLevelIncrease = getLevelIncrease();
 
   selectBackdropSprite(BACKDROP_INGAME);

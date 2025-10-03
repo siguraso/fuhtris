@@ -2,6 +2,7 @@
 #include "../../gfx/renderer.h"
 #include "../../globalelements/backdrop.h"
 #include "../../globalelements/text.h"
+#include "../../sfx/sound.h"
 #include "../scene.h"
 #include "cursor.h"
 #include <stdio.h>
@@ -90,6 +91,7 @@ void processLevelSelectInput() {
       state->currentSelected -= 5;
       updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->upPressed = true;
+      playSfx(SOUND_EFFECT_MENU_MOVE);
     }
   } else {
     inputState->upPressed = false;
@@ -100,6 +102,7 @@ void processLevelSelectInput() {
       state->currentSelected += 5;
       updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->downPressed = true;
+      playSfx(SOUND_EFFECT_MENU_MOVE);
     }
   } else {
     inputState->downPressed = false;
@@ -110,6 +113,7 @@ void processLevelSelectInput() {
       state->currentSelected -= 1;
       updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->leftPressed = true;
+      playSfx(SOUND_EFFECT_MENU_MOVE);
     }
   } else {
     inputState->leftPressed = false;
@@ -120,6 +124,7 @@ void processLevelSelectInput() {
       state->currentSelected += 1;
       updateCursorVAO(scene->coloredVAO[0], state->currentSelected);
       inputState->rightPressed = true;
+      playSfx(SOUND_EFFECT_MENU_MOVE);
     }
   } else {
     inputState->rightPressed = false;
@@ -132,6 +137,7 @@ void processLevelSelectInput() {
     } else {
       state->startGame = true;
     }
+    playSfx(SOUND_EFFECT_MENU_SELECT);
   }
 }
 
