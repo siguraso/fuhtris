@@ -19,6 +19,7 @@ struct GameState {
   unsigned int level;
   unsigned int lineCount;
   unsigned int pushdownPointCount;
+  unsigned int nextLevelIncrease;
 
   double lastDropTime;
 
@@ -51,6 +52,8 @@ struct MovementState {
 
   bool turnLeftPressed;
   bool turnRightPressed;
+
+  float currentDropTime;
 };
 
 int initIngameScene(GLFWwindow *window, int gameLevel);

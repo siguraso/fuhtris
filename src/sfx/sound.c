@@ -23,6 +23,12 @@ int initAudio() {
                           NULL, &sfx[SOUND_EFFECT_FUHTRIS]);
   ma_sound_init_from_file(&engine, "src/resources/sounds/game_over.wav", 0,
                           NULL, NULL, &sfx[SOUND_EFFECT_GAME_OVER]);
+  ma_sound_init_from_file(&engine, "src/resources/sounds/level_up.wav", 0, NULL,
+                          NULL, &sfx[SOUND_EFFECT_LEVEL_UP]);
+  ma_sound_init_from_file(&engine, "src/resources/sounds/menu_move.wav", 0,
+                          NULL, NULL, &sfx[SOUND_EFFECT_MENU_MOVE]);
+  ma_sound_init_from_file(&engine, "src/resources/sounds/menu_select.wav", 0,
+                          NULL, NULL, &sfx[SOUND_EFFECT_MENU_SELECT]);
 
   return 0;
 }

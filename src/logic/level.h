@@ -7,5 +7,7 @@ unsigned int getCurrentLevel();
 float getDropTime();
 void setDropTime(const unsigned int level);
 void setGameLevel(const int level);
+void incrementGameLevel();
+unsigned int getLevelIncrease();
 
 #endif // LEVEL_H

@@ -28,6 +28,7 @@ unsigned int gridBlocksIndex;
 unsigned int fallingBlockIndex;
 unsigned int nextBoxIndex;
 unsigned int statisticsNumbersIndex;
+unsigned int statisticsBlockIndex;
 
 struct TextVAO *scoreNumberVAO;
 struct TextVAO *lineNumberVAO;
@@ -43,9 +44,10 @@ void processInput();
 
 void renderGameOverAnimation();
 
+void levelUp();
+
 int initIngameScene(GLFWwindow *window, int gameLevel) {
   // initialize game/movement states
-
   gameState = malloc(sizeof(struct GameState));
 
   gameState->updateFallingBlock = false;
@@ -82,6 +84,9 @@ int initIngameScene(GLFWwindow *window, int gameLevel) {
   initGridContents();
   createFirstBlock();
   setGameLevel(gameLevel);
+
+  movementState->currentDropTime = getDropTime();
+  gameState->nextLevelIncrease = getLevelIncrease();
 
   selectBackdropSprite(BACKDROP_INGAME);
 
@@ -163,7 +168,6 @@ int initIngameScene(GLFWwindow *window, int gameLevel) {
   // in the correct order so that the backdrop is rendered first
 
   addVAOToScene(scene, getBackdropVAO());
-  addVAOToScene(scene, statisticsBlockVAO);
   // text
   addVAOToScene(scene, staticTextVAO->vao);
   addVAOToScene(scene, scoreNumberVAO->vao);
@@ -178,6 +182,8 @@ int initIngameScene(GLFWwindow *window, int gameLevel) {
   nextBoxIndex = scene->currentVAOIndex - 1;
   addColoredVAOToScene(scene, statisticsNumbersVAO);
   statisticsNumbersIndex = scene->currentColoredVAOIndex - 1;
+  addVAOToScene(scene, statisticsBlockVAO);
+  statisticsBlockIndex = scene->currentVAOIndex - 1;
 
   if (glGetError() != GL_NO_ERROR) {
     return -1;
@@ -193,7 +199,7 @@ void ingameRenderLoop() {
   while (!gameState->returnToLevelSelect &&
          !glfwWindowShouldClose(ingameWindow)) {
 
-    if (glfwGetTime() - lastDropTime >= getDropTime()) {
+    if (glfwGetTime() - lastDropTime >= movementState->currentDropTime) {
       if (!isDownClear(getCurrentBlock()) && !gameState->placeBlockNext &&
           !movementState->entryDelayActive) {
         gameState->placeBlockNext = true;
@@ -214,6 +220,8 @@ void ingameRenderLoop() {
         moveY(1);
         lastDropTime = glfwGetTime();
       }
+
+      movementState->currentDropTime = getDropTime();
     }
 
     if (gameState->updateFallingBlock) {
@@ -340,6 +348,26 @@ void destroyIngameScene() {
   free(movementState);
 }
 
+void levelUp() {
+  // increase the level
+  incrementGameLevel();
+  gameState->level = getCurrentLevel();
+
+  // increase the speed
+  movementState->currentDropTime = getDropTime();
+
+  // update the level number VAO
+  updateNumberVAO(levelNumberVAO, gameState->level);
+
+  // update all sprite VAOS to match the new level color
+  updateStatisticsBlockVAO(scene->vao[statisticsBlockIndex], getCurrentLevel());
+  updateNextBoxVAO(getCurrentBlock(), scene->vao[nextBoxIndex]);
+  refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
+
+  // (play the sound)
+  playSfx(SOUND_EFFECT_LEVEL_UP);
+}
+
 void placeCurrentBlock() {
   incrementStatistic(scene->coloredVAO[statisticsNumbersIndex],
                      getCurrentBlock()->next);
@@ -387,6 +415,11 @@ void placeCurrentBlock() {
     refreshGridBlocksVAO(scene->vao[gridBlocksIndex]);
 
     renderLineClearAnimation(lineIndices, moreLinesCleared, ingameWindow);
+
+    if (gameState->lineCount >= gameState->nextLevelIncrease) {
+      levelUp();
+      gameState->nextLevelIncrease += 10;
+    }
   } else {
     playSfx(SOUND_EFFECT_PLACE);
     free(linesCleared);
