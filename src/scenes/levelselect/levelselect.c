@@ -5,17 +5,19 @@
 #include "../../sfx/sound.h"
 #include "../scene.h"
 #include "cursor.h"
+#include <GLFW/glfw3.h>
+#include <glad/glad.h>
 #include <stdio.h>
 
 struct LevelSelectState *state;
 struct InputState *inputState;
 struct Scene *levelSelectScene;
 
-GLFWwindow *levelSelectWindow;
+struct GLFWwindow *levelSelectWindow;
 
 void processLevelSelectInput();
 
-int initLevelSelectScene(GLFWwindow *window) {
+int initLevelSelectScene(struct GLFWwindow *window) {
   levelSelectScene = createScene(2, 2);
 
   state = malloc(sizeof(struct LevelSelectState));

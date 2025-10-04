@@ -1,15 +1,22 @@
-#include "scorescreen.h"
+#include <glad/glad.h>
+
 #include "../../gfx/renderer.h"
 #include "../../globalelements/backdrop.h"
 #include "../../globalelements/text.h"
 #include "../scene.h"
+#include "rocket.h"
+#include "scorescreen.h"
+#include <GLFW/glfw3.h>
 #include <stdbool.h>
 
-GLFWwindow *scoreScreenWindow;
+struct GLFWwindow *scoreScreenWindow;
 struct Scene *scoreScreenScene;
 struct ScoreScreenState scoreScreenState;
 
-int initScoreScreenScene(GLFWwindow *window, int finalScore) {
+/*
+if this function returns -1, the score screen will not be shown
+*/
+int initScoreScreenScene(struct GLFWwindow *window, int finalScore) {
   switch (finalScore) {
   case 30000 ... 49999:
     selectBackdropSprite(BACKDROP_SCORE_SCREEN_NORMAL);
@@ -35,11 +42,11 @@ int initScoreScreenScene(GLFWwindow *window, int finalScore) {
     return -1;
   }
 
-  scoreScreenScene = createScene(3, 0);
-
+  scoreScreenScene = createScene(4, 0);
   scoreScreenWindow = window;
-
   scoreScreenState.animationActive = true;
+
+  initRocketTextureMap();
 
   struct TextVAO *scoreValueText =
       createNumberVAO(6, finalScore, 0.021f, 0.7f, DEFAULT_CHAR_WIDTH,
@@ -49,9 +56,12 @@ int initScoreScreenScene(GLFWwindow *window, int finalScore) {
       createTextVAO("SCORE", -0.387f, 0.7f, DEFAULT_CHAR_WIDTH,
                     DEFAULT_CHAR_HEIGHT, DEFAULT_CHAR_SPACING, false);
 
+  struct VAO *rocketVAO = createRocketVAO(scoreScreenState.type);
+
   addVAOToScene(scoreScreenScene, getBackdropVAO());
   addVAOToScene(scoreScreenScene, scoreLabelText->vao);
   addVAOToScene(scoreScreenScene, scoreValueText->vao);
+  addVAOToScene(scoreScreenScene, rocketVAO);
 
   return 0;
 }

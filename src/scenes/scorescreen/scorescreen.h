@@ -1,15 +1,17 @@
+// Forward declaration to avoid including GLFW headers in this header file
+struct GLFWwindow;
+
 #ifndef SCORESCREEN_H
 #define SCORESCREEN_H
 
 #include "../scene.h"
-#include <GLFW/glfw3.h>
 
 typedef enum {
-  SCORE_SCREEN_MINI_SHIP,
-  SCORE_SCREEN_SMALL_SHIP,
-  SCORE_SCREEN_LARGE_SHIP,
-  SCORE_SCREEN_HUGE_SHIP,
-  SCORE_SCREEN_CHURCH
+  SCORE_SCREEN_MINI_SHIP = 0,
+  SCORE_SCREEN_SMALL_SHIP = 2,
+  SCORE_SCREEN_LARGE_SHIP = 4,
+  SCORE_SCREEN_HUGE_SHIP = 6,
+  SCORE_SCREEN_CHURCH = 8
 } ScoreScreenType;
 
 struct ScoreScreenState {
@@ -17,7 +19,7 @@ struct ScoreScreenState {
   ScoreScreenType type;
 };
 
-int initScoreScreenScene(GLFWwindow *window, int finalScore);
+int initScoreScreenScene(struct GLFWwindow *window, int finalScore);
 void scoreScreenRenderLoop();
 void destroyScoreScreenScene();
 

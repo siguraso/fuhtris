@@ -37,6 +37,7 @@ set(SOURCES
     src/scenes/levelselect/levelselect.c
     src/scenes/levelselect/cursor.c
     src/scenes/scorescreen/scorescreen.c
+    src/scenes/scorescreen/rocket.c
 )
 
 add_executable(fuhtris ${SOURCES})

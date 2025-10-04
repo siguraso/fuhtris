@@ -4,7 +4,8 @@
 #include <glad/glad.h>
 
 #include "../scene.h"
-#include <GLFW/glfw3.h>
+// Forward declaration to avoid including GLFW headers in this header file
+struct GLFWwindow;
 #include <stdbool.h>
 
 #define ENTRY_DELAY_DURATION (10.0f / 60.0f)
@@ -56,7 +57,7 @@ struct MovementState {
   float currentDropTime;
 };
 
-int initIngameScene(GLFWwindow *window, int gameLevel);
+int initIngameScene(struct GLFWwindow *window, int gameLevel);
 int ingameRenderLoop();
 void destroyIngameScene();
 

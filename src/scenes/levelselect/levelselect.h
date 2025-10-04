@@ -5,7 +5,8 @@
 #include <glad/glad.h>
 #include <stdbool.h>
 
-#include <GLFW/glfw3.h>
+// Forward declaration to avoid including GLFW headers in this header file
+struct GLFWwindow;
 
 #define LEVEL_LABEL_START_X (57.0f - 128.0f) / 128.0f
 #define LEVEL_LABEL_START_Y 0.273f
@@ -27,7 +28,7 @@ struct InputState {
   bool xPressed;
 };
 
-int initLevelSelectScene(GLFWwindow *window);
+int initLevelSelectScene(struct GLFWwindow *window);
 
 int levelSelectRenderLoop();
 void destroyLevelSelectScene();

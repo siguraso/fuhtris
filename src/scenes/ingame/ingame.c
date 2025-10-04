@@ -1,4 +1,6 @@
 #include "ingame.h"
+#include <GLFW/glfw3.h>
+#include <glad/glad.h>
 
 #include "../../gfx/renderer.h"
 #include "../../gfx/texture.h"
@@ -18,7 +20,7 @@
 #include "statistics.h"
 #include <stdio.h>
 
-GLFWwindow *ingameWindow;
+struct GLFWwindow *ingameWindow;
 
 struct GameState *gameState;
 struct MovementState *movementState;
@@ -46,7 +48,7 @@ void renderGameOverAnimation();
 
 void levelUp();
 
-int initIngameScene(GLFWwindow *window, int gameLevel) {
+int initIngameScene(struct GLFWwindow *window, int gameLevel) {
   // initialize game/movement states
   gameState = malloc(sizeof(struct GameState));
 
@@ -247,7 +249,7 @@ int ingameRenderLoop() {
 }
 
 void renderLineClearAnimation(unsigned int *lineIndices, unsigned int count,
-                              GLFWwindow *window) {
+                              struct GLFWwindow *window) {
   bool isFinished = false;
 
   double currentStepTime = glfwGetTime();
