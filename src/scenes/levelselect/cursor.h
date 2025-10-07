@@ -7,7 +7,7 @@
 #define BOX_START_Y 0.3f
 
 #define BOX_WIDTH 0.131f
-#define BOX_HEIGHT 0.304f
+#define BOX_HEIGHT 0.37f
 
 #define LEVEL_4_9_EXTRA_SPACING_END_X 0.009f
 #define LEVEL_4_9_EXTRA_SPACING_START_X -0.002f
@@ -21,7 +21,7 @@
 #define CURSOR_YELLOW_G 152.0f / 255.0f
 #define CURSOR_YELLOW_B 56.0f / 255.0f
 
-struct VAO *createCursorVAO();
+struct VAO *createCursorVAO(int levelPos);
 
 void updateCursorVAO(struct VAO *vao, int levelPos);
 

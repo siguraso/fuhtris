@@ -21,28 +21,34 @@ int main() {
     return -1;
   }
 
-  // while (!glfwWindowShouldClose(window)) {
-  //   initLevelSelectScene(window);
-  //   int level = levelSelectRenderLoop();
-  //   destroyLevelSelectScene();
+  while (!glfwWindowShouldClose(window)) {
+    initLevelSelectScene(window);
+    int level = levelSelectRenderLoop();
+    destroyLevelSelectScene();
 
-  //   if (glfwWindowShouldClose(window)) {
-  //     break;
-  //   }
+    if (glfwWindowShouldClose(window)) {
+      break;
+    }
 
-  //   initIngameScene(window, level);
-  //   ingameRenderLoop();
-  //   destroyIngameScene();
-  // }
+    initIngameScene(window, level);
+    int score = ingameRenderLoop();
+    destroyIngameScene();
 
-  if (initScoreScreenScene(window, 123456) == 0) {
-    scoreScreenRenderLoop();
-    destroyScoreScreenScene();
+    if (glfwWindowShouldClose(window)) {
+      break;
+    }
+
+    if (initScoreScreenScene(window, score) == 0) {
+      scoreScreenRenderLoop();
+      destroyScoreScreenScene();
+    }
+
+    if (glfwWindowShouldClose(window)) {
+      break;
+    }
   }
 
-  quitProgram();
-
-  return 0;
+  return quitProgram();
 }
 
 int init() {
@@ -51,7 +57,7 @@ int init() {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-  window = glfwCreateWindow(1024, 768, "fuhtris", NULL, NULL);
+  window = glfwCreateWindow(960, 768, "fuhtris", NULL, NULL);
 
   if (!window) {
     glfwTerminate();
@@ -62,7 +68,7 @@ int init() {
 
   if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
     printf("did NOT initialize glad");
-    return -1;
+    return 1;
   }
 
   int framebufferWidth, framebufferHeight;
@@ -88,5 +94,6 @@ int quitProgram() {
   destroyAudio();
   glfwDestroyWindow(window);
   glfwTerminate();
+
   return 0;
 }

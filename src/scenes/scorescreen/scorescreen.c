@@ -13,6 +13,8 @@ struct GLFWwindow *scoreScreenWindow;
 struct Scene *scoreScreenScene;
 struct ScoreScreenState scoreScreenState;
 
+unsigned int rocketVAOIndex;
+
 /*
 if this function returns -1, the score screen will not be shown
 */
@@ -32,11 +34,11 @@ int initScoreScreenScene(struct GLFWwindow *window, int finalScore) {
     break;
   case 100000 ... 119000:
     selectBackdropSprite(BACKDROP_SCORE_SCREEN_CHRUCH);
-    scoreScreenState.type = SCORE_SCREEN_CHURCH;
+    scoreScreenState.type = SCORE_SCREEN_HUGE_SHIP;
     break;
   case 120000 ... 999999:
     selectBackdropSprite(BACKDROP_SCORE_SCREEN_CHRUCH);
-    scoreScreenState.type = SCORE_SCREEN_HUGE_SHIP;
+    scoreScreenState.type = SCORE_SCREEN_CHURCH;
     break;
   default:
     return -1;
@@ -61,14 +63,24 @@ int initScoreScreenScene(struct GLFWwindow *window, int finalScore) {
   addVAOToScene(scoreScreenScene, getBackdropVAO());
   addVAOToScene(scoreScreenScene, scoreLabelText->vao);
   addVAOToScene(scoreScreenScene, scoreValueText->vao);
+
   addVAOToScene(scoreScreenScene, rocketVAO);
+  rocketVAOIndex = scoreScreenScene->currentVAOIndex - 1;
 
   return 0;
 }
 
 void scoreScreenRenderLoop() {
 
-  while (!glfwWindowShouldClose(scoreScreenWindow)) {
+  double startTime = glfwGetTime();
+
+  while (!glfwWindowShouldClose(scoreScreenWindow) &&
+         scoreScreenState.animationActive) {
+    if (glfwGetTime() - startTime > FLAME_WAIT_TIME) {
+      showFlame(scoreScreenScene->vao[rocketVAOIndex], ROCKET_STATE_THRUST);
+      scoreScreenState.animationActive = false;
+    }
+
     renderNormalSceneVAOs(scoreScreenScene);
 
     glfwSwapBuffers(scoreScreenWindow);
@@ -80,5 +92,7 @@ void scoreScreenRenderLoop() {
 }
 
 void destroyScoreScreenScene() {
+  removeVAOFromScene(scoreScreenScene, 0);
+
   destroyScene(scoreScreenScene);
 }

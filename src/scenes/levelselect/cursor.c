@@ -4,46 +4,11 @@
 #include "stdlib.h"
 #include <glad/glad.h>
 
-struct VAO *createCursorVAO() {
-  float vertices[28];
+float *getCursorVertices(int levelPos);
 
-  // x, y, u, v, r, g, b
+struct VAO *createCursorVAO(int levelPos) {
 
-  // top right
-  vertices[0] = BOX_START_X + BOX_WIDTH;
-  vertices[1] = BOX_START_Y;
-  vertices[2] = 0.05f;
-  vertices[3] = 0.05f;
-  vertices[4] = CURSOR_YELLOW_R;
-  vertices[5] = CURSOR_YELLOW_G;
-  vertices[6] = CURSOR_YELLOW_B;
-
-  // bottom right
-  vertices[7] = BOX_START_X + BOX_WIDTH;
-  vertices[8] = BOX_START_Y - BOX_HEIGHT;
-  vertices[9] = 0.05f;
-  vertices[10] = 0.0f;
-  vertices[11] = CURSOR_YELLOW_R;
-  vertices[12] = CURSOR_YELLOW_G;
-  vertices[13] = CURSOR_YELLOW_B;
-
-  // bottom left
-  vertices[14] = BOX_START_X;
-  vertices[15] = BOX_START_Y - BOX_HEIGHT;
-  vertices[16] = 0.0f;
-  vertices[17] = 0.0f;
-  vertices[18] = CURSOR_YELLOW_R;
-  vertices[19] = CURSOR_YELLOW_G;
-  vertices[20] = CURSOR_YELLOW_B;
-
-  // top left
-  vertices[21] = BOX_START_X;
-  vertices[22] = BOX_START_Y;
-  vertices[23] = 0.0f;
-  vertices[24] = 0.05f;
-  vertices[25] = CURSOR_YELLOW_R;
-  vertices[26] = CURSOR_YELLOW_G;
-  vertices[27] = CURSOR_YELLOW_B;
+  float *vertices = getCursorVertices(levelPos);
 
   unsigned int indices[] = {0, 1, 3, 1, 2, 3};
 
@@ -78,10 +43,17 @@ struct VAO *createCursorVAO() {
 }
 
 void updateCursorVAO(struct VAO *vao, int levelPos) {
+  float *vertices = getCursorVertices(levelPos);
+
+  bindVAO(vao);
+  updateBOData(vao->vertexBuffer, vertices, 28 * sizeof(float));
+}
+
+float *getCursorVertices(int levelPos) {
   float xOffset = (levelPos % 5) * LEVEL_BOX_SPACING_X;
   float yOffset = (levelPos / 5) * LEVEL_BOX_SPACING_Y;
 
-  float vertices[28];
+  float *vertices = malloc(28 * sizeof(float));
 
   // x, y, u, v, r, g, b
   float extraSpacingEndX = 0.0f;
@@ -130,6 +102,5 @@ void updateCursorVAO(struct VAO *vao, int levelPos) {
   vertices[26] = CURSOR_YELLOW_G;
   vertices[27] = CURSOR_YELLOW_B;
 
-  bindVAO(vao);
-  updateBOData(vao->vertexBuffer, vertices, 28 * sizeof(float));
+  return vertices;
 }

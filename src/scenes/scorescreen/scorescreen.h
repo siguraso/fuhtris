@@ -6,6 +6,8 @@ struct GLFWwindow;
 
 #include "../scene.h"
 
+#define FLAME_WAIT_TIME 1.5f
+
 typedef enum {
   SCORE_SCREEN_MINI_SHIP = 0,
   SCORE_SCREEN_SMALL_SHIP = 2,
