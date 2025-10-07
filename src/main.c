@@ -22,6 +22,7 @@ int main() {
   }
 
   while (!glfwWindowShouldClose(window)) {
+    /*
     initLevelSelectScene(window);
     int level = levelSelectRenderLoop();
     destroyLevelSelectScene();
@@ -37,8 +38,9 @@ int main() {
     if (glfwWindowShouldClose(window)) {
       break;
     }
+      */
 
-    if (initScoreScreenScene(window, score) == 0) {
+    if (initScoreScreenScene(window, 31000) == 0) {
       scoreScreenRenderLoop();
       destroyScoreScreenScene();
     }

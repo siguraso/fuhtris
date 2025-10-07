@@ -59,6 +59,8 @@ float *createRocketVertices(ScoreScreenType type) {
 
   rocket.type = type;
   rocket.state = ROCKET_STATE_IDLE;
+  rocket.vx = 0;
+  rocket.vy = 0;
 
   switch (type) {
   case SCORE_SCREEN_MINI_SHIP:
@@ -108,32 +110,41 @@ float *createRocketVertices(ScoreScreenType type) {
   return vertices;
 }
 
-void showFlame(struct VAO *vao, RocketState state) {
+void transformRocketVAO(struct VAO *vao, float vx, float vy) {
+  rocket.x += vx;
+  rocket.y += vy;
+
+  updateRocketVAO(vao, ROCKET_STATE_THRUST);
+
+  glBindVertexArray(0);
+}
+
+void updateRocketVAO(struct VAO *vao, RocketState state) {
   float *vertices = malloc(16 * sizeof(float));
   float *textureCoords =
       calculateTextureCoords(rocketTextureAtlas, rocket.type + state);
 
   // top right
-  vertices[0] = rocket.x + rocket.width;
-  vertices[1] = rocket.y;
+  vertices[0] = rocket.x + rocket.width + rocket.vx;
+  vertices[1] = rocket.y + rocket.vy;
   vertices[2] = textureCoords[2] - rocket.cutOffX;
   vertices[3] = textureCoords[1];
 
   // bottom right
-  vertices[4] = rocket.x + rocket.width;
-  vertices[5] = rocket.y - rocket.height;
+  vertices[4] = rocket.x + rocket.width + rocket.vx;
+  vertices[5] = rocket.y - rocket.height + rocket.vy;
   vertices[6] = textureCoords[2] - rocket.cutOffX;
   vertices[7] = textureCoords[3] - rocket.cutOffY;
 
   // bottom left
-  vertices[8] = rocket.x;
-  vertices[9] = rocket.y - rocket.height;
+  vertices[8] = rocket.x + rocket.vx;
+  vertices[9] = rocket.y - rocket.height + rocket.vy;
   vertices[10] = textureCoords[0];
   vertices[11] = textureCoords[3] - rocket.cutOffY;
 
   // top left
-  vertices[12] = rocket.x;
-  vertices[13] = rocket.y;
+  vertices[12] = rocket.x + rocket.vx;
+  vertices[13] = rocket.y + rocket.vy;
   vertices[14] = textureCoords[0];
   vertices[15] = textureCoords[1];
 

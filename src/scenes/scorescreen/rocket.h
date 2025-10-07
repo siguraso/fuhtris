@@ -28,6 +28,10 @@ struct Rocket {
   float cutOffY;
   float flameCutOffY;
 
+  // transformation vector:
+  float vx;
+  float vy;
+
   RocketState state;
   ScoreScreenType type;
 };
@@ -37,6 +41,6 @@ struct VAO *createRocketVAO(ScoreScreenType type);
 void transformRocketVAO(struct VAO *vao, float vx, float vy);
 void destroyRocketTextureMap();
 void selectRocketSprite(struct VAO *vao, int spriteIndex);
-void showFlame(struct VAO *vao, RocketState state);
+void updateRocketVAO(struct VAO *vao, RocketState state);
 
 #endif // ROCKET_H

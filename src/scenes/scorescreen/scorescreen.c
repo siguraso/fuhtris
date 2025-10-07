@@ -47,6 +47,7 @@ int initScoreScreenScene(struct GLFWwindow *window, int finalScore) {
   scoreScreenScene = createScene(4, 0);
   scoreScreenWindow = window;
   scoreScreenState.animationActive = true;
+  scoreScreenState.isRocketThrusting = false;
 
   initRocketTextureMap();
 
@@ -74,11 +75,21 @@ void scoreScreenRenderLoop() {
 
   double startTime = glfwGetTime();
 
+  double frameTime;
+
   while (!glfwWindowShouldClose(scoreScreenWindow) &&
          scoreScreenState.animationActive) {
-    if (glfwGetTime() - startTime > FLAME_WAIT_TIME) {
-      showFlame(scoreScreenScene->vao[rocketVAOIndex], ROCKET_STATE_THRUST);
-      scoreScreenState.animationActive = false;
+    if (glfwGetTime() - startTime > FLAME_WAIT_TIME &&
+        !scoreScreenState.isRocketThrusting) {
+      updateRocketVAO(scoreScreenScene->vao[rocketVAOIndex],
+                      ROCKET_STATE_THRUST);
+      scoreScreenState.animationActive = true;
+      scoreScreenState.isRocketThrusting = true;
+    }
+
+    if (scoreScreenState.isRocketThrusting &&
+        glfwGetTime() - startTime > ROCKET_ANIMATION_TIME) {
+      transformRocketVAO(scoreScreenScene->vao[rocketVAOIndex], 0.0f, 0.012f);
     }
 
     renderNormalSceneVAOs(scoreScreenScene);
