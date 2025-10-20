@@ -6,9 +6,11 @@ struct GLFWwindow;
 
 #include "../scene.h"
 
-#define FLAME_WAIT_TIME 1.5f
-#define ROCKET_ANIMATION_TIME 2.0f
-#define FLOAT_TIME 2.5f
+#define ROCKET_ANIMATION_TIME 3.0f
+#define SPEED_CHANGE_INTERVAL 0.4f
+#define FLOAT_TIME 5.0f
+
+#define SPRITE_CHANGE_INTERVAL 0.05f
 
 typedef enum {
   SCORE_SCREEN_MINI_SHIP = 0,
@@ -20,7 +22,14 @@ typedef enum {
 
 struct ScoreScreenState {
   bool animationActive;
-  bool isRocketThrusting;
+
+  double animationStartTime;
+  double lastSpeedChange;
+  double lastStateChange;
+
+  int deltaState;
+
+  float currentDy;
 
   ScoreScreenType type;
 };

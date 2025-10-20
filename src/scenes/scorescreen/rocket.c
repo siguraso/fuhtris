@@ -122,19 +122,20 @@ float *createRocketVertices(ScoreScreenType type) {
   return vertices;
 }
 
-void transformRocketVAO(struct VAO *vao, float vx, float vy) {
+void transformRocketVAO(struct VAO *vao, float vx, float vy, int deltaState) {
   rocket.x += vx;
   rocket.y += vy;
 
-  updateRocketVAO(vao, ROCKET_STATE_THRUST);
+  updateRocketVAO(vao, ROCKET_STATE_THRUST, deltaState);
 
   glBindVertexArray(0);
 }
 
-void updateRocketVAO(struct VAO *vao, RocketState state) {
+void updateRocketVAO(struct VAO *vao, RocketState state, int deltaState) {
+
   float *vertices = malloc(16 * sizeof(float));
-  float *textureCoords =
-      calculateTextureCoords(rocketTextureAtlas, rocket.type + state);
+  float *textureCoords = calculateTextureCoords(
+      rocketTextureAtlas, rocket.type + state + deltaState);
 
   // top right
   vertices[0] = rocket.x + rocket.width + rocket.vx;

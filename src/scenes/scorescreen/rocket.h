@@ -48,9 +48,9 @@ struct Rocket {
 
 void initRocketTextureMap();
 struct VAO *createRocketVAO(ScoreScreenType type);
-void transformRocketVAO(struct VAO *vao, float vx, float vy);
+void transformRocketVAO(struct VAO *vao, float vx, float vy, int deltaState);
 void destroyRocketTextureMap();
 void selectRocketSprite(struct VAO *vao, int spriteIndex);
-void updateRocketVAO(struct VAO *vao, RocketState state);
+void updateRocketVAO(struct VAO *vao, RocketState state, int deltaState);
 
 #endif // ROCKET_H

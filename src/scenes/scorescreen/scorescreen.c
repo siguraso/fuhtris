@@ -15,6 +15,8 @@ struct ScoreScreenState scoreScreenState;
 
 unsigned int rocketVAOIndex;
 
+void processScoreScreenInput();
+
 /*
 if this function returns -1, the score screen will not be shown
 */
@@ -47,7 +49,7 @@ int initScoreScreenScene(struct GLFWwindow *window, int finalScore) {
   scoreScreenScene = createScene(4, 0);
   scoreScreenWindow = window;
   scoreScreenState.animationActive = true;
-  scoreScreenState.isRocketThrusting = false;
+  scoreScreenState.currentDy = 0.004f;
 
   initRocketTextureMap();
 
@@ -63,37 +65,50 @@ int initScoreScreenScene(struct GLFWwindow *window, int finalScore) {
 
   addVAOToScene(scoreScreenScene, getBackdropVAO());
   addVAOToScene(scoreScreenScene, scoreLabelText->vao);
-  addVAOToScene(scoreScreenScene, scoreValueText->vao);
 
   addVAOToScene(scoreScreenScene, rocketVAO);
   rocketVAOIndex = scoreScreenScene->currentVAOIndex - 1;
 
+  addVAOToScene(scoreScreenScene, scoreValueText->vao);
   return 0;
 }
 
 void scoreScreenRenderLoop() {
 
-  double startTime = glfwGetTime();
+  scoreScreenState.animationStartTime = glfwGetTime();
 
-  double frameTime;
+  scoreScreenState.lastSpeedChange = glfwGetTime();
+  scoreScreenState.lastStateChange = glfwGetTime();
+
+  scoreScreenState.deltaState = 0;
 
   while (!glfwWindowShouldClose(scoreScreenWindow) &&
          scoreScreenState.animationActive) {
-    if (glfwGetTime() - startTime > FLAME_WAIT_TIME &&
-        !scoreScreenState.isRocketThrusting) {
-      updateRocketVAO(scoreScreenScene->vao[rocketVAOIndex],
-                      ROCKET_STATE_THRUST);
-      scoreScreenState.animationActive = true;
-      scoreScreenState.isRocketThrusting = true;
-    }
 
-    if (scoreScreenState.isRocketThrusting &&
-        glfwGetTime() - startTime > ROCKET_ANIMATION_TIME) {
-      transformRocketVAO(scoreScreenScene->vao[rocketVAOIndex], 0.0f, 0.012f);
-      if (glfwGetTime() - startTime > FLOAT_TIME) {
+    if (glfwGetTime() - scoreScreenState.animationStartTime >
+        ROCKET_ANIMATION_TIME) {
+
+      if (glfwGetTime() - scoreScreenState.lastStateChange >
+          SPRITE_CHANGE_INTERVAL) {
+        scoreScreenState.deltaState++;
+        scoreScreenState.lastStateChange = glfwGetTime();
+      }
+
+      if (glfwGetTime() - scoreScreenState.lastSpeedChange >
+          SPEED_CHANGE_INTERVAL) {
+        scoreScreenState.currentDy += 0.002f;
+        scoreScreenState.lastSpeedChange = glfwGetTime();
+      }
+
+      transformRocketVAO(scoreScreenScene->vao[rocketVAOIndex], 0.0f,
+                         scoreScreenState.currentDy,
+                         scoreScreenState.deltaState % 2);
+      if (glfwGetTime() - scoreScreenState.animationStartTime > FLOAT_TIME) {
         scoreScreenState.animationActive = false;
       }
     }
+
+    processScoreScreenInput();
 
     renderNormalSceneVAOs(scoreScreenScene);
 
@@ -109,4 +124,10 @@ void destroyScoreScreenScene() {
   removeVAOFromScene(scoreScreenScene, 0);
 
   destroyScene(scoreScreenScene);
+}
+
+void processScoreScreenInput() {
+  if (glfwGetKey(scoreScreenWindow, GLFW_KEY_ENTER) == GLFW_PRESS) {
+    scoreScreenState.animationActive = false;
+  }
 }
