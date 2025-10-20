@@ -76,6 +76,18 @@ float *createRocketVertices(ScoreScreenType type) {
 
     break;
 
+  case SCORE_SCREEN_SMALL_SHIP:
+    rocket.x = ROCKET_SMALL_X;
+    rocket.y = ROCKET_SMALL_Y;
+    rocket.width = ROCKET_SMALL_WIDTH;
+    rocket.height = ROCKET_SMALL_HEIGHT;
+    rocket.heightNoFlame = ROCKET_SMALL_HEIGHT_NO_FLAME;
+    rocket.cutOffX = ROCKET_SMALL_CUTOFF_X;
+    rocket.cutOffY = ROCKET_SMALL_CUTOFF_Y;
+    rocket.flameCutOffY = ROCKET_SMALL_FLAME_CUTOFF_Y;
+
+    break;
+
   default:
     free(vertices);
     return NULL;

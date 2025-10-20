@@ -90,6 +90,9 @@ void scoreScreenRenderLoop() {
     if (scoreScreenState.isRocketThrusting &&
         glfwGetTime() - startTime > ROCKET_ANIMATION_TIME) {
       transformRocketVAO(scoreScreenScene->vao[rocketVAOIndex], 0.0f, 0.012f);
+      if (glfwGetTime() - startTime > FLOAT_TIME) {
+        scoreScreenState.animationActive = false;
+      }
     }
 
     renderNormalSceneVAOs(scoreScreenScene);
