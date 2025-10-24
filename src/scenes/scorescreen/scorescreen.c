@@ -34,7 +34,7 @@ int initScoreScreenScene(struct GLFWwindow *window, int finalScore) {
     selectBackdropSprite(BACKDROP_SCORE_SCREEN_NORMAL);
     scoreScreenState.type = SCORE_SCREEN_LARGE_SHIP;
     break;
-  case 100000 ... 119000:
+  case 100000 ... 119999:
     selectBackdropSprite(BACKDROP_SCORE_SCREEN_CHRUCH);
     scoreScreenState.type = SCORE_SCREEN_HUGE_SHIP;
     break;
