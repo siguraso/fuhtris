@@ -5,3 +5,5 @@ cmake-build-debug
 keybindings.json
 *.iml
 .vscode/
+src/resources/sounds/
+src/resources/textures/
