@@ -26,6 +26,18 @@
 #define ROCKET_SMALL_CUTOFF_Y 54.0f / 390.0f
 #define ROCKET_SMALL_FLAME_CUTOFF_Y 62.0F / 390.0f
 
+// large ship REDO TS
+
+#define ROCKET_LARGE_X -0.36f
+#define ROCKET_LARGE_Y -0.45f
+#define ROCKET_LARGE_WIDTH 0.1f
+#define ROCKET_LARGE_HEIGHT 0.3f
+#define ROCKET_LARGE_HEIGHT_NO_FLAME 0.22f
+
+#define ROCKET_LARGE_CUTOFF_X 50.0f / 128.0f
+#define ROCKET_LARGE_CUTOFF_Y 45.0f / 390.0f
+#define ROCKET_LARGE_FLAME_CUTOFF_Y 54.0F / 390.0f
+
 typedef enum { ROCKET_STATE_IDLE = 1, ROCKET_STATE_THRUST = 0 } RocketState;
 
 struct Rocket {

@@ -22,7 +22,6 @@ int main() {
   }
 
   while (!glfwWindowShouldClose(window)) {
-
     initLevelSelectScene(window);
     int level = levelSelectRenderLoop();
     destroyLevelSelectScene();
