@@ -80,8 +80,6 @@ void addCurrentBlockToGridVAO(struct VAO *vao) {
     quadIndices[5 + i * 6] = baseVertex + 3;
 
     blocksPlaced++;
-
-    printf("ADDAD\n");
   }
 
   bindVAO(vao);
