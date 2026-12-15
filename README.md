@@ -1,4 +1,11 @@
+
+
 # FUHtris
+
+
+https://github.com/user-attachments/assets/f5e76290-0bcb-4a6d-abca-551ec9993210
+
+
 
 FUHtris is a C/OpenGL remake of NES Tetris. It recreates the A-Type gameplay loop with selectable starting levels, NES-style scoring, sound effects, textured graphics, a next-piece preview, statistics, and (pretty rough) animated score screens.
 
